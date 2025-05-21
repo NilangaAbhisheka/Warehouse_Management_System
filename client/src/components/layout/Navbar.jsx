@@ -1,0 +1,64 @@
+import React, { useContext } from 'react';
+import { Link } from 'react-router-dom';
+import { Navbar, Nav, Container, Button } from 'react-bootstrap';
+import { AuthContext } from '../../context/auth/AuthState';
+
+const MainNavbar = () => {
+  const { isAuthenticated, logout, user } = useContext(AuthContext);
+
+  const onLogout = () => {
+    logout();
+  };
+
+  // Function to determine dashboard URL based on role
+  const getDashboardUrl = () => {
+    if (!user) return '/dashboard';
+
+    switch (user.role) {
+      case 'admin':
+        return '/admin/dashboard';
+      case 'owner':
+        return '/owner/dashboard';
+      case 'warehouse_manager':
+        return '/manager/dashboard';
+      case 'sales_rep':
+        return '/sales/dashboard';
+      default:
+        return '/dashboard';
+    }
+  };
+
+  const authLinks = (
+    <>
+      <Nav.Link as={Link} to={getDashboardUrl()}>Dashboard</Nav.Link>
+      <Nav.Link onClick={onLogout} href="#!">
+        <i className="fas fa-sign-out-alt"></i> <span>Logout</span>
+      </Nav.Link>
+    </>
+  );
+
+  const guestLinks = (
+    <>
+      <Nav.Link as={Link} to="/register">Register</Nav.Link>
+      <Nav.Link as={Link} to="/login">Login</Nav.Link>
+    </>
+  );
+
+  return (
+    <Navbar bg="primary" variant="dark" expand="lg" className="mb-3">
+      <Container>
+        <Navbar.Brand as={Link} to="/">
+          Warehouse Management
+        </Navbar.Brand>
+        <Navbar.Toggle aria-controls="basic-navbar-nav" />
+        <Navbar.Collapse id="basic-navbar-nav">
+          <Nav className="ms-auto">
+            {isAuthenticated ? authLinks : guestLinks}
+          </Nav>
+        </Navbar.Collapse>
+      </Container>
+    </Navbar>
+  );
+};
+
+export default MainNavbar; 
