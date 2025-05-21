@@ -1,17 +1,17 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import AuthState from './context/auth/AuthState';
-import PrivateRoute from './components/routing/PrivateRoute';
+import PrivateRoute from './components/routing/PrivateRoute.jsx';
 import Navbar from './components/layout/Navbar';
-import Home from './pages/Home';
-import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
-import Dashboard from './pages/dashboard/Dashboard';
-import AdminDashboard from './pages/dashboard/AdminDashboard';
-import OwnerDashboard from './pages/dashboard/OwnerDashboard';
-import ManagerDashboard from './pages/dashboard/ManagerDashboard';
-import SalesRepDashboard from './pages/dashboard/SalesRepDashboard';
-import NotFound from './pages/NotFound';
+import Home from './pages/Home.jsx';
+import Login from './pages/auth/Login.jsx';
+import Register from './pages/auth/Register.jsx';
+import Dashboard from './pages/dashboard/Dashboard.jsx';
+import AdminDashboard from './pages/dashboard/AdminDashboard.jsx';
+import OwnerDashboard from './pages/dashboard/OwnerDashboard.jsx';
+import ManagerDashboard from './pages/dashboard/ManagerDashboard.jsx';
+import SalesRepDashboard from './pages/dashboard/SalesRepDashboard.jsx';
+import NotFound from './pages/NotFound.jsx';
 import './App.css';
 
 const App = () => {
