@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Container, Spinner } from 'react-bootstrap';
-import { AuthContext } from '../../context/auth/AuthState';
+import { AuthContext } from '../../context/auth/AuthContext';
 
 const Dashboard = () => {
   const { user, loading } = useContext(AuthContext);

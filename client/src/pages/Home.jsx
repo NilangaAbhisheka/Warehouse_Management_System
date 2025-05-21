@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Card, Button } from 'react-bootstrap';
-import { AuthContext } from '../context/auth/AuthState';
+import { AuthContext } from '../context/auth/AuthContext';
 
 const Home = () => {
   const { isAuthenticated, user } = useContext(AuthContext);

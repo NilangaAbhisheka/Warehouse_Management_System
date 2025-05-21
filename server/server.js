@@ -23,6 +23,12 @@ app.use(morgan('dev'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/profile', require('./routes/profile'));
+app.use('/api/products', require('./routes/products'));
+
+// Test route to verify API is accessible
+app.get('/api/test', (req, res) => {
+  res.json({ msg: 'API is working!' });
+});
 
 // Serve static assets in production
 if (process.env.NODE_ENV === 'production') {

@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar, Nav, Container, Button } from 'react-bootstrap';
-import { AuthContext } from '../../context/auth/AuthState';
+import { AuthContext } from '../../context/auth/AuthContext';
 
 const MainNavbar = () => {
   const { isAuthenticated, logout, user } = useContext(AuthContext);

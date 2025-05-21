@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { AuthContext } from '../../context/auth/AuthState';
+import { AuthContext } from '../../context/auth/AuthContext';
 import { Container, Row, Col, Card } from 'react-bootstrap';
 
 const AdminDashboard = () => {

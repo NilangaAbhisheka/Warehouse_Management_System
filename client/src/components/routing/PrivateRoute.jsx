@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
-import { AuthContext } from '../../context/auth/AuthState';
+import { AuthContext } from '../../context/auth/AuthContext';
 
 const PrivateRoute = ({ children, allowedRoles = [] }) => {
   const { isAuthenticated, loading, user } = useContext(AuthContext);

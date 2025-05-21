@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
-import { AuthContext } from '../../context/auth/AuthState';
+import { AuthContext } from '../../context/auth/AuthContext';
 import { Container, Row, Col, Card } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 
 const SalesRepDashboard = () => {
   const { user } = useContext(AuthContext);
@@ -67,20 +68,22 @@ const SalesRepDashboard = () => {
 
       <Row>
         <Col md={4} className="mb-4">
-          <Card className="dashboard-card">
-            <Card.Body>
-              <Card.Title>Products Catalog</Card.Title>
-              <div className="text-center dashboard-icon">
-                <i className="fas fa-tags"></i>
-              </div>
-              <Card.Text>
-                Browse available products and stock.
-              </Card.Text>
-            </Card.Body>
-            <Card.Footer>
-              <small className="text-muted">Sales Rep access</small>
-            </Card.Footer>
-          </Card>
+          <Link to="/products/catalog" className="text-decoration-none">
+            <Card className="dashboard-card h-100">
+              <Card.Body>
+                <Card.Title>Products Catalog</Card.Title>
+                <div className="text-center dashboard-icon">
+                  <i className="fas fa-tags"></i>
+                </div>
+                <Card.Text>
+                  Browse available products and stock.
+                </Card.Text>
+              </Card.Body>
+              <Card.Footer>
+                <small className="text-muted">Sales Rep access</small>
+              </Card.Footer>
+            </Card>
+          </Link>
         </Col>
         <Col md={4} className="mb-4">
           <Card className="dashboard-card">

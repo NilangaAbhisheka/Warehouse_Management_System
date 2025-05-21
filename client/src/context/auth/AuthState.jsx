@@ -1,9 +1,9 @@
-import React, { createContext, useReducer, useEffect } from 'react';
+import React, { useReducer, useEffect } from 'react';
 import axios from 'axios';
 import authReducer from './authReducer';
+import { AuthContext } from './AuthContext';
 
-// Create context
-export const AuthContext = createContext();
+// No need to create context here since we're importing it
 
 const AuthState = ({ children }) => {
   const initialState = {
