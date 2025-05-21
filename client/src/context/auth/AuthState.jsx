@@ -18,8 +18,13 @@ const AuthState = ({ children }) => {
 
   // Load User
   const loadUser = async () => {
+    // Set token in headers for every request if it exists
     if (localStorage.token) {
       setAuthToken(localStorage.token);
+    } else {
+      // If no token is found, we can't load user
+      dispatch({ type: 'AUTH_ERROR' });
+      return;
     }
 
     try {
@@ -30,6 +35,7 @@ const AuthState = ({ children }) => {
         payload: res.data.data
       });
     } catch (err) {
+      console.error('Error loading user:', err);
       dispatch({ type: 'AUTH_ERROR' });
     }
   };
@@ -45,16 +51,24 @@ const AuthState = ({ children }) => {
     try {
       const res = await axios.post('/api/auth/register', formData, config);
 
+      // Set token in localStorage immediately
+      localStorage.setItem('token', res.data.token);
+      
+      // Set token in axios headers
+      setAuthToken(res.data.token);
+
       dispatch({
         type: 'REGISTER_SUCCESS',
         payload: res.data
       });
 
-      loadUser();
+      // Load user after successful registration
+      await loadUser();
     } catch (err) {
+      console.error('Registration error:', err);
       dispatch({
         type: 'REGISTER_FAIL',
-        payload: err.response.data.errors ? err.response.data.errors[0].msg : 'Registration failed'
+        payload: err.response && err.response.data.errors ? err.response.data.errors[0].msg : 'Registration failed'
       });
     }
   };
@@ -70,16 +84,24 @@ const AuthState = ({ children }) => {
     try {
       const res = await axios.post('/api/auth/login', formData, config);
 
+      // Set token in localStorage immediately
+      localStorage.setItem('token', res.data.token);
+      
+      // Set token in axios headers
+      setAuthToken(res.data.token);
+
       dispatch({
         type: 'LOGIN_SUCCESS',
         payload: res.data
       });
 
-      loadUser();
+      // Load user after successful login
+      await loadUser();
     } catch (err) {
+      console.error('Login error:', err);
       dispatch({
         type: 'LOGIN_FAIL',
-        payload: err.response.data.errors ? err.response.data.errors[0].msg : 'Invalid credentials'
+        payload: err.response && err.response.data.errors ? err.response.data.errors[0].msg : 'Invalid credentials'
       });
     }
   };

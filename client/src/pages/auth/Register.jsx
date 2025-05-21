@@ -11,11 +11,12 @@ const Register = () => {
     name: '',
     email: '',
     password: '',
-    password2: ''
+    password2: '',
+    role: 'sales_rep'
   });
   const [alert, setAlert] = useState(null);
 
-  const { name, email, password, password2 } = formData;
+  const { name, email, password, password2, role } = formData;
 
   useEffect(() => {
     // If authenticated, redirect to dashboard
@@ -45,7 +46,7 @@ const Register = () => {
         name,
         email,
         password,
-        role: 'sales_rep' // Default role for public registration
+        role
       });
     }
   };
@@ -102,6 +103,19 @@ const Register = () => {
                 minLength="6"
                 required
               />
+            </Form.Group>
+            <Form.Group className="mb-3" controlId="role">
+              <Form.Label>Account Type</Form.Label>
+              <Form.Select 
+                name="role" 
+                value={role} 
+                onChange={onChange}
+              >
+                <option value="sales_rep">Sales Representative</option>
+                <option value="warehouse_manager">Warehouse Manager</option>
+                <option value="owner">Owner</option>
+                <option value="admin">Admin</option>
+              </Form.Select>
             </Form.Group>
             <Button variant="primary" type="submit" className="w-100 mt-3">
               Register

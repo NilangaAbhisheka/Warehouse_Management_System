@@ -28,9 +28,32 @@ const MainNavbar = () => {
     }
   };
 
+  // Format role for display
+  const formatRole = (role) => {
+    if (!role) return '';
+    
+    switch (role) {
+      case 'admin':
+        return 'Administrator';
+      case 'owner':
+        return 'Owner';
+      case 'warehouse_manager':
+        return 'Warehouse Manager';
+      case 'sales_rep':
+        return 'Sales Representative';
+      default:
+        return role;
+    }
+  };
+
   const authLinks = (
     <>
       <Nav.Link as={Link} to={getDashboardUrl()}>Dashboard</Nav.Link>
+      {user && (
+        <Nav.Link as={Link} to={getDashboardUrl()} className="text-light">
+          <i className="fas fa-user"></i> {user.name} ({formatRole(user.role)})
+        </Nav.Link>
+      )}
       <Nav.Link onClick={onLogout} href="#!">
         <i className="fas fa-sign-out-alt"></i> <span>Logout</span>
       </Nav.Link>

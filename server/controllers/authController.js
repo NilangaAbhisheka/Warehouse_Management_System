@@ -21,6 +21,8 @@ exports.register = async (req, res) => {
       return res.status(400).json({ errors: [{ msg: 'User already exists' }] });
     }
 
+    console.log('Registration attempt:', { name, email, role });
+
     // Create user
     user = new User({
       name,
@@ -40,8 +42,8 @@ exports.register = async (req, res) => {
       token
     });
   } catch (err) {
-    console.error(err.message);
-    res.status(500).json({ message: 'Server Error' });
+    console.error('Registration error details:', err);
+    res.status(500).json({ message: 'Server Error', error: err.message });
   }
 };
 
