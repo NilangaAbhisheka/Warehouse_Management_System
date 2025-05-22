@@ -17,6 +17,7 @@ import UserManagementPage from './pages/dashboard/UserManagementPage.jsx';
 import InventoryPage from './pages/dashboard/InventoryPage.jsx';
 import ProductCatalogPage from './pages/dashboard/ProductCatalogPage.jsx';
 import ActivityLogsPage from './pages/dashboard/ActivityLogsPage.jsx';
+import SystemManagementPage from './pages/dashboard/SystemManagementPage.jsx';
 import NotFound from './pages/NotFound.jsx';
 import './App.css';
 
@@ -102,6 +103,14 @@ const App = () => {
                       element={
                         <PrivateRoute allowedRoles={['admin']}>
                           <ActivityLogsPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/system/manage" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin']}>
+                          <SystemManagementPage />
                         </PrivateRoute>
                       } 
                     />

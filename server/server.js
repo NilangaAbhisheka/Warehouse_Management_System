@@ -4,6 +4,7 @@ const morgan = require('morgan');
 const path = require('path');
 const connectDB = require('./config/db');
 const dotenv = require('dotenv');
+const trackApiPerformance = require('./middleware/performance');
 
 // Load environment variables
 dotenv.config();
@@ -24,6 +25,9 @@ app.use(cors());
 // Only use morgan logger in development
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
+  
+  // Track API performance for system monitoring
+  app.use(trackApiPerformance);
 }
 
 // Define Routes
@@ -32,6 +36,7 @@ app.use('/api/users', require('./routes/users'));
 app.use('/api/profile', require('./routes/profile'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/logs', require('./routes/logs'));
+app.use('/api/system', require('./routes/system'));
 
 // Test route to verify API is accessible
 app.get('/api/test', (req, res) => {
