@@ -31,6 +31,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/profile', require('./routes/profile'));
 app.use('/api/products', require('./routes/products'));
+app.use('/api/logs', require('./routes/logs'));
 
 // Test route to verify API is accessible
 app.get('/api/test', (req, res) => {

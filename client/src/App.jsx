@@ -1,6 +1,6 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { RouterProvider } from './router-future-flags';
+import { BrowserRouter as Router, Routes, Route, createBrowserRouter, RouterProvider as ReactRouterProvider } from 'react-router-dom';
+import { router, RouterProvider as FutureProvider } from './router-future-flags';
 import AuthState from './context/auth/AuthState';
 import { ProductProvider } from './context/product/ProductContext';
 import { UserProvider } from './context/user/UserContext';
@@ -16,6 +16,7 @@ import SalesRepDashboard from './pages/dashboard/SalesRepDashboard.jsx';
 import UserManagementPage from './pages/dashboard/UserManagementPage.jsx';
 import InventoryPage from './pages/dashboard/InventoryPage.jsx';
 import ProductCatalogPage from './pages/dashboard/ProductCatalogPage.jsx';
+import ActivityLogsPage from './pages/dashboard/ActivityLogsPage.jsx';
 import NotFound from './pages/NotFound.jsx';
 import './App.css';
 
@@ -24,8 +25,8 @@ const App = () => {
     <AuthState>
       <UserProvider>
         <ProductProvider>
-          <Router>
-            <RouterProvider>
+          <Router future={router.future}>
+            <FutureProvider>
               <div className="App">
                 <Navbar />
                 <div className="container py-4">
@@ -96,11 +97,19 @@ const App = () => {
                         </PrivateRoute>
                       } 
                     />
+                    <Route 
+                      path="/logs" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin']}>
+                          <ActivityLogsPage />
+                        </PrivateRoute>
+                      } 
+                    />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </div>
               </div>
-            </RouterProvider>
+            </FutureProvider>
           </Router>
         </ProductProvider>
       </UserProvider>

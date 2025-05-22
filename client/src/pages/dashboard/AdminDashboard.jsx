@@ -102,6 +102,23 @@ const AdminDashboard = () => {
             </Card.Footer>
           </Card>
         </Col>
+        <Col md={4} className="mb-4">
+          <Card className="dashboard-card">
+            <Card.Body>
+              <Card.Title>System Activity Logs</Card.Title>
+              <div className="text-center dashboard-icon">
+                <i className="fas fa-history"></i>
+              </div>
+              <Card.Text>
+                Monitor login attempts, product changes, and user activities.
+              </Card.Text>
+              <Link to="/logs" className="btn btn-primary w-100">View Logs</Link>
+            </Card.Body>
+            <Card.Footer>
+              <small className="text-muted">Admin access only</small>
+            </Card.Footer>
+          </Card>
+        </Col>
       </Row>
     </Container>
   );
