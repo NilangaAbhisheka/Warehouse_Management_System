@@ -1,0 +1,129 @@
+name: Warehouse Management CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  # Backend tests and linting
+  server-tests:
+    name: Server Tests & Linting
+    runs-on: ubuntu-latest
+    
+    services:
+      # Setup MongoDB service container for integration tests
+      mongodb:
+        image: mongo:6
+        ports:
+          - 27017:27017
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install server dependencies
+        working-directory: ./server
+        run: npm ci
+        
+      # Cache node_modules for faster builds
+      - name: Cache server node modules
+        uses: actions/cache@v3
+        with:
+          path: ./server/node_modules
+          key: ${{ runner.os }}-server-node-modules-${{ hashFiles('**/server/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-server-node-modules-
+
+      - name: Run server linting
+        working-directory: ./server
+        run: npm run lint
+        
+      - name: Run server tests
+        working-directory: ./server
+        run: npm test
+        env:
+          # Set environment variables for tests
+          NODE_ENV: test
+          JWT_SECRET: test_jwt_secret
+          MONGO_URI: mongodb://localhost:27017/warehouse_test
+      
+      - name: Run server test coverage
+        working-directory: ./server
+        run: npm run test:coverage
+        env:
+          NODE_ENV: test
+          JWT_SECRET: test_jwt_secret
+          MONGO_URI: mongodb://localhost:27017/warehouse_test
+
+  # Frontend tests, linting, and build
+  client-tests:
+    name: Client Tests, Linting & Build
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install client dependencies
+        working-directory: ./client
+        run: npm ci
+        
+      # Cache node_modules for faster builds
+      - name: Cache client node modules
+        uses: actions/cache@v3
+        with:
+          path: ./client/node_modules
+          key: ${{ runner.os }}-client-node-modules-${{ hashFiles('**/client/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-client-node-modules-
+
+      - name: Run client linting
+        working-directory: ./client
+        run: npm run lint
+
+      - name: Run client tests
+        working-directory: ./client
+        run: npm test
+      
+      - name: Run client test coverage
+        working-directory: ./client
+        run: npm run test:coverage
+      
+      # Build the client application
+      - name: Build client
+        working-directory: ./client
+        run: npm run build
+        
+      # Cache the build output for deployment job if needed
+      - name: Cache build output
+        uses: actions/cache@v3
+        with:
+          path: ./client/dist
+          key: ${{ runner.os }}-client-build-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-client-build-
+
+  # Final job that runs after all checks pass
+  ci-passed:
+    name: CI Passed
+    needs: [server-tests, client-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: CI Status
+        run: echo "🎉 All tests and builds passed successfully!" 

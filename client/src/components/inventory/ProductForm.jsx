@@ -156,10 +156,10 @@ const ProductForm = ({ product, onClose, setAlertMsg }) => {
                     required
                   >
                     <option value="">Select a category</option>
-                    <option value="Electronics">Electronics</option>
-                    <option value="Food">Food</option>
-                    <option value="Clothing">Clothing</option>
-                    <option value="Office Supplies">Office Supplies</option>
+                    <option value="Spicy">Spicy</option>
+                    <option value="Savory">Savory</option>
+                    <option value="Sweet">Sweet</option>
+                    <option value="Sour">Sour</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>

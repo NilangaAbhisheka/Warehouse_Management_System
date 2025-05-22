@@ -1,6 +1,5 @@
 const User = require('../models/User');
 const { validationResult } = require('express-validator');
-const jwt = require('jsonwebtoken');
 
 // @desc    Register a user
 // @route   POST /api/auth/register

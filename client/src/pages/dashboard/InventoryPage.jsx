@@ -140,11 +140,11 @@ const InventoryPage = () => {
                 onChange={(e) => setCategory(e.target.value)}
               >
                 <option value="">All Categories</option>
-                <option value="Electronics">Electronics</option>
-                <option value="Food">Food</option>
-                <option value="Clothing">Clothing</option>
-                <option value="Office Supplies">Office Supplies</option>
-                <option value="Other">Other</option>
+                    <option value="Spicy">Spicy</option>
+                    <option value="Savory">Savory</option>
+                    <option value="Sweet">Sweet</option>
+                    <option value="Sour">Sour</option>
+                    <option value="Other">Other</option>
               </select>
             </div>
             <div className="col-md-2">

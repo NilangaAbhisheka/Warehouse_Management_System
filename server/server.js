@@ -9,7 +9,10 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 // Connect to MongoDB
-connectDB();
+if (process.env.NODE_ENV !== 'test') {
+  // Only connect to DB when not testing
+  connectDB();
+}
 
 // Initialize Express app
 const app = express();
@@ -17,7 +20,11 @@ const app = express();
 // Middleware
 app.use(express.json());
 app.use(cors());
-app.use(morgan('dev'));
+
+// Only use morgan logger in development
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan('dev'));
+}
 
 // Define Routes
 app.use('/api/auth', require('./routes/auth'));
@@ -43,7 +50,12 @@ if (process.env.NODE_ENV === 'production') {
 // Initialize PORT
 const PORT = process.env.PORT || 5000;
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-}); 
+// Start server if not in test mode
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+// Export app for testing
+module.exports = app; 
