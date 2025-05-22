@@ -8,11 +8,12 @@ const { protect, authorize } = require('../middleware/auth');
 router.use(protect);
 
 // Routes that only admins can access
-router.get('/', authorize('admin'), getUsers);
-router.get('/:id', authorize('admin'), getUserById);
-router.delete('/:id', authorize('admin'), deleteUser);
+
 
 // Routes that both admins and owners can access
+router.get('/', authorize('admin', 'owner'), getUsers);
+router.get('/:id', authorize('admin', 'owner'), getUserById);
+router.delete('/:id', authorize('admin', 'owner'), deleteUser);
 router.post(
   '/',
   authorize('admin', 'owner'),
