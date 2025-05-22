@@ -1,12 +1,14 @@
 module.exports = {
   env: {
     node: true,
-    es6: true,
-    jest: true // Add Jest environment to recognize test globals
+    commonjs: true,
+    es2021: true,
+    // Add Jest environment to allow Jest globals
+    jest: true
   },
-  extends: ['eslint:recommended'],
+  extends: 'eslint:recommended',
   parserOptions: {
-    ecmaVersion: 2020
+    ecmaVersion: 12
   },
   rules: {
     'no-unused-vars': ['error', { 
