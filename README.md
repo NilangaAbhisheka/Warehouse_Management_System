@@ -1,7 +1,10 @@
-
 # Warehouse Management System
 
-A full-stack application for managing warehouse inventory, orders, and sales with role-based authentication (Admin, Owner, Warehouse Manager, Sales Rep).
+This is a full-stack web application designed to streamline warehouse operations for snack product management.
+
+## CI Status
+
+The project includes a comprehensive CI pipeline to ensure code quality and prevent regressions.
 
 ## Technology Stack
 
