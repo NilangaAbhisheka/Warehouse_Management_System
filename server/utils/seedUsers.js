@@ -1,4 +1,3 @@
-const mongoose = require('mongoose');
 const User = require('../models/User');
 const connectDB = require('../config/db');
 const dotenv = require('dotenv');

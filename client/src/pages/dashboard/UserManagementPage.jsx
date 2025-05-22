@@ -1,8 +1,9 @@
 import React, { useState, useContext } from 'react';
-import { Container, Row, Col, Modal, Button } from 'react-bootstrap';
+import { Container, Row, Col, Modal } from 'react-bootstrap';
 import { AuthContext } from '../../context/auth/AuthContext';
 import UserList from '../../components/users/UserList';
 import UserForm from '../../components/users/UserForm';
+import UserEditForm from '../../components/users/UserEditForm';
 
 const UserManagementPage = () => {
   const { user } = useContext(AuthContext);
@@ -58,7 +59,7 @@ const UserManagementPage = () => {
         </Modal.Body>
       </Modal>
 
-      {/* Edit User Modal - Could be implemented in a separate component */}
+      {/* Edit User Modal */}
       <Modal
         show={showEditModal}
         onHide={handleEditModalClose}
@@ -70,11 +71,7 @@ const UserManagementPage = () => {
           <Modal.Title>Edit User</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          {/* Could implement a UserEditForm component here */}
-          <p>Edit form for user: {currentUser?.name}</p>
-          <Button variant="secondary" onClick={handleEditModalClose}>
-            Close
-          </Button>
+          <UserEditForm user={currentUser} onClose={handleEditModalClose} />
         </Modal.Body>
       </Modal>
     </Container>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { RouterProvider } from './router-future-flags';
 import AuthState from './context/auth/AuthState';
 import { ProductProvider } from './context/product/ProductContext';
 import { UserProvider } from './context/user/UserContext';
@@ -24,80 +25,82 @@ const App = () => {
       <UserProvider>
         <ProductProvider>
           <Router>
-            <div className="App">
-              <Navbar />
-              <div className="container py-4">
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/login" element={<Login />} />
-                  <Route 
-                    path="/dashboard" 
-                    element={
-                      <PrivateRoute>
-                        <Dashboard />
-                      </PrivateRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/admin/dashboard" 
-                    element={
-                      <PrivateRoute allowedRoles={['admin']}>
-                        <AdminDashboard />
-                      </PrivateRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/owner/dashboard" 
-                    element={
-                      <PrivateRoute allowedRoles={['owner']}>
-                        <OwnerDashboard />
-                      </PrivateRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/manager/dashboard" 
-                    element={
-                      <PrivateRoute allowedRoles={['warehouse_manager']}>
-                        <ManagerDashboard />
-                      </PrivateRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/sales/dashboard" 
-                    element={
-                      <PrivateRoute allowedRoles={['sales_rep']}>
-                        <SalesRepDashboard />
-                      </PrivateRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/users/manage" 
-                    element={
-                      <PrivateRoute allowedRoles={['admin', 'owner']}>
-                        <UserManagementPage />
-                      </PrivateRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/inventory" 
-                    element={
-                      <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
-                        <InventoryPage />
-                      </PrivateRoute>
-                    } 
-                  />
-                  <Route 
-                    path="/products/catalog" 
-                    element={
-                      <PrivateRoute>
-                        <ProductCatalogPage />
-                      </PrivateRoute>
-                    } 
-                  />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
+            <RouterProvider>
+              <div className="App">
+                <Navbar />
+                <div className="container py-4">
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route 
+                      path="/dashboard" 
+                      element={
+                        <PrivateRoute>
+                          <Dashboard />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/admin/dashboard" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin']}>
+                          <AdminDashboard />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/owner/dashboard" 
+                      element={
+                        <PrivateRoute allowedRoles={['owner']}>
+                          <OwnerDashboard />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/manager/dashboard" 
+                      element={
+                        <PrivateRoute allowedRoles={['warehouse_manager']}>
+                          <ManagerDashboard />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/sales/dashboard" 
+                      element={
+                        <PrivateRoute allowedRoles={['sales_rep']}>
+                          <SalesRepDashboard />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/users/manage" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin', 'owner']}>
+                          <UserManagementPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/inventory" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                          <InventoryPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/products/catalog" 
+                      element={
+                        <PrivateRoute>
+                          <ProductCatalogPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </div>
               </div>
-            </div>
+            </RouterProvider>
           </Router>
         </ProductProvider>
       </UserProvider>
