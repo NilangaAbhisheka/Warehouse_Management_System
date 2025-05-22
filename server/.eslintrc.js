@@ -11,7 +11,8 @@ module.exports = {
   rules: {
     'no-unused-vars': ['error', { 
       'argsIgnorePattern': '^_',  // Ignore variables that start with underscore
-      'varsIgnorePattern': '^_'
+      'varsIgnorePattern': '^_',
+      'caughtErrorsIgnorePattern': '^_' // Specifically ignore caught errors named with underscore
     }]
   }
 }; 
