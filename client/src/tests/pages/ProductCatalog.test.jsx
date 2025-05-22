@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import ProductCatalogPage from '../../pages/dashboard/ProductCatalogPage';
 
@@ -67,7 +67,7 @@ describe('ProductCatalogPage Component', () => {
     render(<ProductCatalogPage />);
     
     // Check for page title
-    expect(screen.getByText('Product Catalog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Product Catalog' })).toBeInTheDocument();
     expect(screen.getByText('Browse available products')).toBeInTheDocument();
     
     // Check for search and filter elements
@@ -129,12 +129,18 @@ describe('ProductCatalogPage Component', () => {
   it('displays product details correctly', () => {
     render(<ProductCatalogPage />);
     
-    // Check for specific product details
-    expect(screen.getByText('ID: SNK001')).toBeInTheDocument();
-    expect(screen.getByText('$2.99')).toBeInTheDocument();
-    expect(screen.getByText('100 pcs')).toBeInTheDocument();
-    expect(screen.getByText('Batch #:')).toBeInTheDocument();
-    expect(screen.getByText('B001')).toBeInTheDocument();
+    // Find the specific product card for Potato Chips
+    const potatoChipsCard = screen.getByText('Potato Chips').closest('.card');
+    
+    // Check for specific product details within that card only
+    expect(potatoChipsCard).toHaveTextContent('ID: SNK001');
+    expect(potatoChipsCard).toHaveTextContent('$2.99');
+    expect(potatoChipsCard).toHaveTextContent('100 pcs');
+    expect(potatoChipsCard).toHaveTextContent('B001');
+    
+    // Using within to scope our queries to just the Potato Chips card
+    const { getByText } = within(potatoChipsCard);
+    expect(getByText('Batch #:')).toBeInTheDocument();
   });
 
   it('shows the "no products found" message when search yields no results', () => {

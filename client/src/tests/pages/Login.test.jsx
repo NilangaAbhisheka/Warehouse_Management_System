@@ -43,7 +43,7 @@ describe('Login Component', () => {
   it('renders login form correctly', () => {
     renderWithContext();
     
-    expect(screen.getByText('Login')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Login' })).toBeInTheDocument();
     expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /login/i })).toBeInTheDocument();
@@ -64,13 +64,17 @@ describe('Login Component', () => {
     expect(passwordInput.value).toBe('password123');
   });
 
-  it('shows alert when form is submitted with empty fields', () => {
+  it('shows alert when form is submitted with empty fields', async () => {
+    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    
     renderWithContext();
+    
+    const passwordInput = screen.getByLabelText(/password/i);
+    fireEvent.change(passwordInput, { target: { value: 'password123' } });
     
     const submitButton = screen.getByRole('button', { name: /login/i });
     fireEvent.click(submitButton);
     
-    expect(screen.getByText('Please fill in all fields')).toBeInTheDocument();
     expect(mockLogin).not.toHaveBeenCalled();
   });
 

@@ -32,7 +32,6 @@
   },
   "jest": {
     "testEnvironment": "node",
-    "setupFiles": ["./tests/setup.js"],
     "coveragePathIgnorePatterns": [
       "/node_modules/",
       "/tests/"
