@@ -1,17 +1,19 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { RouterProvider } from './router-future-flags';
 import AuthState from './context/auth/AuthState';
 import { ProductProvider } from './context/product/ProductContext';
+import { UserProvider } from './context/user/UserContext';
 import PrivateRoute from './components/routing/PrivateRoute.jsx';
 import Navbar from './components/layout/Navbar';
 import Home from './pages/Home.jsx';
 import Login from './pages/auth/Login.jsx';
-import Register from './pages/auth/Register.jsx';
 import Dashboard from './pages/dashboard/Dashboard.jsx';
 import AdminDashboard from './pages/dashboard/AdminDashboard.jsx';
 import OwnerDashboard from './pages/dashboard/OwnerDashboard.jsx';
 import ManagerDashboard from './pages/dashboard/ManagerDashboard.jsx';
 import SalesRepDashboard from './pages/dashboard/SalesRepDashboard.jsx';
+import UserManagementPage from './pages/dashboard/UserManagementPage.jsx';
 import InventoryPage from './pages/dashboard/InventoryPage.jsx';
 import ProductCatalogPage from './pages/dashboard/ProductCatalogPage.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -20,77 +22,88 @@ import './App.css';
 const App = () => {
   return (
     <AuthState>
-      <ProductProvider>
-        <Router>
-          <div className="App">
-            <Navbar />
-            <div className="container py-4">
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route 
-                  path="/dashboard" 
-                  element={
-                    <PrivateRoute>
-                      <Dashboard />
-                    </PrivateRoute>
-                  } 
-                />
-                <Route 
-                  path="/admin/dashboard" 
-                  element={
-                    <PrivateRoute allowedRoles={['admin']}>
-                      <AdminDashboard />
-                    </PrivateRoute>
-                  } 
-                />
-                <Route 
-                  path="/owner/dashboard" 
-                  element={
-                    <PrivateRoute allowedRoles={['owner']}>
-                      <OwnerDashboard />
-                    </PrivateRoute>
-                  } 
-                />
-                <Route 
-                  path="/manager/dashboard" 
-                  element={
-                    <PrivateRoute allowedRoles={['warehouse_manager']}>
-                      <ManagerDashboard />
-                    </PrivateRoute>
-                  } 
-                />
-                <Route 
-                  path="/sales/dashboard" 
-                  element={
-                    <PrivateRoute allowedRoles={['sales_rep']}>
-                      <SalesRepDashboard />
-                    </PrivateRoute>
-                  } 
-                />
-                <Route 
-                  path="/inventory" 
-                  element={
-                    <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
-                      <InventoryPage />
-                    </PrivateRoute>
-                  } 
-                />
-                <Route 
-                  path="/products/catalog" 
-                  element={
-                    <PrivateRoute>
-                      <ProductCatalogPage />
-                    </PrivateRoute>
-                  } 
-                />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </div>
-          </div>
-        </Router>
-      </ProductProvider>
+      <UserProvider>
+        <ProductProvider>
+          <Router>
+            <RouterProvider>
+              <div className="App">
+                <Navbar />
+                <div className="container py-4">
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route 
+                      path="/dashboard" 
+                      element={
+                        <PrivateRoute>
+                          <Dashboard />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/admin/dashboard" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin']}>
+                          <AdminDashboard />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/owner/dashboard" 
+                      element={
+                        <PrivateRoute allowedRoles={['owner']}>
+                          <OwnerDashboard />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/manager/dashboard" 
+                      element={
+                        <PrivateRoute allowedRoles={['warehouse_manager']}>
+                          <ManagerDashboard />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/sales/dashboard" 
+                      element={
+                        <PrivateRoute allowedRoles={['sales_rep']}>
+                          <SalesRepDashboard />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/users/manage" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin', 'owner']}>
+                          <UserManagementPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/inventory" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                          <InventoryPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/products/catalog" 
+                      element={
+                        <PrivateRoute>
+                          <ProductCatalogPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </div>
+              </div>
+            </RouterProvider>
+          </Router>
+        </ProductProvider>
+      </UserProvider>
     </AuthState>
   );
 };

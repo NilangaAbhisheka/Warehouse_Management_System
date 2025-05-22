@@ -18,4 +18,14 @@ module.exports = {
     ],
     'react/prop-types': 'off', // Disable prop-types checking as we're not using prop-types
   },
+  overrides: [
+    {
+      files: ['**/*.test.js', '**/*.test.jsx', '**/setup.js'],
+      rules: {
+        // Disable specific rules for test files
+        'react/display-name': 'off',
+        'react/prop-types': 'off'
+      }
+    }
+  ]
 } 

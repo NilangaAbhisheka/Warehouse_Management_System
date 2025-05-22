@@ -7,9 +7,7 @@ const authReducer = (state, action) => {
         loading: false,
         user: action.payload
       };
-    case 'REGISTER_SUCCESS':
     case 'LOGIN_SUCCESS':
-      // Token is now set in the AuthState component directly
       return {
         ...state,
         ...action.payload,
@@ -17,7 +15,6 @@ const authReducer = (state, action) => {
         loading: false,
         error: null
       };
-    case 'REGISTER_FAIL':
     case 'AUTH_ERROR':
     case 'LOGIN_FAIL':
     case 'LOGOUT':

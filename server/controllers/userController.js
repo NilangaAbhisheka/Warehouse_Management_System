@@ -89,7 +89,7 @@ exports.createUser = async (req, res) => {
 
 // @desc    Update user
 // @route   PUT /api/users/:id
-// @access  Private/Admin
+// @access  Private/Admin,Owner
 exports.updateUser = async (req, res) => {
   const { name, email, role } = req.body;
 
@@ -100,10 +100,21 @@ exports.updateUser = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
+    // Prevent modifying admin or owner accounts except by themselves
+    if ((user.role === 'admin' || user.role === 'owner') && 
+        user._id.toString() !== req.user.id && 
+        role && role !== user.role) {
+      return res.status(403).json({ message: 'Cannot modify role of admin or owner accounts' });
+    }
+
     // Update fields
     user.name = name || user.name;
     user.email = email || user.email;
-    user.role = role || user.role;
+    
+    // Only update role if it's provided and not an admin/owner account (unless it's the user themselves)
+    if (role && (user.role !== 'admin' && user.role !== 'owner' || user._id.toString() === req.user.id)) {
+      user.role = role;
+    }
 
     // Save updated user
     await user.save();
@@ -128,7 +139,7 @@ exports.updateUser = async (req, res) => {
 
 // @desc    Delete user
 // @route   DELETE /api/users/:id
-// @access  Private/Admin
+// @access  Private/Admin,Owner
 exports.deleteUser = async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
@@ -137,7 +148,12 @@ exports.deleteUser = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    await user.remove();
+    // Prevent deleting admin or owner accounts
+    if (user.role === 'admin' || user.role === 'owner') {
+      return res.status(403).json({ message: 'Cannot delete admin or owner accounts' });
+    }
+
+    await User.findByIdAndDelete(req.params.id);
 
     res.status(200).json({
       success: true,

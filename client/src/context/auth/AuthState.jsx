@@ -3,7 +3,14 @@ import axios from 'axios';
 import authReducer from './authReducer';
 import { AuthContext } from './AuthContext';
 
-// No need to create context here since we're importing it
+// Function to set the token in headers
+const setAuthToken = token => {
+  if (token) {
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  } else {
+    delete axios.defaults.headers.common['Authorization'];
+  }
+};
 
 const AuthState = ({ children }) => {
   const initialState = {
@@ -37,39 +44,6 @@ const AuthState = ({ children }) => {
     } catch (err) {
       console.error('Error loading user:', err);
       dispatch({ type: 'AUTH_ERROR' });
-    }
-  };
-
-  // Register User
-  const register = async (formData) => {
-    const config = {
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    };
-
-    try {
-      const res = await axios.post('/api/auth/register', formData, config);
-
-      // Set token in localStorage immediately
-      localStorage.setItem('token', res.data.token);
-      
-      // Set token in axios headers
-      setAuthToken(res.data.token);
-
-      dispatch({
-        type: 'REGISTER_SUCCESS',
-        payload: res.data
-      });
-
-      // Load user after successful registration
-      await loadUser();
-    } catch (err) {
-      console.error('Registration error:', err);
-      dispatch({
-        type: 'REGISTER_FAIL',
-        payload: err.response && err.response.data.errors ? err.response.data.errors[0].msg : 'Registration failed'
-      });
     }
   };
 
@@ -107,25 +81,22 @@ const AuthState = ({ children }) => {
   };
 
   // Logout
-  const logout = () => dispatch({ type: 'LOGOUT' });
+  const logout = () => {
+    // Remove token from localStorage
+    localStorage.removeItem('token');
+    
+    // Remove token from axios headers
+    setAuthToken(null);
+    
+    dispatch({ type: 'LOGOUT' });
+  };
 
   // Clear Errors
   const clearErrors = () => dispatch({ type: 'CLEAR_ERRORS' });
 
-  // Set auth token in headers
-  const setAuthToken = (token) => {
-    if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    } else {
-      delete axios.defaults.headers.common['Authorization'];
-    }
-  };
-
-  // Load user on first run or refresh
+  // Load user on initial render if token exists
   useEffect(() => {
-    if (localStorage.token) {
-      loadUser();
-    }
+    loadUser();
     // eslint-disable-next-line
   }, []);
 
@@ -137,10 +108,9 @@ const AuthState = ({ children }) => {
         loading: state.loading,
         user: state.user,
         error: state.error,
-        register,
+        loadUser,
         login,
         logout,
-        loadUser,
         clearErrors
       }}
     >

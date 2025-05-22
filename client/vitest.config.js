@@ -7,10 +7,19 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/tests/setup.js'],
-    include: ['**/*.test.{js,jsx,ts,tsx}'],
+    css: true,
+    include: ['./src/tests/**/*.{test,spec}.{js,jsx}'],
     coverage: {
       reporter: ['text', 'json', 'html'],
       exclude: ['node_modules/', 'src/tests/setup.js']
+    },
+    deps: {
+      inline: ['react-router-dom']
+    },
+    environmentOptions: {
+      jsdom: {
+        resources: 'usable'
+      }
     }
   }
 }); 
