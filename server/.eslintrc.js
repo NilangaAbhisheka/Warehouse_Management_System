@@ -16,5 +16,25 @@ module.exports = {
       'varsIgnorePattern': '^_',
       'caughtErrorsIgnorePattern': '^_' // Specifically ignore caught errors named with underscore
     }]
-  }
+  },
+  // Add overrides for test files
+  overrides: [
+    {
+      files: ['**/*.test.js', 'tests/**/*.js', 'jest.setup.js'],
+      env: {
+        jest: true
+      },
+      globals: {
+        describe: 'readonly',
+        expect: 'readonly',
+        it: 'readonly',
+        test: 'readonly',
+        beforeEach: 'readonly',
+        afterEach: 'readonly',
+        beforeAll: 'readonly',
+        afterAll: 'readonly',
+        jest: 'readonly'
+      }
+    }
+  ]
 }; 

@@ -1,3 +1,4 @@
+/* eslint-env jest */
 // This file will be run before all tests
 
 // Optional: Increase the default timeout to avoid issues with MongoDB Memory Server
