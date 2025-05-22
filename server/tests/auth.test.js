@@ -1,3 +1,5 @@
+const { describe, test, expect } = require('@jest/globals');
+
 // Simplified tests for CI pipeline
 describe('Auth API', () => {
   test('Login route should exist', () => {

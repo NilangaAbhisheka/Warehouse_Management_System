@@ -1,3 +1,5 @@
+const { describe, test, expect } = require('@jest/globals');
+
 // Simplified tests for CI pipeline
 describe('Products API', () => {
   test('Product routes should handle CRUD operations', () => {

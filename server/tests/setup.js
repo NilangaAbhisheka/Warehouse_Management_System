@@ -1,6 +1,6 @@
 // Setup file for Jest tests
 const mongoose = require('mongoose');
-const { beforeAll, afterAll, afterEach } = require('@jest/globals');
+const { jest, beforeAll, afterAll, afterEach } = require('@jest/globals');
 
 // Set environment variables for testing
 process.env.NODE_ENV = 'test';

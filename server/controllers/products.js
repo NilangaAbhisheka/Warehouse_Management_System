@@ -37,7 +37,7 @@ exports.getProducts = async (req, res) => {
       },
       data: products
     });
-  } catch (_) {
+  } catch (error) {
     res.status(500).json({
       success: false,
       message: 'Server Error'
@@ -63,7 +63,7 @@ exports.getProduct = async (req, res) => {
       success: true,
       data: product
     });
-  } catch (_) {
+  } catch (error) {
     res.status(500).json({
       success: false,
       message: 'Server Error'
@@ -160,7 +160,7 @@ exports.deleteProduct = async (req, res) => {
       success: true,
       data: {}
     });
-  } catch (_) {
+  } catch (error) {
     res.status(500).json({
       success: false,
       message: 'Server Error'
