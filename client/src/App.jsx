@@ -6,7 +6,6 @@ import PrivateRoute from './components/routing/PrivateRoute.jsx';
 import Navbar from './components/layout/Navbar';
 import Home from './pages/Home.jsx';
 import Login from './pages/auth/Login.jsx';
-import Register from './pages/auth/Register.jsx';
 import Dashboard from './pages/dashboard/Dashboard.jsx';
 import AdminDashboard from './pages/dashboard/AdminDashboard.jsx';
 import OwnerDashboard from './pages/dashboard/OwnerDashboard.jsx';
@@ -28,7 +27,6 @@ const App = () => {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
                 <Route 
                   path="/dashboard" 
                   element={

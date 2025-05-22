@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "test": "jest --detectOpenHandles",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "seed": "node utils/seedUsers.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

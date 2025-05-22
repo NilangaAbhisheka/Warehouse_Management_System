@@ -4,19 +4,18 @@ const { getUsers, getUserById, createUser, updateUser, deleteUser } = require('.
 const { check } = require('express-validator');
 const { protect, authorize } = require('../middleware/auth');
 
-// All routes below this middleware are protected and require admin role
+// All routes below this middleware are protected
 router.use(protect);
-router.use(authorize('admin'));
 
-// Get all users
-router.get('/', getUsers);
+// Routes that only admins can access
+router.get('/', authorize('admin'), getUsers);
+router.get('/:id', authorize('admin'), getUserById);
+router.delete('/:id', authorize('admin'), deleteUser);
 
-// Get user by ID
-router.get('/:id', getUserById);
-
-// Create a user
+// Routes that both admins and owners can access
 router.post(
   '/',
+  authorize('admin', 'owner'),
   [
     check('name', 'Name is required').not().isEmpty(),
     check('email', 'Please include a valid email').isEmail(),
@@ -26,10 +25,6 @@ router.post(
   createUser
 );
 
-// Update a user
-router.put('/:id', updateUser);
-
-// Delete a user
-router.delete('/:id', deleteUser);
+router.put('/:id', authorize('admin', 'owner'), updateUser);
 
 module.exports = router; 
