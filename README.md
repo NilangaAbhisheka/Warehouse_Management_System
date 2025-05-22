@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-# Warehouse_Management_System
-Full-stack WMS for snack products with role-based dashboards, real-time inventory tracking, sales tools, and BI analytics. Built with React, Node.js, Express &amp; MongoDB.
-=======
+
 # Warehouse Management System
 
 A full-stack application for managing warehouse inventory, orders, and sales with role-based authentication (Admin, Owner, Warehouse Manager, Sales Rep).
@@ -54,4 +51,4 @@ A full-stack application for managing warehouse inventory, orders, and sales wit
 - Inventory management
 - Order processing
 - Analytics and reporting 
->>>>>>> recover-branch
+
