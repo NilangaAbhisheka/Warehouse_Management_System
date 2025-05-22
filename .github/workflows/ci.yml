@@ -49,7 +49,7 @@ jobs:
         
       - name: Run server tests
         working-directory: ./server
-        run: npm test
+        run: npm run test:once
         env:
           # Set environment variables for tests
           NODE_ENV: test
