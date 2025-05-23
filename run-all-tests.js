@@ -13,7 +13,7 @@ const colors = {
 };
 
 // Function to run commands and log output
-function runCommand(command, directory) {
+function runCommand(command, directory, ignoreFail = false) {
   const cwd = path.join(process.cwd(), directory);
   
   console.log(`\n${colors.bright}${colors.blue}Running in ${directory}: ${colors.yellow}${command}${colors.reset}\n`);
@@ -26,7 +26,7 @@ function runCommand(command, directory) {
     return true;
   } catch (error) {
     console.error(`${colors.red}Command failed: ${command}${colors.reset}`);
-    return false;
+    return ignoreFail ? true : false;
   }
 }
 
@@ -42,15 +42,15 @@ async function runAllTests() {
   
   // Run client component tests
   console.log(`${colors.bright}${colors.green}Running Client Component Tests${colors.reset}`);
-  allPassed = runCommand('npx vitest run src/tests/components/*.test.jsx', 'client') && allPassed;
+  allPassed = runCommand('npx vitest run "./src/tests/components/*.test.jsx"', 'client') && allPassed;
   
   // Run client page tests
   console.log(`${colors.bright}${colors.green}Running Client Page Tests${colors.reset}`);
-  allPassed = runCommand('npx vitest run src/tests/pages/*.test.jsx', 'client') && allPassed;
+  allPassed = runCommand('npx vitest run "./src/tests/pages/*.test.jsx"', 'client') && allPassed;
   
-  // Run all remaining client tests
+  // Run all remaining client tests - use a separate pattern rather than exclude
   console.log(`${colors.bright}${colors.green}Running Remaining Client Tests${colors.reset}`);
-  allPassed = runCommand('npx vitest run --exclude "src/tests/components/*.test.jsx" --exclude "src/tests/pages/*.test.jsx"', 'client') && allPassed;
+  allPassed = runCommand('npx vitest run "./src/tests/!(components|pages)/**/*.test.jsx"', 'client') && allPassed;
   
   // Server tests
   console.log(`\n${colors.bright}${colors.green}Running Server Tests${colors.reset}`);
@@ -74,8 +74,9 @@ async function runAllTests() {
   
   // Generate test coverage report (optional)
   console.log(`${colors.bright}${colors.green}Generating Test Coverage Reports${colors.reset}`);
-  runCommand('npx jest --coverage', 'server');
-  runCommand('npx vitest run --coverage', 'client');
+  // Use ignoreFail=true for coverage commands since they shouldn't affect overall pass/fail
+  runCommand('npx jest --coverage', 'server', true);
+  runCommand('npx vitest run --coverage', 'client', true);
   
   // Final result
   console.log('\n');

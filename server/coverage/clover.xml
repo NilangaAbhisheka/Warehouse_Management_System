@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1748023126955" clover="3.2.0">
-  <project timestamp="1748023126955" name="All files">
-    <metrics statements="1093" coveredstatements="281" conditionals="427" coveredconditionals="13" methods="98" coveredmethods="4" elements="1618" coveredelements="298" complexity="0" loc="1093" ncloc="1093" packages="7" files="35" classes="35"/>
+<coverage generated="1748033343203" clover="3.2.0">
+  <project timestamp="1748033343203" name="All files">
+    <metrics statements="1207" coveredstatements="436" conditionals="481" coveredconditionals="62" methods="109" coveredmethods="28" elements="1797" coveredelements="526" complexity="0" loc="1207" ncloc="1207" packages="7" files="35" classes="35"/>
     <package name="server">
       <metrics statements="38" coveredstatements="29" conditionals="10" coveredconditionals="5" methods="3" coveredmethods="0"/>
       <file name="server.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\server.js">
@@ -545,7 +545,7 @@
       </file>
     </package>
     <package name="server.middleware">
-      <metrics statements="36" coveredstatements="20" conditionals="25" coveredconditionals="8" methods="8" coveredmethods="4"/>
+      <metrics statements="36" coveredstatements="29" conditionals="25" coveredconditionals="16" methods="8" coveredmethods="6"/>
       <file name="async.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\middleware\async.js">
         <metrics statements="3" coveredstatements="2" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="1"/>
         <line num="2" count="54" type="stmt"/>
@@ -553,23 +553,23 @@
         <line num="5" count="3" type="stmt"/>
       </file>
       <file name="auth.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\middleware\auth.js">
-        <metrics statements="16" coveredstatements="4" conditionals="16" coveredconditionals="0" methods="3" coveredmethods="1"/>
+        <metrics statements="16" coveredstatements="13" conditionals="16" coveredconditionals="8" methods="3" coveredmethods="3"/>
         <line num="1" count="4" type="stmt"/>
         <line num="6" count="4" type="stmt"/>
-        <line num="7" count="0" type="stmt"/>
-        <line num="9" count="0" type="cond" truecount="0" falsecount="2"/>
-        <line num="15" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="7" count="21" type="stmt"/>
+        <line num="9" count="21" type="cond" truecount="1" falsecount="1"/>
+        <line num="15" count="21" type="cond" truecount="1" falsecount="1"/>
         <line num="16" count="0" type="stmt"/>
-        <line num="20" count="0" type="cond" truecount="0" falsecount="2"/>
-        <line num="23" count="0" type="stmt"/>
-        <line num="28" count="0" type="stmt"/>
+        <line num="20" count="21" type="cond" truecount="1" falsecount="1"/>
+        <line num="23" count="21" type="stmt"/>
+        <line num="28" count="21" type="stmt"/>
         <line num="30" count="0" type="stmt"/>
         <line num="31" count="0" type="stmt"/>
         <line num="40" count="4" type="stmt"/>
-        <line num="41" count="97" type="stmt"/>
-        <line num="42" count="0" type="cond" truecount="0" falsecount="4"/>
-        <line num="43" count="0" type="stmt"/>
-        <line num="47" count="0" type="stmt"/>
+        <line num="41" count="109" type="stmt"/>
+        <line num="42" count="15" type="cond" truecount="4" falsecount="0"/>
+        <line num="43" count="2" type="stmt"/>
+        <line num="47" count="13" type="stmt"/>
       </file>
       <file name="performance.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\middleware\performance.js">
         <metrics statements="17" coveredstatements="14" conditionals="9" coveredconditionals="8" methods="3" coveredmethods="2"/>
@@ -593,7 +593,7 @@
       </file>
     </package>
     <package name="server.models">
-      <metrics statements="53" coveredstatements="45" conditionals="8" coveredconditionals="0" methods="4" coveredmethods="0"/>
+      <metrics statements="53" coveredstatements="50" conditionals="8" coveredconditionals="2" methods="4" coveredmethods="2"/>
       <file name="ActivityLog.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\models\ActivityLog.js">
         <metrics statements="3" coveredstatements="3" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
         <line num="1" count="1" type="stmt"/>
@@ -601,12 +601,12 @@
         <line num="31" count="1" type="stmt"/>
       </file>
       <file name="DailyReport.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\models\DailyReport.js">
-        <metrics statements="8" coveredstatements="6" conditionals="2" coveredconditionals="0" methods="1" coveredmethods="0"/>
+        <metrics statements="8" coveredstatements="8" conditionals="2" coveredconditionals="1" methods="1" coveredmethods="1"/>
         <line num="1" count="4" type="stmt"/>
         <line num="3" count="4" type="stmt"/>
         <line num="70" count="4" type="stmt"/>
-        <line num="71" count="0" type="cond" truecount="0" falsecount="2"/>
-        <line num="72" count="0" type="stmt"/>
+        <line num="71" count="4" type="cond" truecount="1" falsecount="1"/>
+        <line num="72" count="4" type="stmt"/>
         <line num="76" count="4" type="stmt"/>
         <line num="77" count="4" type="stmt"/>
         <line num="79" count="4" type="stmt"/>
@@ -664,16 +664,16 @@
         <line num="45" count="5" type="stmt"/>
       </file>
       <file name="User.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\models\User.js">
-        <metrics statements="14" coveredstatements="8" conditionals="6" coveredconditionals="0" methods="3" coveredmethods="0"/>
+        <metrics statements="14" coveredstatements="11" conditionals="6" coveredconditionals="1" methods="3" coveredmethods="1"/>
         <line num="1" count="3" type="stmt"/>
         <line num="2" count="3" type="stmt"/>
         <line num="3" count="3" type="stmt"/>
         <line num="5" count="3" type="stmt"/>
         <line num="39" count="3" type="stmt"/>
-        <line num="40" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="40" count="57" type="cond" truecount="1" falsecount="1"/>
         <line num="41" count="0" type="stmt"/>
-        <line num="44" count="0" type="stmt"/>
-        <line num="45" count="0" type="stmt"/>
+        <line num="44" count="57" type="stmt"/>
+        <line num="45" count="57" type="stmt"/>
         <line num="49" count="3" type="stmt"/>
         <line num="50" count="0" type="stmt"/>
         <line num="58" count="3" type="stmt"/>
@@ -682,7 +682,7 @@
       </file>
     </package>
     <package name="server.routes">
-      <metrics statements="495" coveredstatements="119" conditionals="146" coveredconditionals="0" methods="36" coveredmethods="0"/>
+      <metrics statements="609" coveredstatements="260" conditionals="200" coveredconditionals="39" methods="47" coveredmethods="20"/>
       <file name="auth.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\routes\auth.js">
         <metrics statements="8" coveredstatements="8" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
         <line num="1" count="2" type="stmt"/>
@@ -823,16 +823,81 @@
         <line num="116" count="2" type="stmt"/>
       </file>
       <file name="reports.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\routes\reports.js">
-        <metrics statements="9" coveredstatements="9" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <metrics statements="74" coveredstatements="58" conditionals="28" coveredconditionals="15" methods="8" coveredmethods="8"/>
         <line num="1" count="3" type="stmt"/>
         <line num="9" count="3" type="stmt"/>
         <line num="11" count="3" type="stmt"/>
         <line num="14" count="3" type="stmt"/>
+        <line num="15" count="3" type="stmt"/>
+        <line num="16" count="3" type="stmt"/>
         <line num="17" count="3" type="stmt"/>
-        <line num="20" count="3" type="stmt"/>
+        <line num="18" count="3" type="stmt"/>
+        <line num="19" count="3" type="stmt"/>
+        <line num="22" count="3" type="stmt"/>
         <line num="25" count="3" type="stmt"/>
-        <line num="30" count="3" type="stmt"/>
-        <line num="36" count="3" type="stmt"/>
+        <line num="26" count="3" type="stmt"/>
+        <line num="27" count="3" type="stmt"/>
+        <line num="29" count="3" type="stmt"/>
+        <line num="32" count="3" type="cond" truecount="1" falsecount="1"/>
+        <line num="33" count="0" type="stmt"/>
+        <line num="37" count="3" type="stmt"/>
+        <line num="40" count="3" type="stmt"/>
+        <line num="41" count="3" type="stmt"/>
+        <line num="44" count="3" type="stmt"/>
+        <line num="51" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="52" count="1" type="stmt"/>
+        <line num="56" count="3" type="stmt"/>
+        <line num="60" count="3" type="cond" truecount="3" falsecount="1"/>
+        <line num="62" count="3" type="stmt"/>
+        <line num="66" count="3" type="stmt"/>
+        <line num="67" count="3" type="stmt"/>
+        <line num="70" count="3" type="stmt"/>
+        <line num="72" count="3" type="cond" truecount="1" falsecount="1"/>
+        <line num="73" count="3" type="stmt"/>
+        <line num="81" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="82" count="0" type="stmt"/>
+        <line num="86" count="0" type="stmt"/>
+        <line num="95" count="0" type="stmt"/>
+        <line num="103" count="0" type="stmt"/>
+        <line num="109" count="0" type="stmt"/>
+        <line num="110" count="0" type="stmt"/>
+        <line num="115" count="3" type="stmt"/>
+        <line num="116" count="2" type="stmt"/>
+        <line num="118" count="2" type="stmt"/>
+        <line num="121" count="2" type="stmt"/>
+        <line num="122" count="4" type="stmt"/>
+        <line num="128" count="2" type="stmt"/>
+        <line num="130" count="0" type="stmt"/>
+        <line num="131" count="0" type="stmt"/>
+        <line num="136" count="3" type="stmt"/>
+        <line num="137" count="1" type="stmt"/>
+        <line num="139" count="1" type="stmt"/>
+        <line num="144" count="1" type="stmt"/>
+        <line num="146" count="0" type="stmt"/>
+        <line num="147" count="0" type="stmt"/>
+        <line num="152" count="3" type="stmt"/>
+        <line num="153" count="3" type="stmt"/>
+        <line num="154" count="3" type="stmt"/>
+        <line num="157" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="163" count="1" type="stmt"/>
+        <line num="167" count="2" type="stmt"/>
+        <line num="168" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="169" count="0" type="stmt"/>
+        <line num="173" count="2" type="stmt"/>
+        <line num="178" count="2" type="stmt"/>
+        <line num="183" count="4" type="stmt"/>
+        <line num="184" count="4" type="stmt"/>
+        <line num="185" count="2" type="stmt"/>
+        <line num="189" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="190" count="2" type="stmt"/>
+        <line num="192" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="197" count="2" type="stmt"/>
+        <line num="209" count="0" type="stmt"/>
+        <line num="210" count="0" type="stmt"/>
+        <line num="215" count="3" type="stmt"/>
+        <line num="220" count="3" type="stmt"/>
+        <line num="225" count="3" type="stmt"/>
+        <line num="231" count="3" type="stmt"/>
       </file>
       <file name="routes.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\routes\routes.js">
         <metrics statements="8" coveredstatements="8" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
@@ -846,7 +911,7 @@
         <line num="30" count="2" type="stmt"/>
       </file>
       <file name="sales.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\routes\sales.js">
-        <metrics statements="217" coveredstatements="22" conditionals="64" coveredconditionals="0" methods="21" coveredmethods="0"/>
+        <metrics statements="266" coveredstatements="114" conditionals="90" coveredconditionals="24" methods="24" coveredmethods="12"/>
         <line num="1" count="3" type="stmt"/>
         <line num="2" count="3" type="stmt"/>
         <line num="3" count="3" type="stmt"/>
@@ -860,21 +925,21 @@
         <line num="12" count="3" type="stmt"/>
         <line num="13" count="3" type="stmt"/>
         <line num="18" count="3" type="stmt"/>
-        <line num="19" count="0" type="stmt"/>
-        <line num="20" count="0" type="stmt"/>
-        <line num="21" count="0" type="stmt"/>
-        <line num="24" count="0" type="stmt"/>
-        <line num="26" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="19" count="1" type="stmt"/>
+        <line num="20" count="1" type="stmt"/>
+        <line num="21" count="1" type="stmt"/>
+        <line num="24" count="1" type="stmt"/>
+        <line num="26" count="1" type="cond" truecount="1" falsecount="1"/>
         <line num="27" count="0" type="stmt"/>
-        <line num="31" count="0" type="stmt"/>
-        <line num="33" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="31" count="1" type="stmt"/>
+        <line num="33" count="1" type="cond" truecount="1" falsecount="1"/>
         <line num="34" count="0" type="stmt"/>
-        <line num="38" count="0" type="stmt"/>
-        <line num="46" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="38" count="1" type="stmt"/>
+        <line num="46" count="1" type="cond" truecount="1" falsecount="1"/>
         <line num="47" count="0" type="stmt"/>
-        <line num="55" count="0" type="stmt"/>
-        <line num="60" count="0" type="stmt"/>
-        <line num="65" count="0" type="stmt"/>
+        <line num="55" count="1" type="stmt"/>
+        <line num="60" count="1" type="stmt"/>
+        <line num="65" count="1" type="stmt"/>
         <line num="72" count="0" type="stmt"/>
         <line num="73" count="0" type="stmt"/>
         <line num="80" count="3" type="stmt"/>
@@ -898,63 +963,63 @@
         <line num="153" count="0" type="stmt"/>
         <line num="154" count="0" type="stmt"/>
         <line num="161" count="3" type="stmt"/>
-        <line num="162" count="0" type="stmt"/>
-        <line num="163" count="0" type="stmt"/>
-        <line num="164" count="0" type="stmt"/>
-        <line num="167" count="0" type="stmt"/>
-        <line num="169" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="162" count="5" type="stmt"/>
+        <line num="163" count="5" type="stmt"/>
+        <line num="164" count="5" type="stmt"/>
+        <line num="167" count="5" type="stmt"/>
+        <line num="169" count="5" type="cond" truecount="1" falsecount="1"/>
         <line num="170" count="0" type="stmt"/>
-        <line num="174" count="0" type="stmt"/>
-        <line num="182" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="174" count="5" type="stmt"/>
+        <line num="182" count="5" type="cond" truecount="1" falsecount="1"/>
         <line num="183" count="0" type="stmt"/>
-        <line num="188" count="0" type="stmt"/>
-        <line num="189" count="0" type="stmt"/>
-        <line num="192" count="0" type="stmt"/>
-        <line num="197" count="0" type="stmt"/>
-        <line num="202" count="0" type="stmt"/>
+        <line num="188" count="5" type="stmt"/>
+        <line num="189" count="5" type="stmt"/>
+        <line num="192" count="5" type="stmt"/>
+        <line num="197" count="5" type="stmt"/>
+        <line num="202" count="5" type="stmt"/>
         <line num="205" count="0" type="stmt"/>
         <line num="206" count="0" type="stmt"/>
         <line num="213" count="3" type="stmt"/>
-        <line num="214" count="0" type="stmt"/>
-        <line num="215" count="0" type="stmt"/>
-        <line num="216" count="0" type="stmt"/>
-        <line num="219" count="0" type="stmt"/>
-        <line num="221" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="214" count="1" type="stmt"/>
+        <line num="215" count="1" type="stmt"/>
+        <line num="216" count="1" type="stmt"/>
+        <line num="219" count="1" type="stmt"/>
+        <line num="221" count="1" type="cond" truecount="1" falsecount="1"/>
         <line num="222" count="0" type="stmt"/>
-        <line num="226" count="0" type="stmt"/>
-        <line num="234" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="226" count="1" type="stmt"/>
+        <line num="234" count="1" type="cond" truecount="1" falsecount="1"/>
         <line num="235" count="0" type="stmt"/>
-        <line num="239" count="0" type="stmt"/>
-        <line num="240" count="0" type="stmt"/>
-        <line num="243" count="0" type="stmt"/>
-        <line num="248" count="0" type="stmt"/>
-        <line num="249" count="0" type="stmt"/>
-        <line num="252" count="0" type="stmt"/>
-        <line num="261" count="0" type="stmt"/>
-        <line num="262" count="0" type="stmt"/>
-        <line num="265" count="0" type="stmt"/>
-        <line num="274" count="0" type="stmt"/>
-        <line num="277" count="0" type="stmt"/>
-        <line num="278" count="0" type="stmt"/>
-        <line num="279" count="0" type="stmt"/>
-        <line num="280" count="0" type="cond" truecount="0" falsecount="2"/>
-        <line num="281" count="0" type="stmt"/>
-        <line num="289" count="0" type="stmt"/>
-        <line num="290" count="0" type="stmt"/>
-        <line num="294" count="0" type="stmt"/>
-        <line num="299" count="0" type="stmt"/>
-        <line num="300" count="0" type="stmt"/>
-        <line num="304" count="0" type="stmt"/>
-        <line num="312" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="239" count="1" type="stmt"/>
+        <line num="240" count="1" type="stmt"/>
+        <line num="243" count="1" type="stmt"/>
+        <line num="248" count="1" type="stmt"/>
+        <line num="249" count="1" type="stmt"/>
+        <line num="252" count="1" type="stmt"/>
+        <line num="261" count="1" type="stmt"/>
+        <line num="262" count="1" type="stmt"/>
+        <line num="265" count="1" type="stmt"/>
+        <line num="274" count="1" type="stmt"/>
+        <line num="277" count="1" type="stmt"/>
+        <line num="278" count="1" type="stmt"/>
+        <line num="279" count="1" type="stmt"/>
+        <line num="280" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="281" count="1" type="stmt"/>
+        <line num="289" count="1" type="stmt"/>
+        <line num="290" count="1" type="stmt"/>
+        <line num="294" count="1" type="stmt"/>
+        <line num="299" count="1" type="stmt"/>
+        <line num="300" count="1" type="stmt"/>
+        <line num="304" count="1" type="stmt"/>
+        <line num="312" count="1" type="cond" truecount="1" falsecount="1"/>
         <line num="313" count="0" type="stmt"/>
         <line num="314" count="0" type="stmt"/>
         <line num="315" count="0" type="stmt"/>
         <line num="316" count="0" type="stmt"/>
         <line num="317" count="0" type="stmt"/>
-        <line num="319" count="0" type="stmt"/>
-        <line num="331" count="0" type="stmt"/>
-        <line num="346" count="0" type="stmt"/>
-        <line num="351" count="0" type="stmt"/>
+        <line num="319" count="1" type="stmt"/>
+        <line num="331" count="1" type="stmt"/>
+        <line num="346" count="1" type="stmt"/>
+        <line num="351" count="1" type="stmt"/>
         <line num="358" count="0" type="stmt"/>
         <line num="359" count="0" type="stmt"/>
         <line num="366" count="3" type="stmt"/>
@@ -1063,7 +1128,56 @@
         <line num="671" count="0" type="stmt"/>
         <line num="674" count="0" type="stmt"/>
         <line num="675" count="0" type="stmt"/>
-        <line num="679" count="3" type="stmt"/>
+        <line num="682" count="3" type="stmt"/>
+        <line num="692" count="2" type="stmt"/>
+        <line num="693" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="694" count="0" type="stmt"/>
+        <line num="697" count="2" type="stmt"/>
+        <line num="699" count="2" type="stmt"/>
+        <line num="701" count="2" type="stmt"/>
+        <line num="702" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="703" count="0" type="stmt"/>
+        <line num="706" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="707" count="0" type="stmt"/>
+        <line num="710" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="711" count="0" type="stmt"/>
+        <line num="715" count="2" type="stmt"/>
+        <line num="720" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="721" count="0" type="stmt"/>
+        <line num="725" count="2" type="stmt"/>
+        <line num="730" count="2" type="stmt"/>
+        <line num="733" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="734" count="1" type="stmt"/>
+        <line num="740" count="1" type="stmt"/>
+        <line num="750" count="1" type="stmt"/>
+        <line num="753" count="1" type="stmt"/>
+        <line num="754" count="1" type="stmt"/>
+        <line num="755" count="1" type="stmt"/>
+        <line num="757" count="1" type="stmt"/>
+        <line num="759" count="0" type="stmt"/>
+        <line num="760" count="0" type="stmt"/>
+        <line num="767" count="3" type="stmt"/>
+        <line num="777" count="1" type="stmt"/>
+        <line num="778" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="779" count="0" type="stmt"/>
+        <line num="782" count="1" type="stmt"/>
+        <line num="784" count="1" type="stmt"/>
+        <line num="786" count="1" type="stmt"/>
+        <line num="787" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="788" count="0" type="stmt"/>
+        <line num="791" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="792" count="0" type="stmt"/>
+        <line num="795" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="796" count="0" type="stmt"/>
+        <line num="800" count="1" type="stmt"/>
+        <line num="805" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="806" count="0" type="stmt"/>
+        <line num="810" count="1" type="stmt"/>
+        <line num="820" count="1" type="stmt"/>
+        <line num="821" count="1" type="stmt"/>
+        <line num="823" count="0" type="stmt"/>
+        <line num="824" count="0" type="stmt"/>
+        <line num="828" count="3" type="stmt"/>
       </file>
       <file name="system.js" path="C:\Users\Nilanga\Desktop\warehouse-management\server\routes\system.js">
         <metrics statements="102" coveredstatements="14" conditionals="32" coveredconditionals="0" methods="8" coveredmethods="0"/>
