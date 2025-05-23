@@ -7,7 +7,6 @@ const TruckLoad = require('../models/TruckLoad');
 const Truck = require('../models/Truck');
 const Route = require('../models/Route');
 const Product = require('../models/Product');
-const User = require('../models/User');
 const SalesEntry = require('../models/SalesEntry');
 const ProductReturn = require('../models/ProductReturn');
 const DailyReport = require('../models/DailyReport');
