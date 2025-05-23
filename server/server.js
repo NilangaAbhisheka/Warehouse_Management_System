@@ -40,6 +40,7 @@ app.use('/api/system', require('./routes/system'));
 app.use('/api/trucks', require('./routes/trucks'));
 app.use('/api/routes', require('./routes/routes'));
 app.use('/api/reports', require('./routes/reports'));
+app.use('/api/sales', require('./routes/sales'));
 
 // Test route to verify API is accessible
 app.get('/api/test', (req, res) => {
