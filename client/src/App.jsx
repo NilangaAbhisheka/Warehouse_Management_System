@@ -22,6 +22,9 @@ import TruckDistributionPage from './pages/dashboard/TruckDistributionPage.jsx';
 import TruckManagementPage from './pages/dashboard/TruckManagementPage.jsx';
 import RouteManagementPage from './pages/dashboard/RouteManagementPage.jsx';
 import RouteMapPage from './pages/dashboard/RouteMapPage.jsx';
+import ProductsOutPage from './pages/dashboard/ProductsOutPage.jsx';
+import LiveSalesEntryPage from './pages/dashboard/LiveSalesEntryPage.jsx';
+import ProductReturnsPage from './pages/dashboard/ProductReturnsPage.jsx';
 import NotFound from './pages/NotFound.jsx';
 import './App.css';
 
@@ -99,6 +102,30 @@ const App = () => {
                       element={
                         <PrivateRoute>
                           <ProductCatalogPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/products/out" 
+                      element={
+                        <PrivateRoute allowedRoles={['sales_rep']}>
+                          <ProductsOutPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/sales/live" 
+                      element={
+                        <PrivateRoute allowedRoles={['sales_rep']}>
+                          <LiveSalesEntryPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/sales/returns" 
+                      element={
+                        <PrivateRoute allowedRoles={['sales_rep']}>
+                          <ProductReturnsPage />
                         </PrivateRoute>
                       } 
                     />
