@@ -199,7 +199,7 @@ router.post('/start-day', protect, authorize('sales_rep'), async (req, res) => {
       products: productAssignments
     };
     
-    return res.json(truckLoadWithProducts);
+    return res.status(200).json({ truckLoad: truckLoadWithProducts });
     
   } catch (err) {
     console.error(err.message);
@@ -670,6 +670,155 @@ router.get('/history', protect, authorize('sales_rep'), async (req, res) => {
     
     return res.json(salesHistory);
     
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server Error');
+  }
+});
+
+// @route   POST api/sales/record-sale
+// @desc    Record a product sale
+// @access  Private (Sales Rep only)
+router.post('/record-sale', [
+  protect, 
+  authorize('sales_rep'),
+  [
+    check('truckLoadId', 'Truck load ID is required').notEmpty(),
+    check('productId', 'Product ID is required').notEmpty(),
+    check('quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
+    check('totalPrice', 'Total price must be a positive number').isFloat({ min: 0.01 })
+  ]
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  const { truckLoadId, productId, quantity, totalPrice, timestamp } = req.body;
+
+  try {
+    // Verify truck load exists and belongs to this sales rep
+    const truckLoad = await TruckLoad.findById(truckLoadId);
+    if (!truckLoad) {
+      return res.status(404).json({ msg: 'Truck load not found' });
+    }
+
+    if (truckLoad.salesRepId.toString() !== req.user.id) {
+      return res.status(403).json({ msg: 'Not authorized to record sales for this truck load' });
+    }
+
+    if (truckLoad.status !== 'in-progress') {
+      return res.status(400).json({ msg: 'Cannot record sales when truck load is not in progress' });
+    }
+
+    // Verify product assignment to this truck load
+    const productAssignment = await ProductAssignment.findOne({
+      truckLoadId,
+      productId
+    });
+
+    if (!productAssignment) {
+      return res.status(400).json({ msg: 'Product is not assigned to this truck load' });
+    }
+
+    // Calculate how many of this product are already sold
+    const existingSales = await SalesEntry.find({
+      truckLoadId,
+      productId
+    });
+
+    const totalSold = existingSales.reduce((total, sale) => total + sale.quantity, 0);
+
+    // Check if requested quantity exceeds available quantity
+    if (totalSold + quantity > productAssignment.quantity) {
+      return res.status(400).json({ 
+        msg: `Sale quantity exceeds available quantity. Available: ${productAssignment.quantity - totalSold}`
+      });
+    }
+
+    // Record the sale
+    const sale = new SalesEntry({
+      truckLoadId,
+      productId,
+      salesRepId: req.user.id,
+      quantity,
+      totalPrice,
+      timestamp: timestamp || new Date(),
+      date: new Date()
+    });
+
+    const savedSale = await sale.save();
+
+    // Update product inventory
+    const product = await Product.findById(productId);
+    product.quantity -= quantity;
+    await product.save();
+
+    return res.status(201).json(savedSale);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server Error');
+  }
+});
+
+// @route   POST api/sales/return-products
+// @desc    Record product returns
+// @access  Private (Sales Rep only)
+router.post('/return-products', [
+  protect,
+  authorize('sales_rep'),
+  [
+    check('truckLoadId', 'Truck load ID is required').notEmpty(),
+    check('productId', 'Product ID is required').notEmpty(),
+    check('quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
+    check('reason', 'Valid reason is required').isIn(['damaged', 'expired', 'excess'])
+  ]
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  const { truckLoadId, productId, quantity, reason, timestamp } = req.body;
+
+  try {
+    // Verify truck load exists and belongs to this sales rep
+    const truckLoad = await TruckLoad.findById(truckLoadId);
+    if (!truckLoad) {
+      return res.status(404).json({ msg: 'Truck load not found' });
+    }
+
+    if (truckLoad.salesRepId.toString() !== req.user.id) {
+      return res.status(403).json({ msg: 'Not authorized to record returns for this truck load' });
+    }
+
+    if (truckLoad.status !== 'in-progress') {
+      return res.status(400).json({ msg: 'Cannot record returns when truck load is not in progress' });
+    }
+
+    // Verify product assignment to this truck load
+    const productAssignment = await ProductAssignment.findOne({
+      truckLoadId,
+      productId
+    });
+
+    if (!productAssignment) {
+      return res.status(400).json({ msg: 'Product is not assigned to this truck load' });
+    }
+
+    // Record the return
+    const productReturn = new ProductReturn({
+      truckLoadId,
+      productId,
+      salesRepId: req.user.id,
+      quantity,
+      reason,
+      timestamp: timestamp || new Date(),
+      date: new Date()
+    });
+
+    const savedReturn = await productReturn.save();
+    return res.status(201).json(savedReturn);
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server Error');
