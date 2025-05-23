@@ -206,24 +206,24 @@ const SalesRepDashboard = () => {
           </Row>
 
           {/* Quick Actions Section */}
-          <Row>
-            <Col md={6} className="mb-4">
-              <Card className="h-100">
-                <Card.Header className="bg-success text-white">
-                  <h5 className="mb-0">Sales Actions</h5>
-                </Card.Header>
-                <Card.Body>
-                  <div className="d-grid gap-3">
-                    <Link to="/sales/live" className="btn btn-primary btn-lg">
-                      <i className="fas fa-cash-register me-2"></i> Live Sales Entry
-                    </Link>
-                    <Link to="/sales/returns" className="btn btn-warning btn-lg">
-                      <i className="fas fa-undo-alt me-2"></i> Product Returns
-                    </Link>
-                  </div>
-                </Card.Body>
-              </Card>
+          <Row className="mb-4">
+            <Col md={12}>
+              <div className="d-flex flex-wrap gap-2">
+                <Link to="/sales/truckloads" className="btn btn-primary">
+                  <i className="fas fa-truck-loading me-2"></i> My Truck Loads
+                </Link>
+                <Link to="/sales/live" className="btn btn-primary btn-lg">
+                  <i className="fas fa-cash-register me-2"></i> Live Sales Entry
+                </Link>
+                <Link to="/sales/returns" className="btn btn-warning btn-lg">
+                  <i className="fas fa-undo-alt me-2"></i> Product Returns
+                </Link>
+              </div>
             </Col>
+          </Row>
+
+          {/* Quick Actions Section */}
+          <Row>
             <Col md={6} className="mb-4">
               <Card className="h-100">
                 <Card.Header className="bg-primary text-white">
