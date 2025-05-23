@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { AuthContext } from '../../context/auth/AuthContext';
-import { Container, Row, Col } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import Sidebar from '../../components/layout/Sidebar';
 import LowStockItems from '../../components/dashboard/LowStockItems';
 import InventoryChart from '../../components/dashboard/InventoryChart';
@@ -21,6 +22,26 @@ const ManagerDashboard = () => {
             <Col>
               <h1>Warehouse Manager Dashboard</h1>
               <p className="lead">Welcome {user && user.name}</p>
+            </Col>
+          </Row>
+
+          {/* Quick Action Buttons */}
+          <Row className="mb-4">
+            <Col md={12}>
+              <div className="d-flex flex-wrap gap-2">
+                <Link to="/trucks/load" className="btn btn-primary">
+                  <i className="fas fa-truck-loading me-2"></i> Load Truck
+                </Link>
+                <Link to="/trucks/loads" className="btn btn-info">
+                  <i className="fas fa-list me-2"></i> View Truck Loads
+                </Link>
+                <Link to="/trucks/manage" className="btn btn-secondary">
+                  <i className="fas fa-truck me-2"></i> Manage Trucks
+                </Link>
+                <Link to="/routes/manage" className="btn btn-secondary">
+                  <i className="fas fa-route me-2"></i> Manage Routes
+                </Link>
+              </div>
             </Col>
           </Row>
 

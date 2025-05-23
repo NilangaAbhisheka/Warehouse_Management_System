@@ -4,52 +4,42 @@ const TruckLoadSchema = new mongoose.Schema({
   truckId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Truck',
-    required: [true, 'Please provide a truck ID']
+    required: [true, 'Truck is required']
+  },
+  salesRepId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: [true, 'Sales representative is required']
+  },
+  routeId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Route',
+    required: [true, 'Route is required']
   },
   date: {
     type: Date,
-    required: [true, 'Please provide a date for the truck load'],
-    default: Date.now
+    required: [true, 'Date is required']
   },
-  products: [{
-    productId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Product',
-      required: [true, 'Please provide a product ID']
-    },
-    quantity: {
-      type: Number,
-      required: [true, 'Please provide the quantity of product loaded'],
-      min: [0, 'Product quantity cannot be negative']
-    },
-    initialQuantity: {
-      type: Number,
-      required: [true, 'Please provide the initial quantity of product loaded'],
-      min: [0, 'Initial product quantity cannot be negative']
-    }
-  }],
   status: {
     type: String,
-    enum: ['loading', 'in-progress', 'completed'],
-    default: 'loading'
+    enum: ['pending', 'in-progress', 'completed', 'cancelled'],
+    default: 'pending'
   },
-  startTime: {
-    type: Date,
-    default: null
-  },
-  endTime: {
-    type: Date,
-    default: null
+  notes: {
+    type: String
   },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: [true, 'Please provide the user who created this truck load']
+    required: true
   },
   createdAt: {
     type: Date,
     default: Date.now
   }
 });
+
+// Prevent duplicate truck assignments for the same date
+TruckLoadSchema.index({ truckId: 1, date: 1 }, { unique: true });
 
 module.exports = mongoose.model('TruckLoad', TruckLoadSchema); 

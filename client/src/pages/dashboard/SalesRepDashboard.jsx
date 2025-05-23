@@ -1,13 +1,13 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { AuthContext } from '../../context/auth/AuthContext';
-import { Container, Row, Col, Card, Button, Alert, Badge, Spinner } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button, Alert, Badge, Spinner, Modal, Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import SalesRepSidebar from '../../components/layout/SalesRepSidebar';
 import axios from 'axios';
 import './ManagerDashboard.css';
 
 const SalesRepDashboard = () => {
-  const { user } = useContext(AuthContext);
+  const { user, token } = useContext(AuthContext);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [todayAssignment, setTodayAssignment] = useState(null);
@@ -19,17 +19,30 @@ const SalesRepDashboard = () => {
   });
   const [salesDayStarted, setSalesDayStarted] = useState(false);
   const [salesDayEnded, setSalesDayEnded] = useState(false);
+  const [showSummaryModal, setShowSummaryModal] = useState(false);
+  const [endDaySummary, setEndDaySummary] = useState(null);
+
+  // Set auth token for axios requests
+  const setAuthToken = () => {
+    if (token) {
+      axios.defaults.headers.common['x-auth-token'] = token;
+    } else {
+      delete axios.defaults.headers.common['x-auth-token'];
+    }
+  };
 
   useEffect(() => {
     const fetchTodayAssignment = async () => {
       try {
         setLoading(true);
+        setAuthToken();
         const res = await axios.get('/api/sales/today-assignment');
         setTodayAssignment(res.data);
         setSalesDayStarted(res.data.truckLoad?.status === 'in-progress');
         setSalesDayEnded(res.data.truckLoad?.status === 'completed');
         setLoading(false);
       } catch (err) {
+        console.error('Error fetching today\'s assignment:', err);
         setError('Error fetching today\'s assignment');
         setLoading(false);
       }
@@ -37,6 +50,7 @@ const SalesRepDashboard = () => {
 
     const fetchSalesSummary = async () => {
       try {
+        setAuthToken();
         const res = await axios.get('/api/sales/summary');
         setSalesSummary(res.data);
       } catch (err) {
@@ -46,40 +60,45 @@ const SalesRepDashboard = () => {
 
     fetchTodayAssignment();
     fetchSalesSummary();
-  }, []);
+  }, [token]);
 
   const handleStartDay = async () => {
     try {
+      setAuthToken();
       const res = await axios.post('/api/sales/start-day');
       setTodayAssignment(prev => ({
         ...prev,
-        truckLoad: {
-          ...prev.truckLoad,
-          status: 'in-progress',
-          startTime: new Date()
-        }
+        truckLoad: res.data
       }));
       setSalesDayStarted(true);
     } catch (err) {
+      console.error('Failed to start sales day:', err);
       setError('Failed to start sales day');
     }
   };
 
   const handleEndDay = async () => {
     try {
+      setAuthToken();
       const res = await axios.post('/api/sales/end-day');
       setTodayAssignment(prev => ({
         ...prev,
-        truckLoad: {
-          ...prev.truckLoad,
-          status: 'completed',
-          endTime: new Date()
-        }
+        truckLoad: res.data.truckLoad
       }));
       setSalesDayEnded(true);
+      
+      // Save and show the sales summary
+      setEndDaySummary(res.data.salesSummary);
+      setShowSummaryModal(true);
     } catch (err) {
+      console.error('Failed to end sales day:', err);
       setError('Failed to end sales day');
     }
+  };
+
+  // Close the modal
+  const handleCloseSummaryModal = () => {
+    setShowSummaryModal(false);
   };
 
   if (loading) {
@@ -148,7 +167,17 @@ const SalesRepDashboard = () => {
                             <i className="fas fa-stop me-2"></i> End Sales Day
                           </Button>
                         ) : (
-                          <Badge bg="success" className="p-3">Sales Day Completed</Badge>
+                          <div>
+                            <Badge bg="success" className="p-3 mb-2 d-block">Sales Day Completed</Badge>
+                            <Button 
+                              variant="outline-secondary" 
+                              size="sm"
+                              onClick={handleStartDay}
+                              className="mt-2"
+                            >
+                              Restart Sales Day (Dev Mode)
+                            </Button>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -206,24 +235,24 @@ const SalesRepDashboard = () => {
           </Row>
 
           {/* Quick Actions Section */}
-          <Row>
-            <Col md={6} className="mb-4">
-              <Card className="h-100">
-                <Card.Header className="bg-success text-white">
-                  <h5 className="mb-0">Sales Actions</h5>
-                </Card.Header>
-                <Card.Body>
-                  <div className="d-grid gap-3">
-                    <Link to="/sales/live" className="btn btn-primary btn-lg">
-                      <i className="fas fa-cash-register me-2"></i> Live Sales Entry
-                    </Link>
-                    <Link to="/sales/returns" className="btn btn-warning btn-lg">
-                      <i className="fas fa-undo-alt me-2"></i> Product Returns
-                    </Link>
-                  </div>
-                </Card.Body>
-              </Card>
+          <Row className="mb-4">
+            <Col md={12}>
+              <div className="d-flex flex-wrap gap-2">
+                <Link to="/sales/truckloads" className="btn btn-primary">
+                  <i className="fas fa-truck-loading me-2"></i> My Truck Loads
+                </Link>
+                <Link to="/sales/live" className="btn btn-primary btn-lg">
+                  <i className="fas fa-cash-register me-2"></i> Live Sales Entry
+                </Link>
+                <Link to="/sales/returns" className="btn btn-warning btn-lg">
+                  <i className="fas fa-undo-alt me-2"></i> Product Returns
+                </Link>
+              </div>
             </Col>
+          </Row>
+
+          {/* Reports Section */}
+          <Row>
             <Col md={6} className="mb-4">
               <Card className="h-100">
                 <Card.Header className="bg-primary text-white">
@@ -242,6 +271,100 @@ const SalesRepDashboard = () => {
               </Card>
             </Col>
           </Row>
+
+          {/* Sales Summary Modal */}
+          <Modal
+            show={showSummaryModal}
+            onHide={handleCloseSummaryModal}
+            size="lg"
+            centered
+          >
+            <Modal.Header closeButton>
+              <Modal.Title>Sales Day Summary</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              {endDaySummary && (
+                <div>
+                  <Alert variant="success">
+                    <h4>Sales Day Completed!</h4>
+                    <p>Here's a summary of your sales for the day:</p>
+                  </Alert>
+                  
+                  <Row className="mb-4">
+                    <Col md={6}>
+                      <h5>Route Information</h5>
+                      <p><strong>Route:</strong> {endDaySummary.route?.name}</p>
+                      <p><strong>Truck:</strong> {endDaySummary.truck}</p>
+                      <p><strong>Date:</strong> {new Date(endDaySummary.date).toLocaleDateString()}</p>
+                    </Col>
+                    
+                    <Col md={6}>
+                      <h5>Sales Statistics</h5>
+                      <p><strong>Products Out:</strong> {endDaySummary.productsOut}</p>
+                      <p><strong>Products Sold:</strong> {endDaySummary.productsSold}</p>
+                      <p><strong>Products Returned:</strong> {endDaySummary.productsReturned}</p>
+                      <p><strong>Return Rate:</strong> {endDaySummary.returnPercentage}%</p>
+                      <p><strong>Total Revenue:</strong> ${endDaySummary.totalRevenue.toFixed(2)}</p>
+                    </Col>
+                  </Row>
+                  
+                  <h5 className="mb-3">Sales by Product</h5>
+                  <Table striped bordered hover responsive className="mb-4">
+                    <thead>
+                      <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Quantity Sold</th>
+                        <th>Revenue</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {endDaySummary.salesByProduct.map((product, index) => (
+                        <tr key={index}>
+                          <td>{product.productName}</td>
+                          <td>{product.productCategory}</td>
+                          <td>{product.quantity} {product.productUnit}</td>
+                          <td>${product.revenue.toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                  
+                  <h5 className="mb-3">Returns by Reason</h5>
+                  <Table striped bordered hover responsive>
+                    <thead>
+                      <tr>
+                        <th>Reason</th>
+                        <th>Quantity</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Damaged</td>
+                        <td>{endDaySummary.returnsByReason.damaged}</td>
+                      </tr>
+                      <tr>
+                        <td>Expired</td>
+                        <td>{endDaySummary.returnsByReason.expired}</td>
+                      </tr>
+                      <tr>
+                        <td>Excess</td>
+                        <td>{endDaySummary.returnsByReason.excess}</td>
+                      </tr>
+                    </tbody>
+                  </Table>
+                </div>
+              )}
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="primary" onClick={handleCloseSummaryModal}>
+                Close
+              </Button>
+              <Link to="/sales/history" className="btn btn-success">
+                View Sales History
+              </Link>
+            </Modal.Footer>
+          </Modal>
         </Container>
       </div>
     </div>

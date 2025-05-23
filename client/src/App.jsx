@@ -4,6 +4,7 @@ import { router, RouterProvider as FutureProvider } from './router-future-flags'
 import AuthState from './context/auth/AuthState';
 import { ProductProvider } from './context/product/ProductContext';
 import { UserProvider } from './context/user/UserContext';
+import { TruckLoadProvider } from './context/truckLoad/TruckLoadContext';
 import PrivateRoute from './components/routing/PrivateRoute.jsx';
 import Navbar from './components/layout/Navbar';
 import Home from './pages/Home.jsx';
@@ -25,7 +26,11 @@ import RouteMapPage from './pages/dashboard/RouteMapPage.jsx';
 import ProductsOutPage from './pages/dashboard/ProductsOutPage.jsx';
 import LiveSalesEntryPage from './pages/dashboard/LiveSalesEntryPage.jsx';
 import ProductReturnsPage from './pages/dashboard/ProductReturnsPage.jsx';
+import SalesHistoryPage from './pages/dashboard/SalesHistoryPage.jsx';
 import NotFound from './pages/NotFound.jsx';
+import TruckLoadPage from './pages/dashboard/TruckLoadPage.jsx';
+import TruckLoadsListPage from './pages/dashboard/TruckLoadsListPage.jsx';
+import SalesRepTruckLoadsPage from './pages/dashboard/SalesRepTruckLoadsPage.jsx';
 import './App.css';
 
 const App = () => {
@@ -33,156 +38,190 @@ const App = () => {
     <AuthState>
       <UserProvider>
         <ProductProvider>
-          <Router future={router.future}>
-            <FutureProvider>
-              <div className="App">
-                <Navbar />
-                <div className="container py-4">
-                  <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/login" element={<Login />} />
-                    <Route 
-                      path="/dashboard" 
-                      element={
-                        <PrivateRoute>
-                          <Dashboard />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/admin/dashboard" 
-                      element={
-                        <PrivateRoute allowedRoles={['admin']}>
-                          <AdminDashboard />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/owner/dashboard" 
-                      element={
-                        <PrivateRoute allowedRoles={['owner']}>
-                          <OwnerDashboard />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/manager/dashboard" 
-                      element={
-                        <PrivateRoute allowedRoles={['warehouse_manager']}>
-                          <ManagerDashboard />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/sales/dashboard" 
-                      element={
-                        <PrivateRoute allowedRoles={['sales_rep']}>
-                          <SalesRepDashboard />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/users/manage" 
-                      element={
-                        <PrivateRoute allowedRoles={['admin', 'owner']}>
-                          <UserManagementPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/inventory" 
-                      element={
-                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
-                          <InventoryPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/products/catalog" 
-                      element={
-                        <PrivateRoute>
-                          <ProductCatalogPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/products/out" 
-                      element={
-                        <PrivateRoute allowedRoles={['sales_rep']}>
-                          <ProductsOutPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/sales/live" 
-                      element={
-                        <PrivateRoute allowedRoles={['sales_rep']}>
-                          <LiveSalesEntryPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/sales/returns" 
-                      element={
-                        <PrivateRoute allowedRoles={['sales_rep']}>
-                          <ProductReturnsPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/distribution/trucks" 
-                      element={
-                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
-                          <TruckDistributionPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/distribution/map" 
-                      element={
-                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
-                          <RouteMapPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/trucks/manage" 
-                      element={
-                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
-                          <TruckManagementPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/routes/manage" 
-                      element={
-                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
-                          <RouteManagementPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/logs" 
-                      element={
-                        <PrivateRoute allowedRoles={['admin']}>
-                          <ActivityLogsPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route 
-                      path="/system/manage" 
-                      element={
-                        <PrivateRoute allowedRoles={['admin']}>
-                          <SystemManagementPage />
-                        </PrivateRoute>
-                      } 
-                    />
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
+          <TruckLoadProvider>
+            <Router future={router.future}>
+              <FutureProvider>
+                <div className="App">
+                  <Navbar />
+                  <div className="container py-4">
+                    <Routes>
+                      <Route path="/" element={<Home />} />
+                      <Route path="/login" element={<Login />} />
+                      <Route 
+                        path="/dashboard" 
+                        element={
+                          <PrivateRoute>
+                            <Dashboard />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/admin/dashboard" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin']}>
+                            <AdminDashboard />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/owner/dashboard" 
+                        element={
+                          <PrivateRoute allowedRoles={['owner']}>
+                            <OwnerDashboard />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/manager/dashboard" 
+                        element={
+                          <PrivateRoute allowedRoles={['warehouse_manager']}>
+                            <ManagerDashboard />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/sales/dashboard" 
+                        element={
+                          <PrivateRoute allowedRoles={['sales_rep']}>
+                            <SalesRepDashboard />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/users/manage" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin', 'owner']}>
+                            <UserManagementPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/inventory" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                            <InventoryPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/products/catalog" 
+                        element={
+                          <PrivateRoute>
+                            <ProductCatalogPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/products/out" 
+                        element={
+                          <PrivateRoute allowedRoles={['sales_rep']}>
+                            <ProductsOutPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/sales/live" 
+                        element={
+                          <PrivateRoute allowedRoles={['sales_rep']}>
+                            <LiveSalesEntryPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/sales/returns" 
+                        element={
+                          <PrivateRoute allowedRoles={['sales_rep']}>
+                            <ProductReturnsPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/sales/history" 
+                        element={
+                          <PrivateRoute allowedRoles={['sales_rep']}>
+                            <SalesHistoryPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/distribution/trucks" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                            <TruckDistributionPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/distribution/map" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                            <RouteMapPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/trucks/manage" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                            <TruckManagementPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/routes/manage" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                            <RouteManagementPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/logs" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin']}>
+                            <ActivityLogsPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/system/manage" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin']}>
+                            <SystemManagementPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/trucks/load" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                            <TruckLoadPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/trucks/loads" 
+                        element={
+                          <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                            <TruckLoadsListPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/sales/truckloads" 
+                        element={
+                          <PrivateRoute allowedRoles={['sales_rep']}>
+                            <SalesRepTruckLoadsPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </div>
                 </div>
-              </div>
-            </FutureProvider>
-          </Router>
+              </FutureProvider>
+            </Router>
+          </TruckLoadProvider>
         </ProductProvider>
       </UserProvider>
     </AuthState>
