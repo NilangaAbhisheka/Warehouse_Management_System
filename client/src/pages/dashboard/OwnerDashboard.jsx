@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { AuthContext } from '../../context/auth/AuthContext';
 import { Container, Row, Col, Card } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 
 const OwnerDashboard = () => {
   const { user } = useContext(AuthContext);
@@ -50,13 +51,14 @@ const OwnerDashboard = () => {
         <Col md={4} className="mb-4">
           <Card className="dashboard-card">
             <Card.Body>
-              <Card.Title>Strategic Planning</Card.Title>
+              <Card.Title>User Management</Card.Title>
               <div className="text-center dashboard-icon">
-                <i className="fas fa-chess"></i>
+                <i className="fas fa-users"></i>
               </div>
               <Card.Text>
-                Business strategy and growth planning tools.
+                Add, edit, and manage users and their roles.
               </Card.Text>
+              <Link to="/users/manage" className="btn btn-primary w-100">Manage Users</Link>
             </Card.Body>
             <Card.Footer>
               <small className="text-muted">Owner access</small>
@@ -92,6 +94,7 @@ const OwnerDashboard = () => {
               <Card.Text>
                 Inventory turnover and valuation reports.
               </Card.Text>
+              <Link to="/inventory" className="btn btn-primary w-100">View Inventory</Link>
             </Card.Body>
             <Card.Footer>
               <small className="text-muted">Owner access</small>
@@ -101,16 +104,17 @@ const OwnerDashboard = () => {
         <Col md={4} className="mb-4">
           <Card className="dashboard-card">
             <Card.Body>
-              <Card.Title>System Settings</Card.Title>
+              <Card.Title>Product Catalog</Card.Title>
               <div className="text-center dashboard-icon">
-                <i className="fas fa-cogs"></i>
+                <i className="fas fa-tags"></i>
               </div>
               <Card.Text>
-                Configure business and system settings.
+                Browse and manage product information.
               </Card.Text>
+              <Link to="/products/catalog" className="btn btn-primary w-100">View Catalog</Link>
             </Card.Body>
             <Card.Footer>
-              <small className="text-muted">Owner access</small>
+              <small className="text-muted">All users</small>
             </Card.Footer>
           </Card>
         </Col>

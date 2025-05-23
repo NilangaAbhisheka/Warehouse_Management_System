@@ -1,50 +1,6 @@
 const User = require('../models/User');
 const { validationResult } = require('express-validator');
-
-// @desc    Register a user
-// @route   POST /api/auth/register
-// @access  Public
-exports.register = async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
-  }
-
-  const { name, email, password, role } = req.body;
-
-  try {
-    // Check if user exists
-    let user = await User.findOne({ email });
-
-    if (user) {
-      return res.status(400).json({ errors: [{ msg: 'User already exists' }] });
-    }
-
-    console.log('Registration attempt:', { name, email, role });
-
-    // Create user
-    user = new User({
-      name,
-      email,
-      password,
-      role
-    });
-
-    // Save user to DB
-    await user.save();
-
-    // Generate JWT
-    const token = user.getSignedJwtToken();
-
-    res.status(201).json({
-      success: true,
-      token
-    });
-  } catch (err) {
-    console.error('Registration error details:', err);
-    res.status(500).json({ message: 'Server Error', error: err.message });
-  }
-};
+const ActivityLog = require('../models/ActivityLog');
 
 // @desc    Login user
 // @route   POST /api/auth/login
@@ -62,6 +18,20 @@ exports.login = async (req, res) => {
     const user = await User.findOne({ email }).select('+password');
 
     if (!user) {
+      // Log failed login attempt
+      try {
+        const logEntry = new ActivityLog({
+          userId: null,
+          username: email,
+          action: 'login',
+          details: 'Failed login attempt - user not found',
+          ip: req.ip
+        });
+        await logEntry.save();
+      } catch (logErr) {
+        console.error('Error logging failed login:', logErr);
+      }
+      
       return res.status(401).json({ errors: [{ msg: 'Invalid credentials' }] });
     }
 
@@ -69,11 +39,39 @@ exports.login = async (req, res) => {
     const isMatch = await user.matchPassword(password);
 
     if (!isMatch) {
+      // Log failed login attempt
+      try {
+        const logEntry = new ActivityLog({
+          userId: user._id,
+          username: user.name,
+          action: 'login',
+          details: 'Failed login attempt - incorrect password',
+          ip: req.ip
+        });
+        await logEntry.save();
+      } catch (logErr) {
+        console.error('Error logging failed login:', logErr);
+      }
+      
       return res.status(401).json({ errors: [{ msg: 'Invalid credentials' }] });
     }
 
     // Generate JWT
     const token = user.getSignedJwtToken();
+
+    // Log successful login
+    try {
+      const logEntry = new ActivityLog({
+        userId: user._id,
+        username: user.name,
+        action: 'login',
+        details: 'Successful login',
+        ip: req.ip
+      });
+      await logEntry.save();
+    } catch (logErr) {
+      console.error('Error logging login:', logErr);
+    }
 
     res.status(200).json({
       success: true,

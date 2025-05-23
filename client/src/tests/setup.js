@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { act } from 'react';
+
+// Export act for tests to use
+export { act };
 
 // Automatically cleanup after each test
 afterEach(() => {

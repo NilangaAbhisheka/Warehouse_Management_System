@@ -1,3 +1,9 @@
 node_modules/
 dist/
-build/
+coverage/
+**/*.test.js
+**/*.test.jsx
+**/tests/
+src/tests/
+./eslint.config.js
+src/router-future-flags.jsx
