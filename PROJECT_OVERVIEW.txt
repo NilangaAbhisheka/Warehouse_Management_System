@@ -12,6 +12,7 @@ warehouse-management/
 │   ├── public/              # Static assets
 │   ├── src/                 # Source code
 │   │   ├── components/      # Reusable UI components
+│   │   │   ├── dashboard/   # Dashboard components
 │   │   │   ├── inventory/   # Inventory-related components
 │   │   │   ├── layout/      # Layout components
 │   │   │   ├── routing/     # Routing-related components
@@ -20,6 +21,7 @@ warehouse-management/
 │   │   ├── pages/           # Page components and views
 │   │   │   ├── auth/        # Authentication pages (login/register)
 │   │   │   └── dashboard/   # Role-specific dashboard pages
+│   │   ├── tests/           # Frontend test files
 │   │   ├── utils/           # Utility functions and helpers
 │   │   ├── App.jsx          # Main application component
 │   │   └── main.jsx         # Application entry point
@@ -29,18 +31,30 @@ warehouse-management/
 │   ├── config/              # Configuration files (DB, env)
 │   ├── controllers/         # Request handlers
 │   ├── middleware/          # Express middleware
+│   │   └── performance.js   # Performance tracking middleware
 │   ├── models/              # Mongoose database models
+│   │   ├── ActivityLog.js   # Activity logging schema
 │   │   ├── Product.js       # Product schema definition
+│   │   ├── SystemMetric.js  # System metrics schema
 │   │   └── User.js          # User schema with authentication methods
 │   ├── routes/              # API route definitions
 │   │   ├── auth.js          # Authentication routes
+│   │   ├── logs.js          # Activity log routes
 │   │   ├── products.js      # Product management routes
 │   │   ├── profile.js       # User profile routes
+│   │   ├── system.js        # System metrics and health routes
 │   │   └── users.js         # User management routes
 │   ├── utils/               # Utility functions
 │   ├── tests/               # Server-side tests
+│   │   ├── models/          # Database model tests
+│   │   ├── middleware/      # Middleware tests
+│   │   └── logs.test.js     # Activity logs API tests
 │   ├── package.json         # Backend dependencies
 │   └── server.js            # Main server file
+├── .github/workflows/       # CI pipeline configuration
+│   └── ci.yml               # GitHub Actions workflow
+├── run-all-tests.js         # Consolidated test runner script
+├── run-tests.bat            # Windows batch file for running tests
 └── README.md                # Project documentation
 ```
 
@@ -71,6 +85,13 @@ warehouse-management/
 - Visualization of key metrics and operational data
 - Quick access to frequently used features
 
+### System Monitoring & Logs
+- Comprehensive activity logging for user actions
+- System performance metrics collection and analysis
+- API response time monitoring
+- System health monitoring
+- Admin-only access to system metrics and logs
+
 ## API Endpoints
 
 ### Authentication
@@ -93,6 +114,16 @@ warehouse-management/
 ### Profile
 - `GET /api/profile` - Get current user's profile
 - `PUT /api/profile` - Update user profile
+
+### System Metrics & Monitoring
+- `GET /api/system/metrics` - Get system performance metrics (admin only)
+- `GET /api/system/health` - Get system health status (admin only)
+- `POST /api/system/metrics` - Record a system metric (admin only)
+
+### Activity Logs
+- `GET /api/logs` - Get activity logs (admin: all logs, others: own logs)
+- `POST /api/logs` - Create activity log entry
+- `GET /api/logs/actions/:action` - Get logs filtered by action type
 
 ## Technologies Used
 
@@ -118,8 +149,12 @@ warehouse-management/
 ## Testing & Quality Assurance
 - **Vitest**: Frontend testing framework
 - **Jest**: Backend testing framework
+- **MongoDB Memory Server**: In-memory MongoDB for testing
 - **ESLint**: Code quality and style checking
-- **CI Pipeline**: Automated testing and quality checks
+- **Consolidated Test Runner**: Script to run all tests across client and server
+- **CI Pipeline**: Automated testing with GitHub Actions workflow
+  - Individual client and server tests
+  - Consolidated test run for full system verification
 
 ## Setup Instructions
 
@@ -173,10 +208,36 @@ warehouse-management/
    - OWNER: owner1@warehouse.com / owner123456
    - OWNER: owner2@warehouse.com / owner123456
 
+### Running Tests
+
+1. Run all tests using the consolidated test runner:
+   ```
+   node run-all-tests.js
+   ```
+
+2. Run client tests only:
+   ```
+   cd client
+   npm run test
+   ```
+
+3. Run server tests only:
+   ```
+   cd server
+   npm run test:once
+   ```
+
+4. On Windows, you can use the batch file:
+   ```
+   run-tests.bat
+   ```
+
 ## Additional Notes
 
 - The system is designed for managing snack product inventory specifically but can be adapted for other product types.
 - Role-based access control ensures appropriate access levels for different user types.
 - The application uses React Context API for state management instead of Redux.
 - Responsive design ensures usability across desktop and mobile devices.
-- The system includes protected routes to prevent unauthorized access to restricted areas. 
+- The system includes protected routes to prevent unauthorized access to restricted areas.
+- Activity logging provides an audit trail of all user actions within the system.
+- System metrics collection enables performance monitoring and troubleshooting. 

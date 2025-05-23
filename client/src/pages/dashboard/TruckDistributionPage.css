@@ -1,0 +1,42 @@
+.truck-distribution-container {
+  padding: 20px;
+}
+
+.page-title {
+  margin-bottom: 25px;
+  font-weight: 600;
+  color: #333;
+}
+
+.filter-card {
+  margin-bottom: 25px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.date-picker {
+  width: 100%;
+}
+
+.route-map-container {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Responsive table */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .truck-distribution-container {
+    padding: 15px;
+  }
+  
+  .page-title {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+  }
+} 

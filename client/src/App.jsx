@@ -18,6 +18,10 @@ import InventoryPage from './pages/dashboard/InventoryPage.jsx';
 import ProductCatalogPage from './pages/dashboard/ProductCatalogPage.jsx';
 import ActivityLogsPage from './pages/dashboard/ActivityLogsPage.jsx';
 import SystemManagementPage from './pages/dashboard/SystemManagementPage.jsx';
+import TruckDistributionPage from './pages/dashboard/TruckDistributionPage.jsx';
+import TruckManagementPage from './pages/dashboard/TruckManagementPage.jsx';
+import RouteManagementPage from './pages/dashboard/RouteManagementPage.jsx';
+import RouteMapPage from './pages/dashboard/RouteMapPage.jsx';
 import NotFound from './pages/NotFound.jsx';
 import './App.css';
 
@@ -95,6 +99,38 @@ const App = () => {
                       element={
                         <PrivateRoute>
                           <ProductCatalogPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/distribution/trucks" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                          <TruckDistributionPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/distribution/map" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                          <RouteMapPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/trucks/manage" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                          <TruckManagementPage />
+                        </PrivateRoute>
+                      } 
+                    />
+                    <Route 
+                      path="/routes/manage" 
+                      element={
+                        <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
+                          <RouteManagementPage />
                         </PrivateRoute>
                       } 
                     />
