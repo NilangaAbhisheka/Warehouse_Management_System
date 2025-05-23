@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const { validationResult } = require('express-validator');
+const asyncHandler = require('express-async-handler');
 
 // @desc    Get all users
 // @route   GET /api/users
@@ -166,4 +167,19 @@ exports.deleteUser = async (req, res) => {
     }
     res.status(500).json({ message: 'Server Error' });
   }
-}; 
+};
+
+// @desc    Get sales representatives
+// @route   GET /api/sales-reps
+// @access  Private (All authenticated users)
+exports.getSalesReps = asyncHandler(async (req, res) => {
+  const salesReps = await User.find({ role: 'sales_rep' })
+    .select('name email role')
+    .sort('name');
+
+  res.status(200).json({
+    success: true,
+    count: salesReps.length,
+    data: salesReps
+  });
+}); 

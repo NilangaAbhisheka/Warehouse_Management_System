@@ -1,14 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const { getUsers, getUserById, createUser, updateUser, deleteUser } = require('../controllers/userController');
+const { getUsers, getUserById, createUser, updateUser, deleteUser, getSalesReps } = require('../controllers/userController');
 const { check } = require('express-validator');
 const { protect, authorize } = require('../middleware/auth');
 
 // All routes below this middleware are protected
 router.use(protect);
 
-// Routes that only admins can access
-
+// Route accessible to all authenticated users - for getting sales reps
+router.get('/sales-reps', getSalesReps);
 
 // Routes that both admins and owners can access
 router.get('/', authorize('admin', 'owner'), getUsers);

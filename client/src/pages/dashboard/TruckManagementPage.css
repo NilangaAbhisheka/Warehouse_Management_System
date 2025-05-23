@@ -1,0 +1,44 @@
+.truck-management-container {
+  padding: 20px;
+}
+
+.page-title {
+  margin-bottom: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+.add-truck-btn {
+  margin-bottom: 15px;
+}
+
+.trucks-table-card {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn {
+  margin-bottom: 5px;
+  width: 80px;
+}
+
+/* Responsive table */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .truck-management-container {
+    padding: 15px;
+  }
+  
+  .page-title {
+    font-size: 1.5rem;
+  }
+  
+  .action-btn {
+    width: auto;
+    display: block;
+    margin: 5px auto;
+  }
+} 

@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import { AuthContext } from '../../context/auth/AuthContext';
 import { Container, Row, Col, Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import './OwnerDashboard.css';
 
 const OwnerDashboard = () => {
   const { user } = useContext(AuthContext);
@@ -15,6 +16,12 @@ const OwnerDashboard = () => {
         </Col>
       </Row>
 
+      {/* Business & User Management */}
+      <Row className="mb-3">
+        <Col xs={12}>
+          <h4 className="section-heading">Business Management</h4>
+        </Col>
+      </Row>
       <Row>
         <Col md={4} className="mb-4">
           <Card className="dashboard-card">
@@ -67,24 +74,71 @@ const OwnerDashboard = () => {
         </Col>
       </Row>
 
+      {/* Logistics Management */}
+      <Row className="mb-3 mt-4">
+        <Col xs={12}>
+          <h4 className="section-heading">Logistics Management</h4>
+        </Col>
+      </Row>
       <Row>
-        <Col md={4} className="mb-4">
+        <Col md={6} className="mb-4">
           <Card className="dashboard-card">
             <Card.Body>
-              <Card.Title>Employee Performance</Card.Title>
+              <Card.Title>Truck & Route Management</Card.Title>
               <div className="text-center dashboard-icon">
-                <i className="fas fa-user-tie"></i>
+                <i className="fas fa-truck-loading"></i>
               </div>
               <Card.Text>
-                Staff performance metrics and evaluations.
+                Add, edit, and manage trucks in the fleet and delivery routes.
               </Card.Text>
+              <div className="d-flex">
+                <Link to="/trucks/manage" className="btn btn-primary me-2 flex-grow-1">
+                  <i className="fas fa-truck me-1"></i> Manage Trucks
+                </Link>
+                <Link to="/routes/manage" className="btn btn-primary flex-grow-1">
+                  <i className="fas fa-route me-1"></i> Manage Routes
+                </Link>
+              </div>
             </Card.Body>
             <Card.Footer>
               <small className="text-muted">Owner access</small>
             </Card.Footer>
           </Card>
         </Col>
-        <Col md={4} className="mb-4">
+        <Col md={6} className="mb-4">
+          <Card className="dashboard-card">
+            <Card.Body>
+              <Card.Title>Distribution Reports</Card.Title>
+              <div className="text-center dashboard-icon">
+                <i className="fas fa-map-marked-alt"></i>
+              </div>
+              <Card.Text>
+                Truck-wise distribution breakdown and route analytics.
+              </Card.Text>
+              <div className="d-flex">
+                <Link to="/distribution/trucks" className="btn btn-primary me-2 flex-grow-1">
+                  <i className="fas fa-truck me-1"></i> Truck Distribution
+                </Link>
+                <Link to="/distribution/map" className="btn btn-primary flex-grow-1">
+                  <i className="fas fa-map me-1"></i> Route Map
+                </Link>
+              </div>
+            </Card.Body>
+            <Card.Footer>
+              <small className="text-muted">Owner access</small>
+            </Card.Footer>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Inventory Management */}
+      <Row className="mb-3 mt-4">
+        <Col xs={12}>
+          <h4 className="section-heading">Inventory Management</h4>
+        </Col>
+      </Row>
+      <Row>
+        <Col md={6} className="mb-4">
           <Card className="dashboard-card">
             <Card.Body>
               <Card.Title>Inventory Analysis</Card.Title>
@@ -101,7 +155,7 @@ const OwnerDashboard = () => {
             </Card.Footer>
           </Card>
         </Col>
-        <Col md={4} className="mb-4">
+        <Col md={6} className="mb-4">
           <Card className="dashboard-card">
             <Card.Body>
               <Card.Title>Product Catalog</Card.Title>

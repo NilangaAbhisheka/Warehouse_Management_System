@@ -1,0 +1,59 @@
+.route-management-container {
+  padding: 20px;
+}
+
+.page-title {
+  margin-bottom: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+.add-route-btn {
+  margin-bottom: 15px;
+}
+
+.routes-table-card {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn {
+  margin-bottom: 5px;
+  width: 80px;
+}
+
+/* Table responsive styles */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Waypoint list styling */
+.list-group-item {
+  transition: background-color 0.2s;
+}
+
+.list-group-item:hover {
+  background-color: #f8f9fa;
+}
+
+/* Modal form styling */
+.modal-lg .modal-content {
+  border-radius: 0.3rem;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .route-management-container {
+    padding: 15px;
+  }
+  
+  .page-title {
+    font-size: 1.5rem;
+  }
+  
+  .action-btn {
+    width: auto;
+    display: block;
+    margin: 5px auto;
+  }
+} 
