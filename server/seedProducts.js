@@ -126,5 +126,8 @@ const addProducts = async () => {
   }
 };
 
+// Export functions for potential use in other files
+module.exports = { importProducts, addProducts };
+
 // Run the function to add products without deleting existing ones
 addProducts(); 
