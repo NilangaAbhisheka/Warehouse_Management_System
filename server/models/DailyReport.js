@@ -26,6 +26,10 @@ const DailyReportSchema = new mongoose.Schema({
     required: [true, 'Please provide the number of products returned'],
     min: [0, 'Products returned cannot be negative']
   },
+  revenue: {
+    type: Number,
+    default: 0
+  },
   notes: {
     type: String,
     trim: true

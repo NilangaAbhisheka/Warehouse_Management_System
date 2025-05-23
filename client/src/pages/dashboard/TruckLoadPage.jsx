@@ -6,11 +6,13 @@ import "react-datepicker/dist/react-datepicker.css";
 import Sidebar from '../../components/layout/Sidebar';
 import Spinner from '../../components/layout/Spinner';
 import { useTruckLoad } from '../../context/truckLoad/TruckLoadContext';
+import { useAuth } from '../../context/auth/AuthContext';
 import axios from 'axios';
 
 const TruckLoadPage = () => {
   const navigate = useNavigate();
   const { loading, error, createTruckLoad } = useTruckLoad();
+  const { token } = useAuth();
 
   // Form state
   const [formData, setFormData] = useState({
@@ -35,16 +37,28 @@ const TruckLoadPage = () => {
   const [alertVariant, setAlertVariant] = useState('success');
   const [productsList, setProductsList] = useState([{ productId: '', quantity: 1 }]);
 
+  // Set auth token for axios requests
+  const setAuthToken = () => {
+    if (token) {
+      axios.defaults.headers.common['x-auth-token'] = token;
+    } else {
+      delete axios.defaults.headers.common['x-auth-token'];
+    }
+  };
+
   // Fetch required resources on component mount
   useEffect(() => {
     const fetchResources = async () => {
       setLoadingResources(true);
       setResourceError(null);
+      
+      // Set the auth token before making API requests
+      setAuthToken();
 
       try {
         const [trucksRes, salesRepsRes, routesRes, productsRes] = await Promise.all([
           axios.get('/api/trucks'),
-          axios.get('/api/users?role=sales_rep'),
+          axios.get('/api/users/sales-reps'),
           axios.get('/api/routes'),
           axios.get('/api/products')
         ]);
@@ -62,7 +76,7 @@ const TruckLoadPage = () => {
     };
 
     fetchResources();
-  }, []);
+  }, [token]);
 
   // Handle form input changes
   const handleChange = (e) => {
