@@ -39,11 +39,19 @@ async function runAllTests() {
   // Client tests
   console.log(`${colors.bright}${colors.green}Running Client Tests${colors.reset}`);
   allPassed = runCommand('npm run lint', 'client') && allPassed;
+  
+  // Run all client tests
   allPassed = runCommand('npm run test', 'client') && allPassed;
   
   // Server tests
   console.log(`\n${colors.bright}${colors.green}Running Server Tests${colors.reset}`);
   allPassed = runCommand('npm run lint', 'server') && allPassed;
+  
+  // Run specific new server tests first (optional, helps identify new feature issues quickly)
+  console.log(`${colors.bright}${colors.green}Running New Server Feature Tests${colors.reset}`);
+  allPassed = runCommand('npx jest tests/models/SystemMetric.test.js tests/models/ActivityLog.test.js tests/logs.test.js', 'server') && allPassed;
+  
+  // Run all server tests
   allPassed = runCommand('npm run test:once', 'server') && allPassed;
   
   // Final result

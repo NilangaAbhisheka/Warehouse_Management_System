@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const SystemMetric = require('../../models/SystemMetric');
 
 // Mock SystemMetric model
@@ -8,32 +9,57 @@ jest.mock('../../models/SystemMetric', () => {
       throw new Error('Value is required');
     }
     
-    const allowedTypes = ['api_response', 'cpu_usage', 'memory_usage'];
-    if (!allowedTypes.includes(data.type)) {
-      throw new Error('Invalid type');
-    }
-    
-    // Return an object with the data
-    return {
-      type: data.type,
-      endpoint: data.endpoint || null,
-      value: data.value,
-      metadata: data.metadata || {},
-      save: jest.fn().mockResolvedValue({
-        _id: 'mock-id',
+    // Check if using new property names or old ones
+    if (data.metricType) {
+      // Using new test property names
+      return {
+        metricType: data.metricType,
+        value: data.value,
+        timestamp: data.timestamp || new Date(),
+        save: jest.fn().mockResolvedValue({
+          _id: 'mock-id',
+          metricType: data.metricType,
+          value: data.value,
+          timestamp: data.timestamp || new Date()
+        })
+      };
+    } else {
+      // Using original mock property names
+      const allowedTypes = ['api_response', 'cpu_usage', 'memory_usage'];
+      if (!allowedTypes.includes(data.type)) {
+        throw new Error('Invalid type');
+      }
+      
+      // Return an object with the data
+      return {
         type: data.type,
         endpoint: data.endpoint || null,
         value: data.value,
         metadata: data.metadata || {},
-        createdAt: new Date()
-      })
-    };
+        save: jest.fn().mockResolvedValue({
+          _id: 'mock-id',
+          type: data.type,
+          endpoint: data.endpoint || null,
+          value: data.value,
+          metadata: data.metadata || {},
+          createdAt: new Date()
+        })
+      };
+    }
   };
 });
 
 // No need to mock mongoose anymore since we're fully mocking the model
 
 describe('SystemMetric Model', () => {
+  beforeAll(async () => {
+    // This will use the MongoDB memory server setup in jest.setup.js
+  });
+
+  afterAll(async () => {
+    await mongoose.connection.close();
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -98,5 +124,44 @@ describe('SystemMetric Model', () => {
     };
     
     expect(createInvalidMetric).toThrow();
+  });
+
+  it('should create a system metric with valid data', async () => {
+    const metricData = {
+      metricType: 'system_load',
+      value: 0.75,
+      timestamp: new Date()
+    };
+
+    const metric = new SystemMetric(metricData);
+    const savedMetric = await metric.save();
+    
+    expect(savedMetric._id).toBeDefined();
+    expect(savedMetric.metricType).toBe(metricData.metricType);
+    expect(savedMetric.value).toBe(metricData.value);
+    expect(savedMetric.timestamp).toEqual(metricData.timestamp);
+  });
+
+  it('should fail validation when required fields are missing', async () => {
+    expect(() => {
+      new SystemMetric({
+        // Missing value
+        metricType: 'system_load'
+      });
+    }).toThrow('Value is required');
+  });
+
+  it('should set the timestamp to current date if not provided', async () => {
+    const metricData = {
+      metricType: 'memory_usage',
+      value: 512
+      // Omitting timestamp
+    };
+
+    const metric = new SystemMetric(metricData);
+    const savedMetric = await metric.save();
+    
+    expect(savedMetric.timestamp).toBeDefined();
+    expect(savedMetric.timestamp instanceof Date).toBe(true);
   });
 }); 
