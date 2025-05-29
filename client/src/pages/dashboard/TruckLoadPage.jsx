@@ -44,7 +44,7 @@ const TruckLoadPage = () => {
       try {
         const [trucksRes, salesRepsRes, routesRes, productsRes] = await Promise.all([
           axios.get('/api/trucks'),
-          axios.get('/api/users?role=sales_rep'),
+          axios.get('/api/users/sales-reps'),
           axios.get('/api/routes'),
           axios.get('/api/products')
         ]);
