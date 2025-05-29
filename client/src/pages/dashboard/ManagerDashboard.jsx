@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { AuthContext } from '../../context/auth/AuthContext';
 import { Container, Row, Col, Card, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
@@ -6,10 +6,31 @@ import Sidebar from '../../components/layout/Sidebar';
 import LowStockItems from '../../components/dashboard/LowStockItems';
 import InventoryChart from '../../components/dashboard/InventoryChart';
 import RecentOrders from '../../components/dashboard/RecentOrders';
+import axios from 'axios';
+import Spinner from '../../components/layout/Spinner';
 import './ManagerDashboard.css';
 
 const ManagerDashboard = () => {
   const { user } = useContext(AuthContext);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchWarehouseStats = async () => {
+      try {
+        const response = await axios.get('/api/warehouse/stats');
+        setStats(response.data);
+        setLoading(false);
+      } catch (err) {
+        console.error('Error fetching warehouse stats:', err);
+        setError('Failed to load warehouse statistics');
+        setLoading(false);
+      }
+    };
+
+    fetchWarehouseStats();
+  }, []);
 
   return (
     <div className="dashboard-container">
@@ -65,42 +86,54 @@ const ManagerDashboard = () => {
                   <i className="fas fa-warehouse"></i>
                 </div>
                 <div className="stats-body">
-                  <div className="stat-item">
-                    <div className="stat-icon bg-primary">
-                      <i className="fas fa-boxes"></i>
+                  {loading ? (
+                    <div className="d-flex justify-content-center align-items-center h-100">
+                      <Spinner />
                     </div>
-                    <div className="stat-details">
-                      <h3>1,248</h3>
-                      <p>Total Products</p>
+                  ) : error ? (
+                    <div className="text-center text-danger">
+                      {error}
                     </div>
-                  </div>
-                  <div className="stat-item">
-                    <div className="stat-icon bg-success">
-                      <i className="fas fa-truck-loading"></i>
-                    </div>
-                    <div className="stat-details">
-                      <h3>24</h3>
-                      <p>Pending Deliveries</p>
-                    </div>
-                  </div>
-                  <div className="stat-item">
-                    <div className="stat-icon bg-info">
-                      <i className="fas fa-exchange-alt"></i>
-                    </div>
-                    <div className="stat-details">
-                      <h3>15</h3>
-                      <p>Transfers in Progress</p>
-                    </div>
-                  </div>
-                  <div className="stat-item">
-                    <div className="stat-icon bg-warning">
-                      <i className="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <div className="stat-details">
-                      <h3>8</h3>
-                      <p>Items to Reorder</p>
-                    </div>
-                  </div>
+                  ) : stats ? (
+                    <>
+                      <div className="stat-item">
+                        <div className="stat-icon bg-primary">
+                          <i className="fas fa-boxes"></i>
+                        </div>
+                        <div className="stat-details">
+                          <h3>{stats.totalProducts}</h3>
+                          <p>Total Products</p>
+                        </div>
+                      </div>
+                      <div className="stat-item">
+                        <div className="stat-icon bg-success">
+                          <i className="fas fa-truck-loading"></i>
+                        </div>
+                        <div className="stat-details">
+                          <h3>{stats.pendingDeliveries}</h3>
+                          <p>Pending Deliveries</p>
+                        </div>
+                      </div>
+                      <div className="stat-item">
+                        <div className="stat-icon bg-info">
+                          <i className="fas fa-exchange-alt"></i>
+                        </div>
+                        <div className="stat-details">
+                          <h3>{stats.transfersInProgress}</h3>
+                          <p>Transfers in Progress</p>
+                        </div>
+                      </div>
+                      <div className="stat-item">
+                        <div className="stat-icon bg-warning">
+                          <i className="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div className="stat-details">
+                          <h3>{stats.itemsToReorder}</h3>
+                          <p>Items to Reorder</p>
+                        </div>
+                      </div>
+                    </>
+                  ) : null}
                 </div>
               </div>
             </Col>

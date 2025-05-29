@@ -1,47 +1,30 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, Table, Badge } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
+import Spinner from '../layout/Spinner';
 
 const RecentOrders = () => {
-  // Mock data for recent orders
-  const recentOrders = [
-    {
-      id: 'ORD-001',
-      customer: 'Acme Corp',
-      date: '2023-10-15',
-      status: 'Pending',
-      total: 1250.00
-    },
-    {
-      id: 'ORD-002',
-      customer: 'Tech Solutions',
-      date: '2023-10-14',
-      status: 'Processing',
-      total: 780.50
-    },
-    {
-      id: 'ORD-003',
-      customer: 'Global Industries',
-      date: '2023-10-13',
-      status: 'Shipped',
-      total: 3420.75
-    },
-    {
-      id: 'ORD-004',
-      customer: 'Local Store',
-      date: '2023-10-12',
-      status: 'Delivered',
-      total: 895.25
-    },
-    {
-      id: 'ORD-005',
-      customer: 'Smart Electronics',
-      date: '2023-10-11',
-      status: 'Cancelled',
-      total: 1650.00
-    }
-  ];
-  
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchRecentOrders = async () => {
+      try {
+        const response = await axios.get('/api/orders/recent');
+        setOrders(response.data);
+        setLoading(false);
+      } catch (err) {
+        console.error('Error fetching recent orders:', err);
+        setError('Failed to load recent orders');
+        setLoading(false);
+      }
+    };
+
+    fetchRecentOrders();
+  }, []);
+
   // Function to determine badge color based on status
   const getBadgeVariant = (status) => {
     switch (status.toLowerCase()) {
@@ -59,6 +42,20 @@ const RecentOrders = () => {
         return 'secondary';
     }
   };
+
+  if (loading) {
+    return <Spinner />;
+  }
+
+  if (error) {
+    return (
+      <Card className="shadow-sm h-100">
+        <Card.Body className="text-center text-danger">
+          {error}
+        </Card.Body>
+      </Card>
+    );
+  }
   
   return (
     <Card className="shadow-sm h-100">
@@ -80,19 +77,27 @@ const RecentOrders = () => {
             </tr>
           </thead>
           <tbody>
-            {recentOrders.map(order => (
-              <tr key={order.id}>
-                <td>{order.id}</td>
-                <td>{order.customer}</td>
-                <td>{order.date}</td>
-                <td>
-                  <Badge bg={getBadgeVariant(order.status)}>
-                    {order.status}
-                  </Badge>
+            {orders.length > 0 ? (
+              orders.map(order => (
+                <tr key={order._id}>
+                  <td>{order.orderId}</td>
+                  <td>{order.customer}</td>
+                  <td>{new Date(order.date).toLocaleDateString()}</td>
+                  <td>
+                    <Badge bg={getBadgeVariant(order.status)}>
+                      {order.status}
+                    </Badge>
+                  </td>
+                  <td className="text-end">${order.total.toFixed(2)}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="5" className="text-center py-3">
+                  No recent orders found
                 </td>
-                <td className="text-end">${order.total.toFixed(2)}</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </Table>
       </Card.Body>
