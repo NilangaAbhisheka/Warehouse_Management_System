@@ -212,9 +212,9 @@ const LiveSalesEntryPage = () => {
                           <option 
                             key={product.productId._id} 
                             value={product.productId._id}
-                            disabled={product.quantity === 0}
+                            disabled={product.quantity - product.sold - product.returned === 0}
                           >
-                            {product.productId.name} ({product.quantity} {product.productId.unit} available)
+                            {product.productId.name} ({product.quantity - product.sold - product.returned} {product.productId.unit} available)
                           </option>
                         ))}
                       </Form.Select>
@@ -266,17 +266,17 @@ const LiveSalesEntryPage = () => {
                         <tr key={product.productId._id}>
                           <td>{product.productId.name}</td>
                           <td>{product.productId.category}</td>
-                          <td>{product.initialQuantity}</td>
                           <td>{product.quantity}</td>
+                          <td>{product.quantity - product.sold - product.returned}</td>
                           <td>{product.productId.unit}</td>
                           <td>
                             <Badge bg={
-                              product.quantity === 0 ? 'danger' : 
-                              product.quantity < (product.initialQuantity * 0.2) ? 'warning' : 
+                              product.quantity - product.sold - product.returned === 0 ? 'danger' : 
+                              product.quantity - product.sold - product.returned < (product.quantity * 0.2) ? 'warning' : 
                               'success'
                             }>
-                              {product.quantity === 0 ? 'Out of Stock' : 
-                               product.quantity < (product.initialQuantity * 0.2) ? 'Low Stock' : 
+                              {product.quantity - product.sold - product.returned === 0 ? 'Out of Stock' : 
+                               product.quantity - product.sold - product.returned < (product.quantity * 0.2) ? 'Low Stock' : 
                                'In Stock'}
                             </Badge>
                           </td>
