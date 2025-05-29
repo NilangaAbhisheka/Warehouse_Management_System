@@ -26,6 +26,7 @@ import RouteMapPage from './pages/dashboard/RouteMapPage.jsx';
 import ProductsOutPage from './pages/dashboard/ProductsOutPage.jsx';
 import LiveSalesEntryPage from './pages/dashboard/LiveSalesEntryPage.jsx';
 import ProductReturnsPage from './pages/dashboard/ProductReturnsPage.jsx';
+import SalesHistoryPage from './pages/dashboard/SalesHistoryPage.jsx';
 import NotFound from './pages/NotFound.jsx';
 import TruckLoadPage from './pages/dashboard/TruckLoadPage.jsx';
 import TruckLoadsListPage from './pages/dashboard/TruckLoadsListPage.jsx';
@@ -131,6 +132,14 @@ const App = () => {
                         element={
                           <PrivateRoute allowedRoles={['sales_rep']}>
                             <ProductReturnsPage />
+                          </PrivateRoute>
+                        } 
+                      />
+                      <Route 
+                        path="/sales/history" 
+                        element={
+                          <PrivateRoute allowedRoles={['sales_rep']}>
+                            <SalesHistoryPage />
                           </PrivateRoute>
                         } 
                       />

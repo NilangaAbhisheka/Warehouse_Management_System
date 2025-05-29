@@ -50,7 +50,9 @@ const LiveSalesEntryPage = () => {
       return;
     }
     
-    if (quantitySold <= 0) {
+    // Ensure quantity is a valid number
+    const quantity = Number(quantitySold);
+    if (isNaN(quantity) || quantity <= 0) {
       setError('Quantity must be greater than 0');
       return;
     }
@@ -63,7 +65,7 @@ const LiveSalesEntryPage = () => {
       return;
     }
     
-    if (product.quantity < quantitySold) {
+    if (product.quantity < quantity) {
       setError(`Not enough inventory. Only ${product.quantity} available.`);
       return;
     }
@@ -73,7 +75,7 @@ const LiveSalesEntryPage = () => {
       const response = await axios.post('/api/sales/entries', {
         truckLoadId: truckLoad._id,
         productId: selectedProduct,
-        quantity: quantitySold
+        quantity: quantity
       });
       
       // Update local state
@@ -82,7 +84,7 @@ const LiveSalesEntryPage = () => {
           if (p.productId._id === selectedProduct) {
             return {
               ...p,
-              quantity: p.quantity - quantitySold
+              quantity: p.quantity - quantity
             };
           }
           return p;
@@ -114,14 +116,21 @@ const LiveSalesEntryPage = () => {
   const confirmSale = (e) => {
     e.preventDefault();
     
-    if (!selectedProduct || quantitySold <= 0) {
-      setError('Please select a product and enter a valid quantity');
+    if (!selectedProduct) {
+      setError('Please select a product');
+      return;
+    }
+    
+    // Ensure quantity is a valid number
+    const quantity = Number(quantitySold);
+    if (isNaN(quantity) || quantity <= 0) {
+      setError('Quantity must be greater than 0');
       return;
     }
     
     const product = truckLoad.products.find(p => p.productId._id === selectedProduct);
     
-    if (product.quantity < quantitySold) {
+    if (product.quantity < quantity) {
       setError(`Not enough inventory. Only ${product.quantity} available.`);
       return;
     }
@@ -217,7 +226,10 @@ const LiveSalesEntryPage = () => {
                         type="number" 
                         min="1" 
                         value={quantitySold} 
-                        onChange={(e) => setQuantitySold(parseInt(e.target.value))}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setQuantitySold(val === '' ? '' : parseInt(val) || 1);
+                        }}
                         required
                       />
                     </Form.Group>
@@ -324,9 +336,9 @@ const LiveSalesEntryPage = () => {
                 <>
                   <p>Please confirm the following sale:</p>
                   <p><strong>Product:</strong> {truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.name}</p>
-                  <p><strong>Quantity:</strong> {quantitySold} {truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.unit}</p>
+                  <p><strong>Quantity:</strong> {Number(quantitySold)} {truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.unit}</p>
                   <p><strong>Price per unit:</strong> ${truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.price.toFixed(2)}</p>
-                  <p><strong>Total price:</strong> ${(truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.price * quantitySold).toFixed(2)}</p>
+                  <p><strong>Total price:</strong> ${(truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.price * Number(quantitySold)).toFixed(2)}</p>
                 </>
               )}
             </Modal.Body>

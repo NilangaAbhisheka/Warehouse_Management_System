@@ -4,6 +4,7 @@ const { check, validationResult } = require('express-validator');
 const { protect, authorize } = require('../middleware/auth');
 
 const TruckLoad = require('../models/TruckLoad');
+const ProductAssignment = require('../models/ProductAssignment');
 const Truck = require('../models/Truck');
 const Route = require('../models/Route');
 const Product = require('../models/Product');
@@ -40,15 +41,31 @@ router.get('/today-assignment', protect, authorize('sales_rep'), async (req, res
         $gte: today,
         $lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
       }
-    }).populate({
-      path: 'products.productId',
-      model: 'Product'
     });
+
+    if (!truckLoad) {
+      return res.json({
+        truck,
+        route,
+        truckLoad: null
+      });
+    }
+
+    // Get product assignments for this truck load
+    const productAssignments = await ProductAssignment.find({
+      truckLoadId: truckLoad._id
+    }).populate('productId');
+    
+    // Add product assignments to the truck load object
+    const truckLoadWithProducts = {
+      ...truckLoad.toObject(),
+      products: productAssignments
+    };
     
     return res.json({
       truck,
       route,
-      truckLoad
+      truckLoad: truckLoadWithProducts
     });
     
   } catch (err) {
@@ -89,9 +106,14 @@ router.get('/summary', protect, authorize('sales_rep'), async (req, res) => {
         returnPercentage: 0
       });
     }
+
+    // Get product assignments for this truck load
+    const productAssignments = await ProductAssignment.find({
+      truckLoadId: truckLoad._id
+    });
     
     // Calculate total products out
-    const productsOut = truckLoad.products.reduce((total, product) => total + product.initialQuantity, 0);
+    const productsOut = productAssignments.reduce((total, product) => total + product.quantity, 0);
     
     // Get today's sales
     const sales = await SalesEntry.find({
@@ -162,11 +184,22 @@ router.post('/start-day', protect, authorize('sales_rep'), async (req, res) => {
     }
     
     // Update truck load status to in-progress
+    // For development: Allow restarting a completed sales day
     truckLoad.status = 'in-progress';
-    truckLoad.startTime = new Date();
     await truckLoad.save();
     
-    return res.json(truckLoad);
+    // Get product assignments for this truck load
+    const productAssignments = await ProductAssignment.find({
+      truckLoadId: truckLoad._id
+    }).populate('productId');
+    
+    // Add product assignments to the truck load object
+    const truckLoadWithProducts = {
+      ...truckLoad.toObject(),
+      products: productAssignments
+    };
+    
+    return res.json(truckLoadWithProducts);
     
   } catch (err) {
     console.error(err.message);
@@ -204,11 +237,16 @@ router.post('/end-day', protect, authorize('sales_rep'), async (req, res) => {
     
     // Update truck load status to completed
     truckLoad.status = 'completed';
-    truckLoad.endTime = new Date();
     await truckLoad.save();
     
-    // Calculate totals for daily report
-    const productsOut = truckLoad.products.reduce((total, product) => total + product.initialQuantity, 0);
+    // Get product assignments for this truck load
+    const productAssignments = await ProductAssignment.find({
+      truckLoadId: truckLoad._id
+    }).populate('productId');
+    
+    // Calculate total products out and remaining
+    const productsOut = productAssignments.reduce((total, product) => total + product.quantity, 0);
+    const initialTotal = productAssignments.reduce((total, product) => total + product.quantity, 0);
     
     // Get today's sales
     const sales = await SalesEntry.find({
@@ -217,10 +255,11 @@ router.post('/end-day', protect, authorize('sales_rep'), async (req, res) => {
         $gte: today,
         $lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
       }
-    });
+    }).populate('productId');
     
-    // Calculate total products sold
+    // Calculate total products sold and revenue
     const productsSold = sales.reduce((total, sale) => total + sale.quantity, 0);
+    const totalRevenue = sales.reduce((total, sale) => total + sale.totalPrice, 0);
     
     // Get today's returns
     const returns = await ProductReturn.find({
@@ -229,27 +268,90 @@ router.post('/end-day', protect, authorize('sales_rep'), async (req, res) => {
         $gte: today,
         $lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
       }
-    });
+    }).populate('productId');
     
     // Calculate total products returned
     const productsReturned = returns.reduce((total, returnItem) => total + returnItem.quantity, 0);
     
-    // Create daily report
-    const dailyReport = new DailyReport({
-      truckId: truck._id,
-      date: today,
-      productsOut,
-      sold: productsSold,
-      returned: productsReturned,
-      completedRoute: true,
-      createdBy: req.user.id
+    // Group sales by product
+    const salesByProduct = {};
+    sales.forEach(sale => {
+      const productId = sale.productId._id.toString();
+      if (!salesByProduct[productId]) {
+        salesByProduct[productId] = {
+          productName: sale.productId.name,
+          productCategory: sale.productId.category,
+          productUnit: sale.productId.unit,
+          quantity: 0,
+          revenue: 0
+        };
+      }
+      salesByProduct[productId].quantity += sale.quantity;
+      salesByProduct[productId].revenue += sale.totalPrice;
     });
     
-    await dailyReport.save();
+    // Group returns by reason
+    const returnsByReason = {
+      damaged: 0,
+      expired: 0,
+      excess: 0
+    };
+    returns.forEach(returnItem => {
+      returnsByReason[returnItem.reason] += returnItem.quantity;
+    });
+    
+    // Create or update daily report
+    let dailyReport = await DailyReport.findOne({
+      truckId: truck._id,
+      date: {
+        $gte: today,
+        $lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
+      }
+    });
+    
+    if (dailyReport) {
+      dailyReport.productsOut = initialTotal;
+      dailyReport.sold = productsSold;
+      dailyReport.returned = productsReturned;
+      dailyReport.revenue = totalRevenue;
+      await dailyReport.save();
+    } else {
+      dailyReport = await DailyReport.create({
+        truckId: truck._id,
+        date: today,
+        productsOut: initialTotal,
+        sold: productsSold,
+        returned: productsReturned,
+        revenue: totalRevenue,
+        createdBy: req.user.id
+      });
+    }
+    
+    // Prepare sales summary
+    const salesSummary = {
+      date: today,
+      route: await Route.findById(truck.routeId),
+      truck: truck.truckNumber,
+      productsOut: initialTotal,
+      productsSold,
+      productsReturned,
+      productsRemaining: productsOut,
+      totalRevenue,
+      returnPercentage: initialTotal > 0 ? ((productsReturned / initialTotal) * 100).toFixed(2) : 0,
+      salesByProduct: Object.values(salesByProduct),
+      returnsByReason
+    };
+    
+    // Add product assignments to the truck load object
+    const truckLoadWithProducts = {
+      ...truckLoad.toObject(),
+      products: productAssignments
+    };
     
     return res.json({
-      truckLoad,
-      dailyReport
+      truckLoad: truckLoadWithProducts,
+      dailyReport,
+      salesSummary
     });
     
   } catch (err) {
@@ -342,9 +444,10 @@ router.post('/entries', [
     }
     
     // Check if product exists in truck load
-    const productInLoad = truckLoad.products.find(
-      p => p.productId.toString() === productId
-    );
+    const productInLoad = await ProductAssignment.findOne({
+      truckLoadId: truckLoad._id,
+      productId: productId
+    });
     
     if (!productInLoad) {
       return res.status(404).json({ msg: 'Product not found in truck load' });
@@ -376,18 +479,9 @@ router.post('/entries', [
     
     await salesEntry.save();
     
-    // Update truck load product quantity
-    truckLoad.products = truckLoad.products.map(p => {
-      if (p.productId.toString() === productId) {
-        return {
-          ...p,
-          quantity: p.quantity - quantity
-        };
-      }
-      return p;
-    });
-    
-    await truckLoad.save();
+    // Update truck load product quantity (in product assignment)
+    productInLoad.quantity -= quantity;
+    await productInLoad.save();
     
     // Return populated sales entry
     const populatedEntry = await SalesEntry.findById(salesEntry._id).populate('productId');
@@ -485,9 +579,10 @@ router.post('/returns', [
     }
     
     // Check if product exists in truck load
-    const productInLoad = truckLoad.products.find(
-      p => p.productId.toString() === productId
-    );
+    const productInLoad = await ProductAssignment.findOne({
+      truckLoadId: truckLoad._id,
+      productId: productId
+    });
     
     if (!productInLoad) {
       return res.status(404).json({ msg: 'Product not found in truck load' });
@@ -505,23 +600,75 @@ router.post('/returns', [
     
     await productReturn.save();
     
-    // Update truck load product quantity (add returns back to inventory)
-    truckLoad.products = truckLoad.products.map(p => {
-      if (p.productId.toString() === productId) {
-        return {
-          ...p,
-          quantity: p.quantity + quantity
-        };
-      }
-      return p;
-    });
-    
-    await truckLoad.save();
+    // Update truck load product quantity (in product assignment)
+    productInLoad.quantity += quantity;
+    await productInLoad.save();
     
     // Return populated product return
     const populatedReturn = await ProductReturn.findById(productReturn._id).populate('productId');
     
     return res.json(populatedReturn);
+    
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server Error');
+  }
+});
+
+// @route   GET api/sales/history
+// @desc    Get sales history for a sales rep
+// @access  Private (Sales Rep only)
+router.get('/history', protect, authorize('sales_rep'), async (req, res) => {
+  try {
+    // Find truck assigned to this sales rep
+    const truck = await Truck.findOne({ salesRepId: req.user.id });
+    
+    if (!truck) {
+      return res.status(404).json({ msg: 'No truck assignment found for this sales rep' });
+    }
+    
+    // Get all truck loads for this truck
+    const truckLoads = await TruckLoad.find({
+      truckId: truck._id
+    }).sort({ date: -1 });
+    
+    if (truckLoads.length === 0) {
+      return res.json([]);
+    }
+    
+    // Get the truckLoad IDs
+    const truckLoadIds = truckLoads.map(tl => tl._id);
+    
+    // Get all sales entries for these truck loads
+    const salesEntries = await SalesEntry.find({
+      truckLoadId: { $in: truckLoadIds },
+      salesRepId: req.user.id
+    }).populate('productId').sort({ date: -1 });
+    
+    // Group sales by date
+    const salesByDate = {};
+    
+    salesEntries.forEach(sale => {
+      const date = new Date(sale.date).toISOString().split('T')[0];
+      
+      if (!salesByDate[date]) {
+        salesByDate[date] = {
+          date,
+          entries: [],
+          totalSales: 0,
+          totalQuantity: 0
+        };
+      }
+      
+      salesByDate[date].entries.push(sale);
+      salesByDate[date].totalSales += sale.totalPrice;
+      salesByDate[date].totalQuantity += sale.quantity;
+    });
+    
+    // Convert to array
+    const salesHistory = Object.values(salesByDate);
+    
+    return res.json(salesHistory);
     
   } catch (err) {
     console.error(err.message);
