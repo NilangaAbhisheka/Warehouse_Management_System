@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { Container, Row, Col, Card, Table, Form, Button, Alert, Spinner, Badge, Modal } from 'react-bootstrap';
 import { AuthContext } from '../../context/auth/AuthContext';
 import SalesRepSidebar from '../../components/layout/SalesRepSidebar';
+import CustomerSelect from '../../components/CustomerSelect';
 import axios from 'axios';
 import './ManagerDashboard.css';
 
@@ -12,10 +13,11 @@ const ProductReturnsPage = () => {
   const [success, setSuccess] = useState(null);
   const [truckLoad, setTruckLoad] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState('');
-  const [quantityReturned, setQuantityReturned] = useState(1);
-  const [returnReason, setReturnReason] = useState('');
+  const [returnQuantity, setReturnQuantity] = useState(1);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [todayReturns, setTodayReturns] = useState([]);
+  const [generatingReturnNote, setGeneratingReturnNote] = useState(false);
 
   // Fetch truck load and today's returns data
   useEffect(() => {
@@ -27,8 +29,8 @@ const ProductReturnsPage = () => {
         const assignmentRes = await axios.get('/api/sales/today-assignment');
         setTruckLoad(assignmentRes.data.truckLoad);
         
-        // Fetch today's product returns
-        const returnsRes = await axios.get('/api/sales/returns/today');
+        // Fetch today's returns
+        const returnsRes = await axios.get('/api/returns/today');
         setTodayReturns(returnsRes.data);
         
         setLoading(false);
@@ -41,7 +43,7 @@ const ProductReturnsPage = () => {
     fetchData();
   }, []);
 
-  // Handle form submission for returns entry
+  // Handle form submission for returns
   const handleSubmit = async (e) => {
     e.preventDefault();
     
@@ -51,13 +53,15 @@ const ProductReturnsPage = () => {
       return;
     }
     
-    if (quantityReturned <= 0) {
-      setError('Quantity must be greater than 0');
+    if (!selectedCustomer) {
+      setError('Please select a customer');
       return;
     }
     
-    if (!returnReason) {
-      setError('Please select a reason for return');
+    // Ensure quantity is a valid number
+    const quantity = Number(returnQuantity);
+    if (isNaN(quantity) || quantity <= 0) {
+      setError('Quantity must be greater than 0');
       return;
     }
     
@@ -69,13 +73,18 @@ const ProductReturnsPage = () => {
       return;
     }
     
+    if (product.sold < quantity) {
+      setError(`Cannot return more than sold quantity (${product.sold} ${product.productId.unit})`);
+      return;
+    }
+    
     try {
-      // Submit return entry to API
-      const response = await axios.post('/api/sales/returns', {
+      // Submit return to API
+      const response = await axios.post('/api/returns', {
         truckLoadId: truckLoad._id,
         productId: selectedProduct,
-        quantity: quantityReturned,
-        reason: returnReason
+        quantity: quantity,
+        customerId: selectedCustomer._id
       });
       
       // Update local state
@@ -84,7 +93,7 @@ const ProductReturnsPage = () => {
           if (p.productId._id === selectedProduct) {
             return {
               ...p,
-              quantity: p.quantity + quantityReturned // Increase quantity for returns
+              returned: p.returned + quantity
             };
           }
           return p;
@@ -99,10 +108,24 @@ const ProductReturnsPage = () => {
       // Add new return to today's returns
       setTodayReturns(prevReturns => [response.data, ...prevReturns]);
       
+      // Generate return note
+      setGeneratingReturnNote(true);
+      try {
+        const returnNoteResponse = await axios.post('/api/returns/generate-return-note', {
+          returnId: response.data._id
+        });
+        
+        // Open return note in new tab
+        window.open(returnNoteResponse.data.filePath, '_blank');
+      } catch (returnNoteError) {
+        console.error('Error generating return note:', returnNoteError);
+      }
+      setGeneratingReturnNote(false);
+      
       // Reset form
       setSelectedProduct('');
-      setQuantityReturned(1);
-      setReturnReason('');
+      setReturnQuantity(1);
+      setSelectedCustomer(null);
       
       // Show success message
       setSuccess('Return recorded successfully!');
@@ -117,8 +140,27 @@ const ProductReturnsPage = () => {
   const confirmReturn = (e) => {
     e.preventDefault();
     
-    if (!selectedProduct || quantityReturned <= 0 || !returnReason) {
-      setError('Please fill out all fields');
+    if (!selectedProduct) {
+      setError('Please select a product');
+      return;
+    }
+    
+    if (!selectedCustomer) {
+      setError('Please select a customer');
+      return;
+    }
+    
+    // Ensure quantity is a valid number
+    const quantity = Number(returnQuantity);
+    if (isNaN(quantity) || quantity <= 0) {
+      setError('Quantity must be greater than 0');
+      return;
+    }
+    
+    const product = truckLoad.products.find(p => p.productId._id === selectedProduct);
+    
+    if (product.sold < quantity) {
+      setError(`Cannot return more than sold quantity (${product.sold} ${product.productId.unit})`);
       return;
     }
     
@@ -172,21 +214,31 @@ const ProductReturnsPage = () => {
           <Row className="mb-4">
             <Col>
               <h1>Product Returns</h1>
-              <p className="lead">Record returned products during your sales route</p>
+              <p className="lead">Record product returns for your current route</p>
               {error && <Alert variant="danger">{error}</Alert>}
               {success && <Alert variant="success">{success}</Alert>}
             </Col>
           </Row>
 
-          {/* Returns Entry Form and Today's Returns */}
+          {/* Returns Entry Form and Inventory */}
           <Row>
             <Col lg={4} className="mb-4">
               <Card>
-                <Card.Header className="bg-warning text-dark">
+                <Card.Header className="bg-primary text-white">
                   <h5 className="mb-0">Record Return</h5>
                 </Card.Header>
                 <Card.Body>
                   <Form onSubmit={confirmReturn}>
+                    <Form.Group className="mb-3">
+                      <Form.Label>Select Customer</Form.Label>
+                      <CustomerSelect
+                        value={selectedCustomer}
+                        onChange={setSelectedCustomer}
+                        error={error && !selectedCustomer}
+                        helperText={error && !selectedCustomer ? 'Please select a customer' : ''}
+                      />
+                    </Form.Group>
+
                     <Form.Group className="mb-3">
                       <Form.Label>Select Product</Form.Label>
                       <Form.Select 
@@ -199,41 +251,49 @@ const ProductReturnsPage = () => {
                           <option 
                             key={product.productId._id} 
                             value={product.productId._id}
+                            disabled={product.sold === 0}
                           >
-                            {product.productId.name} ({product.productId.unit})
+                            {product.productId.name} ({product.sold} {product.productId.unit} sold)
                           </option>
                         ))}
                       </Form.Select>
                     </Form.Group>
 
                     <Form.Group className="mb-3">
-                      <Form.Label>Quantity Returned</Form.Label>
+                      <Form.Label>Return Quantity</Form.Label>
                       <Form.Control 
                         type="number" 
                         min="1" 
-                        value={quantityReturned} 
-                        onChange={(e) => setQuantityReturned(parseInt(e.target.value))}
+                        value={returnQuantity} 
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setReturnQuantity(val === '' ? '' : parseInt(val) || 1);
+                        }}
                         required
                       />
                     </Form.Group>
 
-                    <Form.Group className="mb-3">
-                      <Form.Label>Reason for Return</Form.Label>
-                      <Form.Select 
-                        value={returnReason} 
-                        onChange={(e) => setReturnReason(e.target.value)}
-                        required
-                      >
-                        <option value="">-- Select Reason --</option>
-                        <option value="damaged">Damaged</option>
-                        <option value="expired">Expired</option>
-                        <option value="excess">Excess</option>
-                      </Form.Select>
-                    </Form.Group>
-
                     <div className="d-grid">
-                      <Button variant="warning" type="submit">
-                        Record Return
+                      <Button 
+                        variant="success" 
+                        type="submit"
+                        disabled={generatingReturnNote}
+                      >
+                        {generatingReturnNote ? (
+                          <>
+                            <Spinner
+                              as="span"
+                              animation="border"
+                              size="sm"
+                              role="status"
+                              aria-hidden="true"
+                              className="me-2"
+                            />
+                            Generating Return Note...
+                          </>
+                        ) : (
+                          'Record Return'
+                        )}
                       </Button>
                     </div>
                   </Form>
@@ -244,72 +304,77 @@ const ProductReturnsPage = () => {
             <Col lg={8}>
               <Card>
                 <Card.Header className="bg-info text-white">
-                  <h5 className="mb-0">Today's Returns</h5>
+                  <h5 className="mb-0">Current Inventory</h5>
                 </Card.Header>
                 <Card.Body>
-                  {todayReturns.length > 0 ? (
-                    <Table striped hover responsive>
-                      <thead>
-                        <tr>
-                          <th>Time</th>
-                          <th>Product</th>
-                          <th>Quantity</th>
-                          <th>Reason</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {todayReturns.map((returnItem) => (
-                          <tr key={returnItem._id}>
-                            <td>{new Date(returnItem.timestamp).toLocaleTimeString()}</td>
-                            <td>{returnItem.productId.name}</td>
-                            <td>{returnItem.quantity} {returnItem.productId.unit}</td>
+                  <Table responsive hover>
+                    <thead>
+                      <tr>
+                        <th>Product</th>
+                        <th>Available</th>
+                        <th>Sold</th>
+                        <th>Returned</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {truckLoad.products.map(product => {
+                        const available = product.quantity - product.sold - product.returned;
+                        return (
+                          <tr key={product.productId._id}>
+                            <td>{product.productId.name}</td>
+                            <td>{available} {product.productId.unit}</td>
+                            <td>{product.sold} {product.productId.unit}</td>
+                            <td>{product.returned} {product.productId.unit}</td>
                             <td>
-                              <Badge bg={
-                                returnItem.reason === 'damaged' ? 'danger' :
-                                returnItem.reason === 'expired' ? 'warning' :
-                                'secondary'
-                              }>
-                                {returnItem.reason.charAt(0).toUpperCase() + returnItem.reason.slice(1)}
+                              <Badge bg={available > 0 ? 'success' : 'danger'}>
+                                {available > 0 ? 'In Stock' : 'Out of Stock'}
                               </Badge>
                             </td>
                           </tr>
-                        ))}
-                      </tbody>
-                    </Table>
-                  ) : (
-                    <Alert variant="info">No returns recorded yet today.</Alert>
-                  )}
+                        );
+                      })}
+                    </tbody>
+                  </Table>
                 </Card.Body>
               </Card>
             </Col>
           </Row>
 
-          {/* Product Inventory */}
+          {/* Today's Returns */}
           <Row className="mt-4">
             <Col>
               <Card>
-                <Card.Header className="bg-primary text-white">
-                  <h5 className="mb-0">Current Inventory</h5>
+                <Card.Header className="bg-success text-white">
+                  <h5 className="mb-0">Today's Returns</h5>
                 </Card.Header>
                 <Card.Body>
-                  <Table striped hover responsive>
+                  <Table responsive hover>
                     <thead>
                       <tr>
+                        <th>Time</th>
+                        <th>Customer</th>
                         <th>Product</th>
-                        <th>Category</th>
-                        <th>Initial Qty</th>
-                        <th>Current Qty</th>
-                        <th>Unit</th>
+                        <th>Quantity</th>
+                        <th>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {truckLoad.products.map((product) => (
-                        <tr key={product.productId._id}>
-                          <td>{product.productId.name}</td>
-                          <td>{product.productId.category}</td>
-                          <td>{product.initialQuantity}</td>
-                          <td>{product.quantity}</td>
-                          <td>{product.productId.unit}</td>
+                      {todayReturns.map(returnItem => (
+                        <tr key={returnItem._id}>
+                          <td>{new Date(returnItem.createdAt).toLocaleTimeString()}</td>
+                          <td>{returnItem.customer?.shopName || 'N/A'}</td>
+                          <td>{returnItem.product.name}</td>
+                          <td>{returnItem.quantity} {returnItem.product.unit}</td>
+                          <td>
+                            <Button
+                              variant="outline-primary"
+                              size="sm"
+                              onClick={() => window.open(`/api/returns/return-note/${returnItem._id}`, '_blank')}
+                            >
+                              View Return Note
+                            </Button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -318,36 +383,31 @@ const ProductReturnsPage = () => {
               </Card>
             </Col>
           </Row>
-
-          {/* Confirmation Modal */}
-          <Modal show={showModal} onHide={() => setShowModal(false)}>
-            <Modal.Header closeButton>
-              <Modal.Title>Confirm Return</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-              {selectedProduct && (
-                <>
-                  <p>Please confirm the following return:</p>
-                  <p><strong>Product:</strong> {truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.name}</p>
-                  <p><strong>Quantity:</strong> {quantityReturned} {truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.unit}</p>
-                  <p><strong>Reason:</strong> {returnReason.charAt(0).toUpperCase() + returnReason.slice(1)}</p>
-                </>
-              )}
-            </Modal.Body>
-            <Modal.Footer>
-              <Button variant="secondary" onClick={() => setShowModal(false)}>
-                Cancel
-              </Button>
-              <Button variant="warning" onClick={(e) => {
-                setShowModal(false);
-                handleSubmit(e);
-              }}>
-                Confirm Return
-              </Button>
-            </Modal.Footer>
-          </Modal>
         </Container>
       </div>
+
+      {/* Confirmation Modal */}
+      <Modal show={showModal} onHide={() => setShowModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Confirm Return</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>Are you sure you want to record this return?</p>
+          <ul>
+            <li>Customer: {selectedCustomer?.shopName}</li>
+            <li>Product: {truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.name}</li>
+            <li>Quantity: {returnQuantity}</li>
+          </ul>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={handleSubmit}>
+            Confirm
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };

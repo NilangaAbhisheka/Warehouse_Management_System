@@ -12,6 +12,7 @@ const TruckLoad = require('../models/TruckLoad');
 const SalesEntry = require('../models/SalesEntry');
 const ProductReturn = require('../models/ProductReturn');
 const DailyReport = require('../models/DailyReport');
+const Customer = require('../models/Customer');
 
 // Create Express app for testing
 const app = express();
@@ -39,7 +40,7 @@ beforeAll(() => {
 });
 
 describe('Reports API Endpoints', () => {
-  let admin, owner, salesRep;
+  let admin, owner, salesRep, customer;
   let adminToken, ownerToken, salesRepToken;
   let product1, product2, truck, route, truckLoad;
   let dailyReport;
@@ -55,6 +56,7 @@ describe('Reports API Endpoints', () => {
     await SalesEntry.deleteMany({});
     await ProductReturn.deleteMany({});
     await DailyReport.deleteMany({});
+    await Customer.deleteMany({});
 
     // Create users
     admin = await User.create({
@@ -156,29 +158,51 @@ describe('Reports API Endpoints', () => {
       createdBy: admin._id
     });
 
+    // Create customer
+    customer = await Customer.create({
+      customerId: 'CUST-001',
+      shopName: 'Test Shop',
+      contactNumber1: '1234567890',
+      address: {
+        street: '123 Test St',
+        city: 'Test City',
+        state: 'Test State',
+        postalCode: '12345'
+      },
+      location: {
+        type: 'Point',
+        coordinates: [-118.2437, 34.0522]
+      }
+    });
+
     // Create sales entries
     await SalesEntry.create({
       truckLoadId: truckLoad._id,
       productId: product1._id,
+      customerId: customer._id,
       salesRepId: salesRep._id,
       quantity: 50,
       totalPrice: 149.50, // 50 * 2.99
-      date: yesterday
+      date: yesterday,
+      invoiceNumber: 'INV-001'
     });
 
     await SalesEntry.create({
       truckLoadId: truckLoad._id,
       productId: product2._id,
+      customerId: customer._id,
       salesRepId: salesRep._id,
       quantity: 30,
       totalPrice: 59.70, // 30 * 1.99
-      date: yesterday
+      date: yesterday,
+      invoiceNumber: 'INV-002'
     });
 
     // Create product returns
     await ProductReturn.create({
       truckLoadId: truckLoad._id,
       productId: product1._id,
+      customerId: customer._id,
       salesRepId: salesRep._id,
       quantity: 5,
       reason: 'damaged',
