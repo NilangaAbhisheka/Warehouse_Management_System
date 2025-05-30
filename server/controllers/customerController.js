@@ -8,7 +8,21 @@ exports.createCustomer = async (req, res) => {
     // Validate request
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
+      return res.status(400).json({ 
+        error: 'Validation failed',
+        details: errors.array().map(err => ({
+          field: err.path,
+          message: err.msg
+        }))
+      });
+    }
+
+    // Ensure location coordinates are valid
+    if (!req.body.location || !Array.isArray(req.body.location.coordinates) || req.body.location.coordinates.length !== 2) {
+      return res.status(400).json({ 
+        error: 'Invalid location coordinates',
+        details: 'Location coordinates must be an array of two numbers [longitude, latitude]'
+      });
     }
 
     const customer = new Customer(req.body);
@@ -16,9 +30,15 @@ exports.createCustomer = async (req, res) => {
     res.status(201).json(customer);
   } catch (error) {
     if (error.code === 11000) {
-      res.status(400).json({ error: 'Customer ID already exists' });
+      res.status(400).json({ 
+        error: 'Duplicate entry',
+        details: 'Customer ID already exists'
+      });
     } else {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ 
+        error: 'Server error',
+        details: error.message 
+      });
     }
   }
 };
@@ -56,7 +76,10 @@ exports.getCustomers = async (req, res) => {
       totalCustomers: total
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ 
+      error: 'Server error',
+      details: error.message 
+    });
   }
 };
 
@@ -65,31 +88,58 @@ exports.getCustomerById = async (req, res) => {
   try {
     const customer = await Customer.findById(req.params.id);
     if (!customer) {
-      return res.status(404).json({ error: 'Customer not found' });
+      return res.status(404).json({ 
+        error: 'Not found',
+        details: 'Customer not found'
+      });
     }
     res.json(customer);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ 
+      error: 'Server error',
+      details: error.message 
+    });
   }
 };
 
 // Update customer
 exports.updateCustomer = async (req, res) => {
   try {
+    // Validate request
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ 
+        error: 'Validation failed',
+        details: errors.array().map(err => ({
+          field: err.path,
+          message: err.msg
+        }))
+      });
+    }
+
     const customer = await Customer.findByIdAndUpdate(
       req.params.id,
       req.body,
       { new: true, runValidators: true }
     );
     if (!customer) {
-      return res.status(404).json({ error: 'Customer not found' });
+      return res.status(404).json({ 
+        error: 'Not found',
+        details: 'Customer not found'
+      });
     }
     res.json(customer);
   } catch (error) {
     if (error.code === 11000) {
-      res.status(400).json({ error: 'Customer ID already exists' });
+      res.status(400).json({ 
+        error: 'Duplicate entry',
+        details: 'Customer ID already exists'
+      });
     } else {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ 
+        error: 'Server error',
+        details: error.message 
+      });
     }
   }
 };
@@ -99,11 +149,17 @@ exports.deleteCustomer = async (req, res) => {
   try {
     const customer = await Customer.findByIdAndDelete(req.params.id);
     if (!customer) {
-      return res.status(404).json({ error: 'Customer not found' });
+      return res.status(404).json({ 
+        error: 'Not found',
+        details: 'Customer not found'
+      });
     }
     res.json({ message: 'Customer deleted successfully' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ 
+      error: 'Server error',
+      details: error.message 
+    });
   }
 };
 
@@ -112,7 +168,10 @@ exports.getCustomersByLocation = async (req, res) => {
   try {
     const { longitude, latitude, radius } = req.query;
     if (!longitude || !latitude || !radius) {
-      return res.status(400).json({ error: 'Longitude, latitude, and radius are required' });
+      return res.status(400).json({ 
+        error: 'Missing parameters',
+        details: 'Longitude, latitude, and radius are required'
+      });
     }
 
     const customers = await Customer.find({
@@ -129,6 +188,9 @@ exports.getCustomersByLocation = async (req, res) => {
 
     res.json(customers);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ 
+      error: 'Server error',
+      details: error.message 
+    });
   }
 }; 

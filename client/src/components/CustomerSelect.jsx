@@ -51,19 +51,22 @@ const CustomerSelect = ({ value, onChange, error, helperText, disabled }) => {
           }}
         />
       )}
-      renderOption={(props, option) => (
-        <Box component="li" {...props}>
-          <Box>
-            <Box sx={{ fontWeight: 'bold' }}>{option.shopName}</Box>
-            <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
-              {option.customerId} • {option.contactNumber1}
-            </Box>
-            <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
-              {option.address.city}, {option.address.country}
+      renderOption={(props, option) => {
+        const { key, ...otherProps } = props;
+        return (
+          <Box component="li" key={key} {...otherProps}>
+            <Box>
+              <Box sx={{ fontWeight: 'bold' }}>{option.shopName}</Box>
+              <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+                {option.customerId} • {option.contactNumber1}
+              </Box>
+              <Box sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+                {option.address.city}, {option.address.state}
+              </Box>
             </Box>
           </Box>
-        </Box>
-      )}
+        );
+      }}
     />
   );
 };

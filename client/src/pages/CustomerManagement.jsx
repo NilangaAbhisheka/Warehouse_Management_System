@@ -54,8 +54,7 @@ const CustomerManagement = () => {
       street: '',
       city: '',
       state: '',
-      postalCode: '',
-      country: ''
+      postalCode: ''
     },
     email: '',
     creditLimit: 0,
@@ -86,8 +85,7 @@ const CustomerManagement = () => {
           street: '',
           city: '',
           state: '',
-          postalCode: '',
-          country: ''
+          postalCode: ''
         },
         email: '',
         creditLimit: 0,
@@ -180,7 +178,12 @@ const CustomerManagement = () => {
 
             {error && (
               <Alert severity="error" sx={{ mb: 2 }}>
-                {error}
+                {typeof error === 'string' ? error : 
+                  Array.isArray(error) ? error.map((err, index) => (
+                    <div key={index}>{err.message}</div>
+                  )) : 
+                  error.details ? error.details : 
+                  'An error occurred'}
               </Alert>
             )}
 
@@ -203,7 +206,7 @@ const CustomerManagement = () => {
                       <TableCell>{customer.customerId}</TableCell>
                       <TableCell>{customer.contactNumber1}</TableCell>
                       <TableCell>
-                        {customer.address.city}, {customer.address.country}
+                        {customer.address.city}
                       </TableCell>
                       <TableCell>{customer.status}</TableCell>
                       <TableCell>
@@ -355,20 +358,6 @@ const CustomerManagement = () => {
                         setFormData({
                           ...formData,
                           address: { ...formData.address, postalCode: e.target.value }
-                        })
-                      }
-                      required
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <TextField
-                      fullWidth
-                      label="Country"
-                      value={formData.address.country}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          address: { ...formData.address, country: e.target.value }
                         })
                       }
                       required

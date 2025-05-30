@@ -1,0 +1,122 @@
+SALES FUNCTIONALITY EXPLANATION
+=============================
+
+1. Overview
+-----------
+The sales functionality in this warehouse management system is designed to handle the process of recording and managing sales made by sales representatives during their daily routes. The system includes features for recording sales, generating invoices, managing returns, and tracking daily sales reports.
+
+2. Key Components
+----------------
+2.1 Data Models:
+- SalesEntry: Records individual sales transactions
+- TruckLoad: Manages daily truck assignments and product inventory
+- ProductAssignment: Tracks products assigned to each truck load
+- Product: Stores product information including price and inventory
+- Customer: Stores customer information
+- DailyReport: Tracks daily sales performance
+
+2.2 Main Files:
+- server/routes/sales.js: Contains all sales-related API endpoints
+- server/models/SalesEntry.js: Defines the sales entry data model
+- client/src/pages/dashboard/LiveSalesEntryPage.jsx: Frontend interface for recording sales
+
+3. Sales Process Flow
+--------------------
+3.1 Daily Setup:
+- Sales rep starts their day using the '/api/sales/start-day' endpoint
+- System verifies truck assignment and loads today's product inventory
+- Truck load status is set to 'in-progress'
+
+3.2 Recording Sales:
+- Sales rep selects a product, quantity, and customer
+- System validates:
+  * Product availability in truck load
+  * Quantity against available inventory
+  * Customer existence
+- Sale is recorded with:
+  * Product details
+  * Quantity
+  * Total price
+  * Customer information
+  * Timestamp
+- System automatically:
+  * Updates product inventory
+  * Generates invoice
+  * Updates daily sales report
+
+3.3 Invoice Generation:
+- System generates unique invoice number
+- Creates PDF invoice with:
+  * Company details
+  * Customer information
+  * Product details
+  * Pricing information
+  * Terms and conditions
+- Invoice is stored and can be accessed later
+
+4. Key API Endpoints
+-------------------
+4.1 Sales Recording:
+- POST /api/sales/entries: Record a new sale
+- POST /api/sales/start-day: Start sales day
+- POST /api/sales/end-day: End sales day
+
+4.2 Invoice Management:
+- POST /api/sales/generate-invoice: Generate invoice for a sale
+- GET /api/sales/invoice/:id: Retrieve invoice
+
+4.3 Sales History:
+- GET /api/sales/history: Get sales history for a sales rep
+- GET /api/sales/today-assignment: Get today's truck and product assignments
+
+5. Security and Authorization
+---------------------------
+- All sales endpoints are protected and require authentication
+- Only sales representatives can access sales-related endpoints
+- System verifies sales rep's authorization for each truck load
+- Prevents unauthorized access to sales data
+
+6. Error Handling
+----------------
+- Validates all input data
+- Checks product availability
+- Verifies customer existence
+- Ensures proper authorization
+- Handles inventory constraints
+- Manages concurrent sales operations
+
+7. Integration Points
+--------------------
+7.1 With Inventory:
+- Updates product quantities in real-time
+- Tracks product assignments to truck loads
+- Manages product returns
+
+7.2 With Customer Management:
+- Links sales to customer records
+- Maintains customer purchase history
+- Generates customer-specific invoices
+
+7.3 With Reporting:
+- Updates daily sales reports
+- Tracks sales performance
+- Manages product returns
+- Generates financial reports
+
+8. Frontend Integration
+----------------------
+- Live sales entry interface
+- Real-time inventory updates
+- Invoice generation and viewing
+- Sales history display
+- Daily report generation
+
+9. Best Practices Implemented
+---------------------------
+- Atomic transactions for sales recording
+- Real-time inventory updates
+- Comprehensive error handling
+- Secure authorization checks
+- Audit trail maintenance
+- Efficient data validation
+- Proper data model relationships 

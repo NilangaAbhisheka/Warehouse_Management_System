@@ -52,11 +52,6 @@ const customerSchema = new mongoose.Schema({
       type: String,
       required: [true, 'Postal code is required'],
       trim: true
-    },
-    country: {
-      type: String,
-      required: [true, 'Country is required'],
-      trim: true
     }
   },
   email: {

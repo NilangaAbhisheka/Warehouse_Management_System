@@ -5,6 +5,9 @@ const { protect, authorize } = require('../middleware/auth');
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
 const path = require('path');
+const generateInvoice = require('../utils/generateInvoice');
+const mongoose = require('mongoose');
+const InvoiceGroup = require('../models/InvoiceGroup');
 
 const TruckLoad = require('../models/TruckLoad');
 const ProductAssignment = require('../models/ProductAssignment');
@@ -16,10 +19,13 @@ const ProductReturn = require('../models/ProductReturn');
 const DailyReport = require('../models/DailyReport');
 const Customer = require('../models/Customer');
 
+// Protect all routes
+router.use(protect);
+
 // @route   GET api/sales/today-assignment
 // @desc    Get today's truck, route and load assignment for a sales rep
 // @access  Private (Sales Rep only)
-router.get('/today-assignment', protect, authorize('sales_rep'), async (req, res) => {
+router.get('/today-assignment', authorize('sales_rep'), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -81,7 +87,7 @@ router.get('/today-assignment', protect, authorize('sales_rep'), async (req, res
 // @route   GET api/sales/summary
 // @desc    Get sales summary for current day
 // @access  Private (Sales Rep only)
-router.get('/summary', protect, authorize('sales_rep'), async (req, res) => {
+router.get('/summary', authorize('sales_rep'), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -162,7 +168,7 @@ router.get('/summary', protect, authorize('sales_rep'), async (req, res) => {
 // @route   POST api/sales/start-day
 // @desc    Start sales day
 // @access  Private (Sales Rep only)
-router.post('/start-day', protect, authorize('sales_rep'), async (req, res) => {
+router.post('/start-day', authorize('sales_rep'), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -214,7 +220,7 @@ router.post('/start-day', protect, authorize('sales_rep'), async (req, res) => {
 // @route   POST api/sales/end-day
 // @desc    End sales day
 // @access  Private (Sales Rep only)
-router.post('/end-day', protect, authorize('sales_rep'), async (req, res) => {
+router.post('/end-day', authorize('sales_rep'), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -367,7 +373,7 @@ router.post('/end-day', protect, authorize('sales_rep'), async (req, res) => {
 // @route   GET api/sales/entries/today
 // @desc    Get today's sales entries
 // @access  Private (Sales Rep only)
-router.get('/entries/today', protect, authorize('sales_rep'), async (req, res) => {
+router.get('/entries/today', authorize('sales_rep'), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -414,7 +420,6 @@ router.get('/entries/today', protect, authorize('sales_rep'), async (req, res) =
 // @desc    Create a new sales entry
 // @access  Private (Sales Rep only)
 router.post('/entries', [
-  protect,
   authorize('sales_rep'),
   [
     check('truckLoadId', 'Truck load ID is required').not().isEmpty(),
@@ -511,7 +516,7 @@ router.post('/entries', [
 // @route   GET api/sales/returns/today
 // @desc    Get today's product returns
 // @access  Private (Sales Rep only)
-router.get('/returns/today', protect, authorize('sales_rep'), async (req, res) => {
+router.get('/returns/today', authorize('sales_rep'), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -558,7 +563,6 @@ router.get('/returns/today', protect, authorize('sales_rep'), async (req, res) =
 // @desc    Create a new product return
 // @access  Private (Sales Rep only)
 router.post('/returns', [
-  protect,
   authorize('sales_rep'),
   [
     check('truckLoadId', 'Truck load ID is required').not().isEmpty(),
@@ -632,7 +636,7 @@ router.post('/returns', [
 // @route   GET api/sales/history
 // @desc    Get sales history for a sales rep
 // @access  Private (Sales Rep only)
-router.get('/history', protect, authorize('sales_rep'), async (req, res) => {
+router.get('/history', authorize('sales_rep'), async (req, res) => {
   try {
     // Find truck assigned to this sales rep
     const truck = await Truck.findOne({ salesRepId: req.user.id });
@@ -690,152 +694,255 @@ router.get('/history', protect, authorize('sales_rep'), async (req, res) => {
   }
 });
 
-// @route   POST api/sales/record-sale
-// @desc    Record a product sale
+// @route   GET api/sales/invoice/:invoiceNumber
+// @desc    Get invoice for a sale
 // @access  Private (Sales Rep only)
-router.post('/record-sale', [
-  protect, 
-  authorize('sales_rep'),
-  [
-    check('truckLoadId', 'Truck load ID is required').notEmpty(),
-    check('productId', 'Product ID is required').notEmpty(),
-    check('quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
-    check('totalPrice', 'Total price must be a positive number').isFloat({ min: 0.01 })
-  ]
-], async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
-  }
-
-  const { truckLoadId, productId, quantity, totalPrice, timestamp } = req.body;
-
+router.get('/invoice/:invoiceNumber', authorize('sales_rep'), async (req, res) => {
   try {
-    // Verify truck load exists and belongs to this sales rep
-    const truckLoad = await TruckLoad.findById(truckLoadId);
-    if (!truckLoad) {
-      return res.status(404).json({ msg: 'Truck load not found' });
+    const { invoiceNumber } = req.params;
+    
+    // Find the invoice group
+    const invoiceGroup = await InvoiceGroup.findOne({ invoiceNumber })
+      .populate('customerId')
+      .populate('salesRepId');
+    
+    if (!invoiceGroup) {
+      return res.status(404).json({ msg: 'Invoice not found' });
     }
-
-    if (truckLoad.salesRepId.toString() !== req.user.id) {
-      return res.status(403).json({ msg: 'Not authorized to record sales for this truck load' });
+    
+    // Check if invoice belongs to this sales rep
+    if (invoiceGroup.salesRepId._id.toString() !== req.user.id) {
+      return res.status(401).json({ msg: 'Not authorized to access this invoice' });
     }
-
-    if (truckLoad.status !== 'in-progress') {
-      return res.status(400).json({ msg: 'Cannot record sales when truck load is not in progress' });
+    
+    // If invoice already exists, serve it
+    if (invoiceGroup.invoicePath) {
+      return res.sendFile(path.join(__dirname, '..', invoiceGroup.invoicePath));
     }
-
-    // Verify product assignment to this truck load
-    const productAssignment = await ProductAssignment.findOne({
-      truckLoadId,
-      productId
+    
+    // Get sales entries for this invoice
+    const entries = await SalesEntry.find({
+      invoiceGroup: invoiceGroup._id
+    })
+    .populate('productId')
+    .populate('customerId')
+    .sort({ timestamp: -1 });
+    
+    // Generate new invoice
+    const invoicePath = await generateInvoice({
+      invoiceNumber,
+      customerId: invoiceGroup.customerId._id,
+      salesRepId: invoiceGroup.salesRepId._id,
+      entries,
+      totalAmount: invoiceGroup.totalAmount
     });
-
-    if (!productAssignment) {
-      return res.status(400).json({ msg: 'Product is not assigned to this truck load' });
-    }
-
-    // Calculate how many of this product are already sold
-    const existingSales = await SalesEntry.find({
-      truckLoadId,
-      productId
-    });
-
-    const totalSold = existingSales.reduce((total, sale) => total + sale.quantity, 0);
-
-    // Check if requested quantity exceeds available quantity
-    if (totalSold + quantity > productAssignment.quantity) {
-      return res.status(400).json({ 
-        msg: `Sale quantity exceeds available quantity. Available: ${productAssignment.quantity - totalSold}`
-      });
-    }
-
-    // Record the sale
-    const sale = new SalesEntry({
-      truckLoadId,
-      productId,
-      salesRepId: req.user.id,
-      quantity,
-      totalPrice,
-      timestamp: timestamp || new Date(),
-      date: new Date()
-    });
-
-    const savedSale = await sale.save();
-
-    // Update product inventory
-    const product = await Product.findById(productId);
-    product.quantity -= quantity;
-    await product.save();
-
-    return res.status(201).json(savedSale);
+    
+    // Update invoice group with invoice path
+    invoiceGroup.invoicePath = invoicePath;
+    await invoiceGroup.save();
+    
+    // Serve the generated invoice
+    res.sendFile(path.join(__dirname, '..', invoicePath));
+    
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server Error');
+    console.error('Error serving invoice:', err);
+    res.status(500).json({ msg: 'Error serving invoice' });
   }
 });
 
-// @route   POST api/sales/return-products
-// @desc    Record product returns
+// @route   POST api/sales/entries/bulk
+// @desc    Create multiple sales entries for a single customer
 // @access  Private (Sales Rep only)
-router.post('/return-products', [
-  protect,
+router.post('/entries/bulk', [
   authorize('sales_rep'),
   [
-    check('truckLoadId', 'Truck load ID is required').notEmpty(),
-    check('productId', 'Product ID is required').notEmpty(),
-    check('quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
-    check('reason', 'Valid reason is required').isIn(['damaged', 'expired', 'excess'])
+    check('customerId', 'Customer ID is required').not().isEmpty(),
+    check('entries', 'Sales entries are required').isArray({ min: 1 }),
+    check('entries.*.productId', 'Product ID is required').not().isEmpty(),
+    check('entries.*.quantity', 'Quantity must be a positive number').isInt({ min: 1 })
   ]
 ], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
+    console.error('Validation errors:', errors.array());
     return res.status(400).json({ errors: errors.array() });
   }
 
-  const { truckLoadId, productId, quantity, reason, timestamp } = req.body;
+  const { customerId, entries } = req.body;
+  console.log('Received bulk sales request:', { customerId, entries });
 
   try {
-    // Verify truck load exists and belongs to this sales rep
-    const truckLoad = await TruckLoad.findById(truckLoadId);
+    // Get today's truck load
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const truck = await Truck.findOne({ salesRepId: req.user.id });
+    if (!truck) {
+      throw new Error('No truck assignment found for this sales rep');
+    }
+
+    // First get the truck load
+    const truckLoad = await TruckLoad.findOne({
+      truckId: truck._id,
+      date: {
+        $gte: today,
+        $lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
+      }
+    });
+
     if (!truckLoad) {
-      return res.status(404).json({ msg: 'Truck load not found' });
+      throw new Error('No active truck load found for today');
     }
 
-    if (truckLoad.salesRepId.toString() !== req.user.id) {
-      return res.status(403).json({ msg: 'Not authorized to record returns for this truck load' });
-    }
-
-    if (truckLoad.status !== 'in-progress') {
-      return res.status(400).json({ msg: 'Cannot record returns when truck load is not in progress' });
-    }
-
-    // Verify product assignment to this truck load
-    const productAssignment = await ProductAssignment.findOne({
-      truckLoadId,
-      productId
+    // Then get the product assignments with populated products
+    const productAssignments = await ProductAssignment.find({
+      truckLoadId: truckLoad._id
+    }).populate({
+      path: 'productId',
+      model: 'Product'
     });
 
-    if (!productAssignment) {
-      return res.status(400).json({ msg: 'Product is not assigned to this truck load' });
-    }
+    // Log the truck load structure
+    console.log('Truck load structure:', {
+      id: truckLoad._id,
+      products: productAssignments.map(p => ({
+        id: p.productId._id.toString(),
+        name: p.productId.name,
+        quantity: p.quantity
+      }))
+    });
 
-    // Record the return
-    const productReturn = new ProductReturn({
-      truckLoadId,
-      productId,
+    // Create a map of product IDs to their assignments for faster lookup
+    const productMap = new Map();
+    productAssignments.forEach(p => {
+      if (p.productId && p.productId._id) {
+        const productId = p.productId._id.toString();
+        console.log('Adding product to map:', {
+          id: productId,
+          name: p.productId.name,
+          quantity: p.quantity
+        });
+        productMap.set(productId, p);
+      }
+    });
+
+    console.log('Product map keys:', Array.from(productMap.keys()));
+
+    // Validate all products and quantities
+    const productValidations = await Promise.all(entries.map(async (entry) => {
+      const productId = entry.productId.toString();
+      console.log('Validating product:', {
+        requestedId: productId,
+        requestedQuantity: entry.quantity,
+        availableProducts: Array.from(productMap.keys())
+      });
+      
+      const productInLoad = productMap.get(productId);
+
+      console.log('Found product in load:', productInLoad ? {
+        id: productInLoad.productId._id.toString(),
+        name: productInLoad.productId.name,
+        quantity: productInLoad.quantity
+      } : 'Not found');
+
+      if (!productInLoad) {
+        throw new Error(`Product ${productId} not found in truck load. Available products: ${Array.from(productMap.keys()).join(', ')}`);
+      }
+
+      if (productInLoad.quantity < entry.quantity) {
+        throw new Error(`Not enough inventory for product ${productId}. Only ${productInLoad.quantity} available.`);
+      }
+
+      return {
+        product: productInLoad.productId,
+        productInLoad,
+        quantity: entry.quantity,
+        totalPrice: productInLoad.productId.price * entry.quantity
+      };
+    }));
+
+    // Generate invoice number
+    const invoiceNumber = `INV-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+    // Create invoice group
+    const totalAmount = productValidations.reduce((sum, item) => sum + item.totalPrice, 0);
+    const invoiceGroup = new InvoiceGroup({
+      customerId,
       salesRepId: req.user.id,
-      quantity,
-      reason,
-      timestamp: timestamp || new Date(),
-      date: new Date()
+      truckLoadId: truckLoad._id,
+      invoiceNumber,
+      totalAmount,
+      status: 'pending'
     });
 
-    const savedReturn = await productReturn.save();
-    return res.status(201).json(savedReturn);
+    await invoiceGroup.save();
+
+    // Create sales entries
+    const salesEntries = await Promise.all(productValidations.map(async (item) => {
+      const salesEntry = new SalesEntry({
+        truckLoadId: truckLoad._id,
+        productId: item.product._id,
+        customerId,
+        salesRepId: req.user.id,
+        quantity: item.quantity,
+        totalPrice: item.totalPrice,
+        invoiceId: invoiceNumber,
+        invoiceGroup: invoiceGroup._id,
+        date: new Date()
+      });
+
+      // Update truck load product quantity
+      item.productInLoad.quantity -= item.quantity;
+      await item.productInLoad.save();
+
+      return salesEntry.save();
+    }));
+
+    // Get populated sales entries for invoice generation
+    const populatedEntries = await SalesEntry.find({
+      invoiceGroup: invoiceGroup._id
+    })
+    .populate('productId')
+    .populate('customerId')
+    .sort({ timestamp: -1 });
+
+    try {
+      // Generate invoice PDF
+      const invoicePath = await generateInvoice({
+        invoiceNumber,
+        customerId,
+        salesRepId: req.user.id,
+        entries: populatedEntries,
+        totalAmount
+      });
+
+      // Update invoice group with PDF path
+      invoiceGroup.invoicePath = invoicePath;
+      invoiceGroup.status = 'completed';
+      await invoiceGroup.save();
+
+      console.log('Successfully processed bulk sales:', {
+        invoiceGroup: invoiceGroup._id,
+        entriesCount: populatedEntries.length
+      });
+
+      return res.json({
+        invoiceGroup,
+        entries: populatedEntries
+      });
+    } catch (invoiceError) {
+      console.error('Error generating invoice:', invoiceError);
+      // Even if invoice generation fails, return the sales entries
+      return res.json({
+        invoiceGroup,
+        entries: populatedEntries,
+        invoiceError: 'Failed to generate invoice PDF'
+      });
+    }
+
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server Error');
+    console.error('Bulk sales error:', err);
+    res.status(500).json({ msg: err.message });
   }
 });
 

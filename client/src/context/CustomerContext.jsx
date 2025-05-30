@@ -99,9 +99,19 @@ export const CustomerProvider = ({ children }) => {
       });
       return response.data;
     } catch (error) {
+      let errorMessage;
+      if (error.response?.data?.details) {
+        if (Array.isArray(error.response.data.details)) {
+          errorMessage = error.response.data.details;
+        } else {
+          errorMessage = error.response.data.details;
+        }
+      } else {
+        errorMessage = error.response?.data?.error || 'Error creating customer';
+      }
       dispatch({
         type: 'SET_ERROR',
-        payload: error.response?.data?.error || 'Error creating customer'
+        payload: errorMessage
       });
       throw error;
     }
@@ -117,9 +127,19 @@ export const CustomerProvider = ({ children }) => {
       });
       return response.data;
     } catch (error) {
+      let errorMessage;
+      if (error.response?.data?.details) {
+        if (Array.isArray(error.response.data.details)) {
+          errorMessage = error.response.data.details;
+        } else {
+          errorMessage = error.response.data.details;
+        }
+      } else {
+        errorMessage = error.response?.data?.error || 'Error updating customer';
+      }
       dispatch({
         type: 'SET_ERROR',
-        payload: error.response?.data?.error || 'Error updating customer'
+        payload: errorMessage
       });
       throw error;
     }
@@ -134,9 +154,19 @@ export const CustomerProvider = ({ children }) => {
         payload: id
       });
     } catch (error) {
+      let errorMessage;
+      if (error.response?.data?.details) {
+        if (Array.isArray(error.response.data.details)) {
+          errorMessage = error.response.data.details;
+        } else {
+          errorMessage = error.response.data.details;
+        }
+      } else {
+        errorMessage = error.response?.data?.error || 'Error deleting customer';
+      }
       dispatch({
         type: 'SET_ERROR',
-        payload: error.response?.data?.error || 'Error deleting customer'
+        payload: errorMessage
       });
       throw error;
     }
