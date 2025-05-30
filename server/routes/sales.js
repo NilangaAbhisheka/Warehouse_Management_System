@@ -2,11 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { check, validationResult } = require('express-validator');
 const { protect, authorize } = require('../middleware/auth');
-const PDFDocument = require('pdfkit');
-const fs = require('fs');
 const path = require('path');
 const generateInvoice = require('../utils/generateInvoice');
-const mongoose = require('mongoose');
 const InvoiceGroup = require('../models/InvoiceGroup');
 
 const TruckLoad = require('../models/TruckLoad');

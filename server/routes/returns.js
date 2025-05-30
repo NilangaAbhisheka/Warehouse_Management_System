@@ -9,7 +9,6 @@ const path = require('path');
 const TruckLoad = require('../models/TruckLoad');
 const ProductAssignment = require('../models/ProductAssignment');
 const Truck = require('../models/Truck');
-const Product = require('../models/Product');
 const ProductReturn = require('../models/ProductReturn');
 const Customer = require('../models/Customer');
 

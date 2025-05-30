@@ -1,6 +1,5 @@
 const Customer = require('../models/Customer');
 const { validationResult } = require('express-validator');
-const { customerValidationRules } = require('../utils/validation');
 
 // Create a new customer
 exports.createCustomer = async (req, res) => {
