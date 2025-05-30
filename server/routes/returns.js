@@ -71,7 +71,8 @@ router.post('/', [
     check('truckLoadId', 'Truck load ID is required').not().isEmpty(),
     check('productId', 'Product ID is required').not().isEmpty(),
     check('quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
-    check('customerId', 'Customer ID is required').not().isEmpty()
+    check('customerId', 'Customer ID is required').not().isEmpty(),
+    check('reason', 'Valid reason is required').isIn(['damaged', 'expired', 'excess'])
   ]
 ], async (req, res) => {
   const errors = validationResult(req);
@@ -109,7 +110,7 @@ router.post('/', [
     const productInLoad = await ProductAssignment.findOne({
       truckLoadId: truckLoad._id,
       productId: productId
-    });
+    }).populate('productId');
     
     if (!productInLoad) {
       return res.status(404).json({ msg: 'Product not found in truck load' });
@@ -127,6 +128,7 @@ router.post('/', [
       customerId,
       salesRepId: req.user.id,
       quantity,
+      reason: req.body.reason,
       date: new Date()
     });
     
@@ -141,7 +143,7 @@ router.post('/', [
       .populate('productId')
       .populate('customerId');
     
-    return res.json(populatedReturn);
+    return res.status(201).json(populatedReturn);
     
   } catch (err) {
     console.error(err.message);

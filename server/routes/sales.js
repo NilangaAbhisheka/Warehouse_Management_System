@@ -479,7 +479,7 @@ router.post('/entries', [
     }
     
     // Create sales entry
-    const totalPrice = product.price * quantity;
+    const totalPrice = Math.round((product.price * quantity) * 100) / 100;
     
     const salesEntry = new SalesEntry({
       truckLoadId,
@@ -495,6 +495,7 @@ router.post('/entries', [
     
     // Update truck load product quantity (in product assignment)
     productInLoad.quantity -= quantity;
+    productInLoad.sold += quantity;
     await productInLoad.save();
     
     // Return populated sales entry
@@ -502,7 +503,7 @@ router.post('/entries', [
       .populate('productId')
       .populate('customerId');
     
-    return res.json(populatedEntry);
+    return res.status(201).json(populatedEntry);
     
   } catch (err) {
     console.error(err.message);
