@@ -875,7 +875,7 @@ router.post('/entries/bulk', [
     await invoiceGroup.save();
 
     // Create sales entries
-    const salesEntries = await Promise.all(productValidations.map(async (item) => {
+    await Promise.all(productValidations.map(async (item) => {
       const salesEntry = new SalesEntry({
         truckLoadId: truckLoad._id,
         productId: item.product._id,
