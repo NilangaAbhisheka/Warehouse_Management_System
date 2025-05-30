@@ -62,35 +62,185 @@ warehouse-management/
 
 ### Authentication & Authorization
 - Role-based authentication system with four distinct roles:
-  - Admin: Full system access and user management
+  - Admin: Full system access and user management, system analytics, database management
   - Owner: Access to analytics, reports, user management and system configuration
   - Warehouse Manager: Inventory management and stock operations
-  - Sales Representative: Product catalog and sales operations
-- JWT-based authentication with secure password hashing
+  - Sales Representative: Product catalog and sales operations, route management
+- JWT-based authentication with secure password hashing using bcryptjs
+- User session management with token expiration handling
+- Role-specific redirects to appropriate dashboards upon login
+- User profile management with password change functionality
 
 ### Inventory Management
+#### Current Features
 - Real-time inventory tracking with quantity monitoring
-- Product categorization and organization
+- Product categorization and organization by type and attributes
 - Batch tracking with expiration date management
 - Reorder level alerts for low stock items
+- Product detail views with comprehensive information
+- Stock movement history tracking
+- Inventory search and filtering capabilities
+- Product entry, modification, and removal with validation
+
+#### Planned Features
+- Barcode/QR code scanning integration for faster inventory operations
+- Automated inventory forecasting based on historical data
+- Shelf location management and optimization
+- Inventory aging reports and alerts for nearing expiration
+- Multi-warehouse support with inventory transfer management
 
 ### Product Management
+#### Current Features
 - Comprehensive product catalog with detailed information
-- Product entry, modification, and removal
-- Pricing management
+- Product entry, modification, and removal with validation
+- Pricing management with historical price tracking
 - Unit and quantity tracking
+- Product categorization and search
+- Batch/lot management with expiration dates
+- Product image management
+- Product-specific alerts based on quantity thresholds
+
+#### Planned Features
+- Advanced product attributes and customization
+- Product bundle/kit creation and management
+- Supplier relationship management for products
+- Product performance metrics and analytics
+- Seasonal product planning and management
+
+### Sales Management
+#### Current Features
+- Sales entry and tracking by sales representatives
+- Daily sales summary and reporting
+- Route-based product assignment for sales representatives
+- Truck load planning and management
+- Product returns processing
+- Daily route completion reporting
+- Sales performance tracking by representative and product
+- Revenue tracking and summaries
+
+#### Planned Features
+- Customer relationship management
+- Mobile app for field sales representatives
+- Dynamic pricing based on inventory levels and sales performance
+- Sales quota management and performance incentives
+- Offline sales entry with synchronization
+- Electronic invoicing and payment processing
+- Customer-specific pricing and discounts
+
+### Route Management
+#### Current Features
+- Route creation and assignment
+- GPS coordinate-based waypoint tracking
+- Truck assignment to routes
+- Sales representative assignment to trucks
+- Daily truck loading and routing
+- Route completion tracking
+- Waypoint timestamp logging
+- Route performance reporting
+
+#### Planned Features
+- Route optimization algorithms
+- Real-time GPS tracking of delivery vehicles
+- Customer-specific delivery windows
+- Route efficiency analytics
+- Dynamic route adjustment based on traffic and conditions
+- Geofencing for automated arrival/departure notifications
+- Route scheduling optimization
 
 ### Dashboard System
+#### Current Features
 - Role-specific dashboards with relevant information and controls
 - Visualization of key metrics and operational data
 - Quick access to frequently used features
+- Real-time inventory status display
+- Sales performance metrics
+- Low-stock alerts and notifications
+- Daily activity summaries
+
+#### Planned Features
+- Customizable dashboard widgets per user
+- Advanced data visualization with interactive charts
+- Predictive analytics for inventory and sales
+- Comparative performance metrics (week-over-week, month-over-month)
+- Anomaly detection in sales and inventory patterns
+- Mobile-responsive dashboard views
+- Scheduled report generation and distribution
 
 ### System Monitoring & Logs
+#### Current Features
 - Comprehensive activity logging for user actions
 - System performance metrics collection and analysis
 - API response time monitoring
-- System health monitoring
+- System health monitoring with server statistics
 - Admin-only access to system metrics and logs
+- Log filtering by date, action, and user
+- Log export functionality to CSV format
+- Database backup management and scheduling
+
+#### Planned Features
+- Real-time alert notifications for system issues
+- Performance bottleneck detection and reporting
+- Automated log analysis for security concerns
+- User session tracking and anomaly detection
+- System usage patterns and optimization recommendations
+- Advanced log search and visualization
+- Integration with external monitoring services
+- Automated system health checks and recovery procedures
+
+### Reports & Analytics
+#### Current Features
+- Daily sales reports by route and product
+- Inventory level reports with threshold alerts
+- Product return analytics and reporting
+- Revenue tracking and financial summaries
+- User activity reports
+- Route completion analysis
+- System performance reports
+
+#### Planned Features
+- Advanced business intelligence dashboards
+- Predictive sales and inventory analytics
+- Custom report builder for specific business needs
+- Scheduled report generation and distribution
+- Export capabilities in multiple formats (PDF, Excel, CSV)
+- Comparative performance analytics
+- Seasonal trend analysis and forecasting
+- Product performance metrics and recommendations
+
+### Mobile Support & Responsive Design
+#### Current Features
+- Responsive web interface for various screen sizes
+- Mobile-friendly dashboard layouts
+- Touch-optimized interface components
+- Simplified mobile views for critical functions
+
+#### Planned Features
+- Dedicated mobile application for sales representatives
+- Offline functionality with synchronization
+- Barcode/QR scanning via mobile camera
+- GPS integration for route tracking and navigation
+- Push notifications for critical alerts
+- Simplified mobile data entry for field operations
+- Mobile signature capture for delivery confirmation
+
+### System Administration
+#### Current Features
+- User management (creation, editing, deactivation)
+- Role assignment and permission management
+- System configuration and settings
+- Database backup creation and management
+- System health monitoring and diagnostics
+- Activity log review and export
+- Performance metric tracking and analysis
+
+#### Planned Features
+- Advanced permission management with custom role creation
+- Multi-factor authentication support
+- Password policy management and enforcement
+- API key management for external integrations
+- System audit tools and compliance reporting
+- Automated database maintenance and optimization
+- Scalability management for growing operations
 
 ## API Endpoints
 
@@ -119,11 +269,37 @@ warehouse-management/
 - `GET /api/system/metrics` - Get system performance metrics (admin only)
 - `GET /api/system/health` - Get system health status (admin only)
 - `POST /api/system/metrics` - Record a system metric (admin only)
+- `POST /api/system/backup` - Create database backup (admin only)
+- `GET /api/system/backups` - List available backups (admin only)
 
 ### Activity Logs
 - `GET /api/logs` - Get activity logs (admin: all logs, others: own logs)
 - `POST /api/logs` - Create activity log entry
 - `GET /api/logs/actions/:action` - Get logs filtered by action type
+- `GET /api/logs/export` - Export logs as CSV
+
+### Sales Operations
+- `GET /api/sales/today-assignment` - Get today's assignment for sales rep
+- `GET /api/sales/summary` - Get sales summary for current day
+- `POST /api/sales/start-day` - Start sales day operations
+- `POST /api/sales/record-sale` - Record product sale
+- `POST /api/sales/return-products` - Record product returns
+- `POST /api/sales/end-day` - End sales day operations
+- `GET /api/sales/history` - Get sales history
+
+### Trucks & Routes
+- `GET /api/trucks` - Get all trucks
+- `POST /api/trucks` - Create new truck
+- `GET /api/routes` - Get all delivery routes
+- `POST /api/routes` - Create new route
+- `POST /api/truck-loads` - Assign truck load for the day
+- `GET /api/truck-loads/daily` - Get daily truck load assignments
+
+### Reports
+- `GET /api/reports/daily/:date` - Get daily sales report
+- `GET /api/reports/inventory` - Get inventory status report
+- `GET /api/reports/returns` - Get product returns report
+- `GET /api/reports/performance/:userId` - Get sales rep performance report
 
 ## Technologies Used
 
@@ -135,6 +311,9 @@ warehouse-management/
 - **React Icons**: Icon library
 - **Axios**: HTTP client for API requests
 - **Date-fns**: Date manipulation library
+- **Chart.js/React-chartjs-2**: For data visualization
+- **React-table**: For advanced table functionality
+- **React-hook-form**: For form validation and handling
 
 ### Backend
 - **Node.js**: JavaScript runtime environment
@@ -145,6 +324,9 @@ warehouse-management/
 - **bcryptjs**: For password hashing
 - **Express Validator**: For input validation
 - **Morgan**: HTTP request logger middleware
+- **Multer**: For file uploads handling
+- **Node-cron**: For scheduled tasks
+- **MongoDB Memory Server**: For testing
 
 ## Testing & Quality Assurance
 - **Vitest**: Frontend testing framework
@@ -155,6 +337,7 @@ warehouse-management/
 - **CI Pipeline**: Automated testing with GitHub Actions workflow
   - Individual client and server tests
   - Consolidated test run for full system verification
+  - Code quality checks and linting
 
 ## Setup Instructions
 
@@ -232,12 +415,41 @@ warehouse-management/
    run-tests.bat
    ```
 
+## Future Development Roadmap
+
+### Phase 1: Enhanced Mobile Support (Q3 2023)
+- Develop dedicated mobile application for sales representatives
+- Implement offline functionality with synchronization
+- Add barcode/QR scanning via mobile camera
+- Integrate GPS for route tracking and navigation
+
+### Phase 2: Advanced Analytics (Q4 2023)
+- Implement predictive inventory management
+- Develop sales forecasting models
+- Create advanced reporting dashboard
+- Implement anomaly detection for sales patterns
+
+### Phase 3: Integration Capabilities (Q1 2024)
+- Add API gateway for third-party integrations
+- Develop accounting system integration
+- Implement supplier portal for order management
+- Create customer portal for order tracking
+
+### Phase 4: Scalability Enhancements (Q2 2024)
+- Implement multi-warehouse support
+- Develop cross-warehouse inventory transfer
+- Add geographical optimization for distribution
+- Enhance performance for large-scale operations
+
 ## Additional Notes
 
-- The system is designed for managing snack product inventory specifically but can be adapted for other product types.
-- Role-based access control ensures appropriate access levels for different user types.
-- The application uses React Context API for state management instead of Redux.
-- Responsive design ensures usability across desktop and mobile devices.
-- The system includes protected routes to prevent unauthorized access to restricted areas.
-- Activity logging provides an audit trail of all user actions within the system.
-- System metrics collection enables performance monitoring and troubleshooting. 
+- The system is designed for managing snack product inventory specifically but can be adapted for other product types
+- Role-based access control ensures appropriate access levels for different user types
+- The application uses React Context API for state management instead of Redux
+- Responsive design ensures usability across desktop and mobile devices
+- The system includes protected routes to prevent unauthorized access to restricted areas
+- Activity logging provides an audit trail of all user actions within the system
+- System metrics collection enables performance monitoring and troubleshooting
+- Daily sales reporting and analytics provide business intelligence for decision-making
+- Route management optimizes delivery efficiency and sales representative productivity
+- Automated alerts help prevent stockouts and manage inventory effectively 

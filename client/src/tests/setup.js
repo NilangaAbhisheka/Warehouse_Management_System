@@ -45,4 +45,60 @@ const localStorageMock = (() => {
 
 Object.defineProperty(window, 'localStorage', {
   value: localStorageMock
+});
+
+// Mock for leaflet
+vi.mock('leaflet', () => {
+  return {
+    Icon: {
+      Default: {
+        prototype: {
+          _getIconUrl: vi.fn(),
+          options: {
+            iconUrl: 'icon-url',
+            iconRetinaUrl: 'icon-retina-url',
+            shadowUrl: 'shadow-url',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            tooltipAnchor: [16, -28],
+            shadowSize: [41, 41]
+          }
+        }
+      }
+    },
+    icon: vi.fn().mockReturnValue({
+      options: {}
+    }),
+    Marker: {
+      prototype: {
+        options: {
+          icon: {}
+        }
+      }
+    },
+    map: vi.fn(() => ({
+      setView: vi.fn(),
+      remove: vi.fn(),
+      addLayer: vi.fn(),
+      hasLayer: vi.fn(),
+      getRenderer: vi.fn(),
+      _removePath: vi.fn()
+    })),
+    // Mock default export for module
+    default: {
+      icon: vi.fn().mockReturnValue({
+        options: {}
+      }),
+      map: vi.fn()
+    }
+  };
+});
+
+// Mock react-leaflet
+vi.mock('react-leaflet', () => {
+  const actual = vi.importActual('../tests/__mocks__/react-leaflet.jsx');
+  return {
+    ...actual
+  };
 }); 

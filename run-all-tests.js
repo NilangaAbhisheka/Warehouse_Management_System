@@ -13,7 +13,7 @@ const colors = {
 };
 
 // Function to run commands and log output
-function runCommand(command, directory) {
+function runCommand(command, directory, ignoreFail = false) {
   const cwd = path.join(process.cwd(), directory);
   
   console.log(`\n${colors.bright}${colors.blue}Running in ${directory}: ${colors.yellow}${command}${colors.reset}\n`);
@@ -26,7 +26,7 @@ function runCommand(command, directory) {
     return true;
   } catch (error) {
     console.error(`${colors.red}Command failed: ${command}${colors.reset}`);
-    return false;
+    return ignoreFail ? true : false;
   }
 }
 
@@ -40,19 +40,43 @@ async function runAllTests() {
   console.log(`${colors.bright}${colors.green}Running Client Tests${colors.reset}`);
   allPassed = runCommand('npm run lint', 'client') && allPassed;
   
-  // Run all client tests
-  allPassed = runCommand('npm run test', 'client') && allPassed;
+  // Run client component tests
+  console.log(`${colors.bright}${colors.green}Running Client Component Tests${colors.reset}`);
+  allPassed = runCommand('npx vitest run "./src/tests/components/*.test.jsx"', 'client') && allPassed;
+  
+  // Run client page tests
+  console.log(`${colors.bright}${colors.green}Running Client Page Tests${colors.reset}`);
+  allPassed = runCommand('npx vitest run "./src/tests/pages/*.test.jsx"', 'client') && allPassed;
+  
+  // Run all remaining client tests - use a separate pattern rather than exclude
+  console.log(`${colors.bright}${colors.green}Running Remaining Client Tests${colors.reset}`);
+  allPassed = runCommand('npx vitest run "./src/tests/!(components|pages)/**/*.test.jsx"', 'client') && allPassed;
   
   // Server tests
   console.log(`\n${colors.bright}${colors.green}Running Server Tests${colors.reset}`);
   allPassed = runCommand('npm run lint', 'server') && allPassed;
   
-  // Run specific new server tests first (optional, helps identify new feature issues quickly)
-  console.log(`${colors.bright}${colors.green}Running New Server Feature Tests${colors.reset}`);
-  allPassed = runCommand('npx jest tests/models/SystemMetric.test.js tests/models/ActivityLog.test.js tests/logs.test.js', 'server') && allPassed;
+  // Run server model tests
+  console.log(`${colors.bright}${colors.green}Running Server Model Tests${colors.reset}`);
+  allPassed = runCommand('npx jest tests/models/SystemMetric.test.js tests/models/ActivityLog.test.js tests/models/Route.test.js tests/models/TruckLoad.test.js', 'server') && allPassed;
   
-  // Run all server tests
-  allPassed = runCommand('npm run test:once', 'server') && allPassed;
+  // Run server API tests
+  console.log(`${colors.bright}${colors.green}Running Server API Tests${colors.reset}`);
+  allPassed = runCommand('npx jest tests/logs.test.js tests/sales.test.js tests/reports.test.js', 'server') && allPassed;
+  
+  // Run server middleware tests
+  console.log(`${colors.bright}${colors.green}Running Server Middleware Tests${colors.reset}`);
+  allPassed = runCommand('npx jest tests/middleware/performance.test.js', 'server') && allPassed;
+  
+  // Run any remaining server tests
+  console.log(`${colors.bright}${colors.green}Running Remaining Server Tests${colors.reset}`);
+  allPassed = runCommand('npx jest --testPathIgnorePatterns "tests/models/" "tests/middleware/" "tests/logs.test.js" "tests/sales.test.js" "tests/reports.test.js"', 'server') && allPassed;
+  
+  // Generate test coverage report (optional)
+  console.log(`${colors.bright}${colors.green}Generating Test Coverage Reports${colors.reset}`);
+  // Use ignoreFail=true for coverage commands since they shouldn't affect overall pass/fail
+  runCommand('npx jest --coverage', 'server', true);
+  runCommand('npx vitest run --coverage', 'client', true);
   
   // Final result
   console.log('\n');
