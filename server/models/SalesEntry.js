@@ -32,13 +32,11 @@ const SalesEntrySchema = new mongoose.Schema({
     min: [0, 'Total price cannot be negative']
   },
   invoiceId: {
-    type: String,
-    required: [true, 'Please provide an invoice ID']
+    type: String
   },
   invoiceGroup: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'InvoiceGroup',
-    required: [true, 'Please provide an invoice group ID']
+    ref: 'InvoiceGroup'
   },
   invoiceNumber: {
     type: String,
