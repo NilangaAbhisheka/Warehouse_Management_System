@@ -11,6 +11,11 @@ const SalesEntrySchema = new mongoose.Schema({
     ref: 'Product',
     required: [true, 'Please provide a product ID']
   },
+  customerId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Customer',
+    required: [true, 'Please provide a customer ID']
+  },
   salesRepId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -25,6 +30,13 @@ const SalesEntrySchema = new mongoose.Schema({
     type: Number,
     required: [true, 'Please provide the total price of the sale'],
     min: [0, 'Total price cannot be negative']
+  },
+  invoiceNumber: {
+    type: String,
+    unique: true
+  },
+  invoicePath: {
+    type: String
   },
   timestamp: {
     type: Date,

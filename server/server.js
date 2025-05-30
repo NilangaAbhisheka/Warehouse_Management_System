@@ -42,6 +42,11 @@ app.use('/api/routes', require('./routes/routes'));
 app.use('/api/truckloads', require('./routes/truckLoads'));
 app.use('/api/reports', require('./routes/reports'));
 app.use('/api/sales', require('./routes/sales'));
+app.use('/api/returns', require('./routes/returns'));
+app.use('/api/customers', require('./routes/customerRoutes'));
+
+// Serve static files from uploads directory
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Test route to verify API is accessible
 app.get('/api/test', (req, res) => {

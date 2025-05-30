@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { Container, Row, Col, Card, Table, Form, Button, Alert, Spinner, Badge, Modal } from 'react-bootstrap';
 import { AuthContext } from '../../context/auth/AuthContext';
 import SalesRepSidebar from '../../components/layout/SalesRepSidebar';
+import CustomerSelect from '../../components/CustomerSelect';
 import axios from 'axios';
 import './ManagerDashboard.css';
 
@@ -13,8 +14,10 @@ const LiveSalesEntryPage = () => {
   const [truckLoad, setTruckLoad] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState('');
   const [quantitySold, setQuantitySold] = useState(1);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [todaySales, setTodaySales] = useState([]);
+  const [generatingInvoice, setGeneratingInvoice] = useState(false);
 
   // Fetch truck load and today's sales data
   useEffect(() => {
@@ -50,6 +53,11 @@ const LiveSalesEntryPage = () => {
       return;
     }
     
+    if (!selectedCustomer) {
+      setError('Please select a customer');
+      return;
+    }
+    
     // Ensure quantity is a valid number
     const quantity = Number(quantitySold);
     if (isNaN(quantity) || quantity <= 0) {
@@ -75,7 +83,8 @@ const LiveSalesEntryPage = () => {
       const response = await axios.post('/api/sales/entries', {
         truckLoadId: truckLoad._id,
         productId: selectedProduct,
-        quantity: quantity
+        quantity: quantity,
+        customerId: selectedCustomer._id
       });
       
       // Update local state
@@ -99,9 +108,24 @@ const LiveSalesEntryPage = () => {
       // Add new sale to today's sales
       setTodaySales(prevSales => [response.data, ...prevSales]);
       
+      // Generate invoice
+      setGeneratingInvoice(true);
+      try {
+        const invoiceResponse = await axios.post('/api/sales/generate-invoice', {
+          saleId: response.data._id
+        });
+        
+        // Open invoice in new tab
+        window.open(invoiceResponse.data.filePath, '_blank');
+      } catch (invoiceError) {
+        console.error('Error generating invoice:', invoiceError);
+      }
+      setGeneratingInvoice(false);
+      
       // Reset form
       setSelectedProduct('');
       setQuantitySold(1);
+      setSelectedCustomer(null);
       
       // Show success message
       setSuccess('Sale recorded successfully!');
@@ -118,6 +142,11 @@ const LiveSalesEntryPage = () => {
     
     if (!selectedProduct) {
       setError('Please select a product');
+      return;
+    }
+    
+    if (!selectedCustomer) {
+      setError('Please select a customer');
       return;
     }
     
@@ -201,6 +230,16 @@ const LiveSalesEntryPage = () => {
                 <Card.Body>
                   <Form onSubmit={confirmSale}>
                     <Form.Group className="mb-3">
+                      <Form.Label>Select Customer</Form.Label>
+                      <CustomerSelect
+                        value={selectedCustomer}
+                        onChange={setSelectedCustomer}
+                        error={error && !selectedCustomer}
+                        helperText={error && !selectedCustomer ? 'Please select a customer' : ''}
+                      />
+                    </Form.Group>
+
+                    <Form.Group className="mb-3">
                       <Form.Label>Select Product</Form.Label>
                       <Form.Select 
                         value={selectedProduct} 
@@ -235,8 +274,26 @@ const LiveSalesEntryPage = () => {
                     </Form.Group>
 
                     <div className="d-grid">
-                      <Button variant="success" type="submit">
-                        Record Sale
+                      <Button 
+                        variant="success" 
+                        type="submit"
+                        disabled={generatingInvoice}
+                      >
+                        {generatingInvoice ? (
+                          <>
+                            <Spinner
+                              as="span"
+                              animation="border"
+                              size="sm"
+                              role="status"
+                              aria-hidden="true"
+                              className="me-2"
+                            />
+                            Generating Invoice...
+                          </>
+                        ) : (
+                          'Record Sale'
+                        )}
                       </Button>
                     </div>
                   </Form>
@@ -250,35 +307,73 @@ const LiveSalesEntryPage = () => {
                   <h5 className="mb-0">Current Inventory</h5>
                 </Card.Header>
                 <Card.Body>
-                  <Table striped hover responsive>
+                  <Table responsive hover>
                     <thead>
                       <tr>
                         <th>Product</th>
-                        <th>Category</th>
-                        <th>Initial Qty</th>
-                        <th>Current Qty</th>
-                        <th>Unit</th>
+                        <th>Available</th>
+                        <th>Sold</th>
+                        <th>Returned</th>
                         <th>Status</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {truckLoad.products.map((product) => (
-                        <tr key={product.productId._id}>
-                          <td>{product.productId.name}</td>
-                          <td>{product.productId.category}</td>
-                          <td>{product.quantity}</td>
-                          <td>{product.quantity - product.sold - product.returned}</td>
-                          <td>{product.productId.unit}</td>
+                      {truckLoad.products.map(product => {
+                        const available = product.quantity - product.sold - product.returned;
+                        return (
+                          <tr key={product.productId._id}>
+                            <td>{product.productId.name}</td>
+                            <td>{available} {product.productId.unit}</td>
+                            <td>{product.sold} {product.productId.unit}</td>
+                            <td>{product.returned} {product.productId.unit}</td>
+                            <td>
+                              <Badge bg={available > 0 ? 'success' : 'danger'}>
+                                {available > 0 ? 'In Stock' : 'Out of Stock'}
+                              </Badge>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </Table>
+                </Card.Body>
+              </Card>
+            </Col>
+          </Row>
+
+          {/* Today's Sales */}
+          <Row className="mt-4">
+            <Col>
+              <Card>
+                <Card.Header className="bg-success text-white">
+                  <h5 className="mb-0">Today's Sales</h5>
+                </Card.Header>
+                <Card.Body>
+                  <Table responsive hover>
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {todaySales.map(sale => (
+                        <tr key={sale._id}>
+                          <td>{new Date(sale.createdAt).toLocaleTimeString()}</td>
+                          <td>{sale.customer?.shopName || 'N/A'}</td>
+                          <td>{sale.product.name}</td>
+                          <td>{sale.quantity} {sale.product.unit}</td>
                           <td>
-                            <Badge bg={
-                              product.quantity - product.sold - product.returned === 0 ? 'danger' : 
-                              product.quantity - product.sold - product.returned < (product.quantity * 0.2) ? 'warning' : 
-                              'success'
-                            }>
-                              {product.quantity - product.sold - product.returned === 0 ? 'Out of Stock' : 
-                               product.quantity - product.sold - product.returned < (product.quantity * 0.2) ? 'Low Stock' : 
-                               'In Stock'}
-                            </Badge>
+                            <Button
+                              variant="outline-primary"
+                              size="sm"
+                              onClick={() => window.open(`/api/sales/invoice/${sale._id}`, '_blank')}
+                            >
+                              View Invoice
+                            </Button>
                           </td>
                         </tr>
                       ))}
@@ -288,74 +383,31 @@ const LiveSalesEntryPage = () => {
               </Card>
             </Col>
           </Row>
-
-          {/* Today's Sales Section */}
-          <Row className="mt-4">
-            <Col>
-              <Card>
-                <Card.Header className="bg-success text-white">
-                  <h5 className="mb-0">Today's Sales</h5>
-                </Card.Header>
-                <Card.Body>
-                  {todaySales.length > 0 ? (
-                    <Table striped hover responsive>
-                      <thead>
-                        <tr>
-                          <th>Time</th>
-                          <th>Product</th>
-                          <th>Quantity</th>
-                          <th>Total Price</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {todaySales.map((sale) => (
-                          <tr key={sale._id}>
-                            <td>{new Date(sale.timestamp).toLocaleTimeString()}</td>
-                            <td>{sale.productId.name}</td>
-                            <td>{sale.quantity} {sale.productId.unit}</td>
-                            <td>${sale.totalPrice.toFixed(2)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </Table>
-                  ) : (
-                    <Alert variant="info">No sales recorded yet today.</Alert>
-                  )}
-                </Card.Body>
-              </Card>
-            </Col>
-          </Row>
-
-          {/* Confirmation Modal */}
-          <Modal show={showModal} onHide={() => setShowModal(false)}>
-            <Modal.Header closeButton>
-              <Modal.Title>Confirm Sale</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-              {selectedProduct && (
-                <>
-                  <p>Please confirm the following sale:</p>
-                  <p><strong>Product:</strong> {truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.name}</p>
-                  <p><strong>Quantity:</strong> {Number(quantitySold)} {truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.unit}</p>
-                  <p><strong>Price per unit:</strong> ${truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.price.toFixed(2)}</p>
-                  <p><strong>Total price:</strong> ${(truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.price * Number(quantitySold)).toFixed(2)}</p>
-                </>
-              )}
-            </Modal.Body>
-            <Modal.Footer>
-              <Button variant="secondary" onClick={() => setShowModal(false)}>
-                Cancel
-              </Button>
-              <Button variant="success" onClick={(e) => {
-                setShowModal(false);
-                handleSubmit(e);
-              }}>
-                Confirm Sale
-              </Button>
-            </Modal.Footer>
-          </Modal>
         </Container>
       </div>
+
+      {/* Confirmation Modal */}
+      <Modal show={showModal} onHide={() => setShowModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Confirm Sale</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>Are you sure you want to record this sale?</p>
+          <ul>
+            <li>Customer: {selectedCustomer?.shopName}</li>
+            <li>Product: {truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.name}</li>
+            <li>Quantity: {quantitySold}</li>
+          </ul>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={handleSubmit}>
+            Confirm
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };

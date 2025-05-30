@@ -11,6 +11,11 @@ const ProductReturnSchema = new mongoose.Schema({
     ref: 'Product',
     required: [true, 'Please provide a product ID']
   },
+  customerId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Customer',
+    required: [true, 'Please provide a customer ID']
+  },
   salesRepId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -20,6 +25,13 @@ const ProductReturnSchema = new mongoose.Schema({
     type: Number,
     required: [true, 'Please provide the quantity returned'],
     min: [1, 'Quantity returned must be at least 1']
+  },
+  returnNoteNumber: {
+    type: String,
+    unique: true
+  },
+  returnNotePath: {
+    type: String
   },
   reason: {
     type: String,
@@ -32,7 +44,7 @@ const ProductReturnSchema = new mongoose.Schema({
   },
   date: {
     type: Date,
-    required: [true, 'Please provide a date for the product return'],
+    required: [true, 'Please provide a date for the return'],
     default: Date.now
   },
   createdAt: {
