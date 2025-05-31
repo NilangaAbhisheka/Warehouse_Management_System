@@ -15,7 +15,12 @@ import {
   Chip,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
-import { getReturnById, downloadReturnInvoice } from '../../services/returnService';
+import { getReturnById, getReturnInvoice } from '../../services/returnService';
+import { useAuth } from '../../context/auth/AuthContext';
+import { toast } from 'react-toastify';
+import { format } from 'date-fns';
+import { FaDownload, FaArrowLeft } from 'react-icons/fa';
+import { Card, Spinner } from 'react-bootstrap';
 
 const ReturnDetails = () => {
   const { id } = useParams();
@@ -41,18 +46,17 @@ const ReturnDetails = () => {
 
   const handleDownloadInvoice = async () => {
     try {
-      const blob = await downloadReturnInvoice(id);
+      const blob = await getReturnInvoice(id);
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `return-invoice-${returnData.invoiceNumber}.pdf`;
+      a.download = `return-invoice-${returnData.returnNumber}.pdf`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (err) {
-      console.error('Error downloading invoice:', err);
-      // Handle error (show error message to user)
+    } catch (error) {
+      toast.error('Error downloading invoice');
     }
   };
 

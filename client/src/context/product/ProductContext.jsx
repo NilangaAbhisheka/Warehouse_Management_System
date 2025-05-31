@@ -1,4 +1,4 @@
-import { createContext, useReducer, useContext, useMemo, useCallback } from 'react';
+import { createContext, useReducer, useContext, useMemo, useCallback, useRef } from 'react';
 import axios from 'axios';
 import productReducer from './productReducer';
 import { useAuth } from '../auth/AuthContext';
@@ -27,6 +27,12 @@ api.interceptors.request.use(
 
 const ProductContext = createContext();
 
+const MAX_RETRIES = 3;
+const RETRY_DELAY = 1000; // 1 second
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 export const ProductProvider = ({ children }) => {
   const initialState = {
     products: [],
@@ -42,30 +48,68 @@ export const ProductProvider = ({ children }) => {
 
   const [state, dispatch] = useReducer(productReducer, initialState);
   const { token } = useAuth();
+  const cacheRef = useRef({});
+  const lastFetchRef = useRef(0);
+  const isFetchingRef = useRef(false);
 
-  // Memoize getProducts function
   const getProducts = useCallback(async (page = 1, limit = 10, search = '', category = '') => {
-    try {
-      dispatch({ type: 'SET_LOADING' });
+    const cacheKey = `${page}-${limit}-${search}-${category}`;
+    const now = Date.now();
 
-      let url = `/api/products?page=${page}&limit=${limit}`;
-      if (search) url += `&search=${search}`;
-      if (category) url += `&category=${category}`;
-
-      const res = await api.get(url);
-
+    // Check cache first
+    if (cacheRef.current[cacheKey] && (now - lastFetchRef.current) < CACHE_DURATION) {
       dispatch({
         type: 'GET_PRODUCTS',
-        payload: {
+        payload: cacheRef.current[cacheKey]
+      });
+      return;
+    }
+
+    // Prevent concurrent fetches
+    if (isFetchingRef.current) {
+      return;
+    }
+
+    let retries = 0;
+    isFetchingRef.current = true;
+    
+    while (retries < MAX_RETRIES) {
+      try {
+        dispatch({ type: 'SET_LOADING' });
+
+        let url = `/api/products?page=${page}&limit=${limit}`;
+        if (search) url += `&search=${search}`;
+        if (category) url += `&category=${category}`;
+
+        const res = await api.get(url);
+        const payload = {
           products: res.data.data,
           pagination: res.data.pagination
+        };
+
+        // Update cache
+        cacheRef.current[cacheKey] = payload;
+        lastFetchRef.current = now;
+
+        dispatch({
+          type: 'GET_PRODUCTS',
+          payload
+        });
+        
+        return;
+      } catch (err) {
+        retries++;
+        if (retries === MAX_RETRIES) {
+          dispatch({
+            type: 'PRODUCT_ERROR',
+            payload: err.response?.data?.message || 'Error fetching products'
+          });
+          throw err;
         }
-      });
-    } catch (err) {
-      dispatch({
-        type: 'PRODUCT_ERROR',
-        payload: err.response?.data?.message || 'Error fetching products'
-      });
+        await sleep(RETRY_DELAY * retries);
+      } finally {
+        isFetchingRef.current = false;
+      }
     }
   }, []);
 

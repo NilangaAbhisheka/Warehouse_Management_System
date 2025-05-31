@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, useRef } from 'react';
 import axios from 'axios';
 
 // Create axios instance with default config
@@ -76,22 +76,66 @@ const customerReducer = (state, action) => {
   }
 };
 
+const MAX_RETRIES = 3;
+const RETRY_DELAY = 1000; // 1 second
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 export const CustomerProvider = ({ children }) => {
   const [state, dispatch] = useReducer(customerReducer, initialState);
+  const cacheRef = useRef({});
+  const lastFetchRef = useRef(0);
+  const isFetchingRef = useRef(false);
 
   const fetchCustomers = async (page = 1, limit = 10, search = '', status = '') => {
-    try {
-      dispatch({ type: 'SET_LOADING' });
-      const response = await api.get(`/api/customers?page=${page}&limit=${limit}&search=${search}&status=${status}`);
+    const cacheKey = `${page}-${limit}-${search}-${status}`;
+    const now = Date.now();
+
+    // Check cache first
+    if (cacheRef.current[cacheKey] && (now - lastFetchRef.current) < CACHE_DURATION) {
       dispatch({
         type: 'SET_CUSTOMERS',
-        payload: response.data
+        payload: cacheRef.current[cacheKey]
       });
-    } catch (error) {
-      dispatch({
-        type: 'SET_ERROR',
-        payload: error.response?.data?.error || 'Error fetching customers'
-      });
+      return;
+    }
+
+    // Prevent concurrent fetches
+    if (isFetchingRef.current) {
+      return;
+    }
+
+    let retries = 0;
+    isFetchingRef.current = true;
+    
+    while (retries < MAX_RETRIES) {
+      try {
+        dispatch({ type: 'SET_LOADING' });
+        const response = await api.get(`/api/customers?page=${page}&limit=${limit}&search=${search}&status=${status}`);
+        
+        // Update cache
+        cacheRef.current[cacheKey] = response.data;
+        lastFetchRef.current = now;
+
+        dispatch({
+          type: 'SET_CUSTOMERS',
+          payload: response.data
+        });
+        return;
+      } catch (error) {
+        retries++;
+        if (retries === MAX_RETRIES) {
+          dispatch({
+            type: 'SET_ERROR',
+            payload: error.response?.data?.error || 'Error fetching customers'
+          });
+          throw error;
+        }
+        await sleep(RETRY_DELAY * retries);
+      } finally {
+        isFetchingRef.current = false;
+      }
     }
   };
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -40,33 +40,59 @@ const ReturnForm = () => {
   const { products, getProducts } = useProduct();
   const { user } = useAuth();
   
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     customerId: '',
-    returnedProducts: [],
+    returnedProducts: [{ productId: '', quantity: 1, reason: '', customReason: '' }]
   });
 
-  const [errors, setErrors] = useState({});
+  const loadData = useCallback(async () => {
+    if (loading) return;
+    
+    try {
+      setLoading(true);
+      await getProducts(1, 100);
+      await fetchCustomers(1, 100);
+    } catch (error) {
+      toast.error('Error loading data. Please try again.');
+      console.error('Error loading data:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [getProducts, fetchCustomers, loading]);
 
-  // Fetch customers and products when component mounts
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        await Promise.all([
-          fetchCustomers(1, 100), // Fetch first 100 customers
-          getProducts(1, 100)     // Fetch first 100 products
-        ]);
-      } catch (error) {
-        console.error('Error loading data:', error);
-        toast.error('Failed to load data');
-      }
-    };
     loadData();
-  }, [fetchCustomers, getProducts]);
+  }, [loadData]);
 
-  const handleCustomerChange = (event) => {
+  const handleInputChange = (e, index) => {
+    const { name, value } = e.target;
+    const updatedProducts = [...formData.returnedProducts];
+    
+    if (name === 'productId') {
+      const selectedProduct = products.find(p => p._id === value);
+      updatedProducts[index] = {
+        ...updatedProducts[index],
+        [name]: value,
+        price: selectedProduct?.price || 0
+      };
+    } else {
+      updatedProducts[index] = {
+        ...updatedProducts[index],
+        [name]: value
+      };
+    }
+
     setFormData({
       ...formData,
-      customerId: event.target.value,
+      returnedProducts: updatedProducts
+    });
+  };
+
+  const handleCustomerChange = (e) => {
+    setFormData({
+      ...formData,
+      customerId: e.target.value
     });
   };
 
@@ -75,8 +101,8 @@ const ReturnForm = () => {
       ...formData,
       returnedProducts: [
         ...formData.returnedProducts,
-        { productId: '', quantity: 1, reason: '', customReason: '' },
-      ],
+        { productId: '', quantity: 1, reason: '', customReason: '' }
+      ]
     });
   };
 
@@ -84,126 +110,64 @@ const ReturnForm = () => {
     const updatedProducts = formData.returnedProducts.filter((_, i) => i !== index);
     setFormData({
       ...formData,
-      returnedProducts: updatedProducts,
+      returnedProducts: updatedProducts
     });
   };
 
-  const handleProductChange = (index, field, value) => {
-    const updatedProducts = [...formData.returnedProducts];
-    updatedProducts[index] = {
-      ...updatedProducts[index],
-      [field]: value,
-      // Clear customReason if reason is not 'other'
-      ...(field === 'reason' && value !== 'other' && { customReason: '' }),
-    };
-    setFormData({
-      ...formData,
-      returnedProducts: updatedProducts,
-    });
-  };
-
-  const validateForm = () => {
-    const newErrors = {};
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     
     if (!formData.customerId) {
-      newErrors.customerId = 'Please select a customer';
+      toast.error('Please select a customer');
+      return;
     }
 
-    if (formData.returnedProducts.length === 0) {
-      newErrors.returnedProducts = 'Please add at least one product';
-    }
+    const hasEmptyFields = formData.returnedProducts.some(
+      product => !product.productId || !product.quantity || !product.reason
+    );
 
-    formData.returnedProducts.forEach((product, index) => {
-      if (!product.productId) {
-        newErrors[`product_${index}`] = 'Please select a product';
-      }
-      if (!product.quantity || product.quantity < 1) {
-        newErrors[`quantity_${index}`] = 'Please enter a valid quantity';
-      }
-      if (!product.reason) {
-        newErrors[`reason_${index}`] = 'Please select a reason';
-      }
-      if (product.reason === 'other' && !product.customReason) {
-        newErrors[`customReason_${index}`] = 'Please provide a custom reason';
-      }
-    });
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    
-    if (!validateForm()) {
-      toast.error('Please fill in all required fields correctly');
+    if (hasEmptyFields) {
+      toast.error('Please fill in all required fields');
       return;
     }
 
     try {
-      // Format the data according to the server's expectations
-      const formattedData = {
-        customerId: formData.customerId,
-        returnedProducts: formData.returnedProducts.map(product => ({
-          productId: product.productId,
-          quantity: parseInt(product.quantity),
-          reason: product.reason === 'other' ? product.customReason : product.reason
-        }))
-      };
-
-      const response = await createReturn(formattedData);
+      setLoading(true);
+      const response = await createReturn(formData);
       toast.success('Return recorded successfully');
-      navigate(`/returns/${response.returnEntry._id}`);
+      navigate(`/returns/${response._id}`);
     } catch (error) {
-      console.error('Error creating return:', error);
-      toast.error(error.response?.data?.message || 'Failed to record return');
+      toast.error(error.message || 'Error recording return');
+    } finally {
+      setLoading(false);
     }
   };
 
+  if (loading) {
+    return <Box sx={{ p: 3 }}>Loading...</Box>;
+  }
+
   return (
-    <Box component="form" onSubmit={handleSubmit} sx={{ p: 3 }}>
-      <Paper sx={{ p: 3, mb: 3 }}>
-        <Typography variant="h5" gutterBottom>
-          Record Product Return
-        </Typography>
-
-        <Grid container spacing={3}>
-          <Grid item xs={12}>
-            <FormControl fullWidth error={!!errors.customerId}>
-              <InputLabel>Customer</InputLabel>
-              <Select
-                value={formData.customerId}
-                onChange={handleCustomerChange}
-                label="Customer"
-              >
-                {customers?.map((customer) => (
-                  <MenuItem key={customer._id} value={customer._id}>
-                    {customer.shopName || customer.name}
-                  </MenuItem>
-                ))}
-              </Select>
-              {errors.customerId && (
-                <Typography color="error" variant="caption">
-                  {errors.customerId}
-                </Typography>
-              )}
-            </FormControl>
-          </Grid>
-        </Grid>
-      </Paper>
-
-      <Paper sx={{ p: 3, mb: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-          <Typography variant="h6">Returned Products</Typography>
-          <Button
-            startIcon={<AddIcon />}
-            onClick={addProduct}
-            variant="contained"
-            color="primary"
+    <Paper sx={{ p: 3 }}>
+      <Typography variant="h5" gutterBottom>
+        Record Return
+      </Typography>
+      <Box component="form" onSubmit={handleSubmit}>
+        <FormControl fullWidth sx={{ mb: 3 }}>
+          <InputLabel>Customer</InputLabel>
+          <Select
+            value={formData.customerId}
+            onChange={handleCustomerChange}
+            label="Customer"
+            required
           >
-            Add Product
-          </Button>
-        </Box>
+            {customers.map(customer => (
+              <MenuItem key={customer._id} value={customer._id}>
+                {customer.shopName || customer.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
 
         <TableContainer>
           <Table>
@@ -213,78 +177,70 @@ const ReturnForm = () => {
                 <TableCell>Quantity</TableCell>
                 <TableCell>Reason</TableCell>
                 <TableCell>Custom Reason</TableCell>
-                <TableCell>Actions</TableCell>
+                <TableCell>Action</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {formData.returnedProducts.map((product, index) => (
                 <TableRow key={index}>
                   <TableCell>
-                    <FormControl fullWidth error={!!errors[`product_${index}`]}>
+                    <FormControl fullWidth>
                       <Select
+                        name="productId"
                         value={product.productId}
-                        onChange={(e) => handleProductChange(index, 'productId', e.target.value)}
+                        onChange={(e) => handleInputChange(e, index)}
+                        required
                       >
-                        {products?.map((p) => (
+                        {products.map(p => (
                           <MenuItem key={p._id} value={p._id}>
-                            {p.name} ({p.code})
+                            {p.name}
                           </MenuItem>
                         ))}
                       </Select>
-                      {errors[`product_${index}`] && (
-                        <Typography color="error" variant="caption">
-                          {errors[`product_${index}`]}
-                        </Typography>
-                      )}
                     </FormControl>
                   </TableCell>
                   <TableCell>
                     <TextField
                       type="number"
+                      name="quantity"
                       value={product.quantity}
-                      onChange={(e) => handleProductChange(index, 'quantity', parseInt(e.target.value))}
-                      error={!!errors[`quantity_${index}`]}
+                      onChange={(e) => handleInputChange(e, index)}
                       inputProps={{ min: 1 }}
+                      required
+                      fullWidth
                     />
-                    {errors[`quantity_${index}`] && (
-                      <Typography color="error" variant="caption">
-                        {errors[`quantity_${index}`]}
-                      </Typography>
-                    )}
                   </TableCell>
                   <TableCell>
-                    <FormControl fullWidth error={!!errors[`reason_${index}`]}>
+                    <FormControl fullWidth>
                       <Select
+                        name="reason"
                         value={product.reason}
-                        onChange={(e) => handleProductChange(index, 'reason', e.target.value)}
+                        onChange={(e) => handleInputChange(e, index)}
+                        required
                       >
-                        {RETURN_REASONS.map((reason) => (
+                        {RETURN_REASONS.map(reason => (
                           <MenuItem key={reason.value} value={reason.value}>
                             {reason.label}
                           </MenuItem>
                         ))}
                       </Select>
-                      {errors[`reason_${index}`] && (
-                        <Typography color="error" variant="caption">
-                          {errors[`reason_${index}`]}
-                        </Typography>
-                      )}
                     </FormControl>
                   </TableCell>
                   <TableCell>
-                    {product.reason === 'other' && (
-                      <TextField
-                        fullWidth
-                        value={product.customReason}
-                        onChange={(e) => handleProductChange(index, 'customReason', e.target.value)}
-                        error={!!errors[`customReason_${index}`]}
-                        placeholder="Enter custom reason"
-                      />
-                    )}
+                    <TextField
+                      type="text"
+                      name="customReason"
+                      value={product.customReason}
+                      onChange={(e) => handleInputChange(e, index)}
+                      placeholder="Enter custom reason if 'Other'"
+                      disabled={product.reason !== 'other'}
+                      fullWidth
+                    />
                   </TableCell>
                   <TableCell>
                     <IconButton
                       onClick={() => removeProduct(index)}
+                      disabled={formData.returnedProducts.length === 1}
                       color="error"
                     >
                       <DeleteIcon />
@@ -295,24 +251,28 @@ const ReturnForm = () => {
             </TableBody>
           </Table>
         </TableContainer>
-      </Paper>
 
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-        <Button
-          variant="outlined"
-          onClick={() => navigate(-1)}
-        >
-          Cancel
-        </Button>
+        <Box sx={{ mt: 2, mb: 3 }}>
+          <Button
+            startIcon={<AddIcon />}
+            onClick={addProduct}
+            variant="outlined"
+          >
+            Add Product
+          </Button>
+        </Box>
+
         <Button
           type="submit"
           variant="contained"
           color="primary"
+          disabled={loading}
+          fullWidth
         >
-          Submit Return
+          {loading ? 'Recording Return...' : 'Record Return'}
         </Button>
       </Box>
-    </Box>
+    </Paper>
   );
 };
 
