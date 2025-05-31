@@ -219,12 +219,24 @@ exports.createTruckLoad = asyncHandler(async (req, res, next) => {
       );
     }
 
-    // Create product assignment
-    const productAssignment = await ProductAssignment.create({
+    // Check if product is already assigned to this truck load
+    let productAssignment = await ProductAssignment.findOne({
       truckLoadId: truckLoad._id,
-      productId: product.productId,
-      quantity: product.quantity
+      productId: product.productId
     });
+
+    if (productAssignment) {
+      // Update quantity if product is already assigned
+      productAssignment.quantity += product.quantity;
+      await productAssignment.save();
+    } else {
+      // Create new product assignment if not already assigned
+      productAssignment = await ProductAssignment.create({
+        truckLoadId: truckLoad._id,
+        productId: product.productId,
+        quantity: product.quantity
+      });
+    }
 
     productAssignments.push(productAssignment);
   }

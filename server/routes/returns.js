@@ -5,6 +5,7 @@ const { protect, authorize } = require('../middleware/auth');
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
 const path = require('path');
+const returnController = require('../controllers/returnController');
 
 const TruckLoad = require('../models/TruckLoad');
 const ProductAssignment = require('../models/ProductAssignment');
@@ -12,10 +13,13 @@ const Truck = require('../models/Truck');
 const ProductReturn = require('../models/ProductReturn');
 const Customer = require('../models/Customer');
 
+// All routes require authentication
+router.use(protect);
+
 // @route   GET api/returns/today
 // @desc    Get today's returns
 // @access  Private (Sales Rep only)
-router.get('/today', protect, authorize('sales_rep'), async (req, res) => {
+router.get('/today', authorize('sales_rep'), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -65,7 +69,6 @@ router.get('/today', protect, authorize('sales_rep'), async (req, res) => {
 // @desc    Create a new return
 // @access  Private (Sales Rep only)
 router.post('/', [
-  protect,
   authorize('sales_rep'),
   [
     check('truckLoadId', 'Truck load ID is required').not().isEmpty(),
@@ -155,7 +158,6 @@ router.post('/', [
 // @desc    Generate return note for a return
 // @access  Private (Sales Rep only)
 router.post('/generate-return-note', [
-  protect,
   authorize('sales_rep'),
   [
     check('returnId', 'Return ID is required').not().isEmpty()
@@ -268,7 +270,7 @@ router.post('/generate-return-note', [
 // @route   GET api/returns/return-note/:id
 // @desc    Get return note for a return
 // @access  Private (Sales Rep only)
-router.get('/return-note/:id', protect, authorize('sales_rep'), async (req, res) => {
+router.get('/return-note/:id', authorize('sales_rep'), async (req, res) => {
   try {
     const returnItem = await ProductReturn.findById(req.params.id)
       .populate('salesRepId');
@@ -293,5 +295,17 @@ router.get('/return-note/:id', protect, authorize('sales_rep'), async (req, res)
     res.status(500).send('Server Error');
   }
 });
+
+// Create a new return entry
+router.post('/entries', authorize('sales_rep'), returnController.createReturn);
+
+// Get all returns for the logged-in sales rep
+router.get('/sales-rep', authorize('sales_rep'), returnController.getSalesRepReturns);
+
+// Get return details by ID
+router.get('/:id', authorize('sales_rep'), returnController.getReturnById);
+
+// Update return status
+router.patch('/:id/status', authorize('sales_rep'), returnController.updateReturnStatus);
 
 module.exports = router; 

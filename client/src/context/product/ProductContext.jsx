@@ -1,10 +1,29 @@
-import { createContext, useReducer, useContext } from 'react';
+import { createContext, useReducer, useContext, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import productReducer from './productReducer';
 import { useAuth } from '../auth/AuthContext';
 
-// Set default base URL for axios
-axios.defaults.baseURL = '/';
+// Create axios instance with default config
+const api = axios.create({
+  baseURL: 'http://localhost:5000',
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
+
+// Add request interceptor to include auth token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 const ProductContext = createContext();
 
@@ -24,16 +43,8 @@ export const ProductProvider = ({ children }) => {
   const [state, dispatch] = useReducer(productReducer, initialState);
   const { token } = useAuth();
 
-  // Set config with token
-  const config = {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    }
-  };
-
-  // Get all products with pagination and search
-  const getProducts = async (page = 1, limit = 10, search = '', category = '') => {
+  // Memoize getProducts function
+  const getProducts = useCallback(async (page = 1, limit = 10, search = '', category = '') => {
     try {
       dispatch({ type: 'SET_LOADING' });
 
@@ -41,7 +52,7 @@ export const ProductProvider = ({ children }) => {
       if (search) url += `&search=${search}`;
       if (category) url += `&category=${category}`;
 
-      const res = await axios.get(url, config);
+      const res = await api.get(url);
 
       dispatch({
         type: 'GET_PRODUCTS',
@@ -56,14 +67,14 @@ export const ProductProvider = ({ children }) => {
         payload: err.response?.data?.message || 'Error fetching products'
       });
     }
-  };
+  }, []);
 
   // Get single product
   const getProduct = async (id) => {
     try {
       dispatch({ type: 'SET_LOADING' });
 
-      const res = await axios.get(`/api/products/${id}`, config);
+      const res = await api.get(`/api/products/${id}`);
 
       dispatch({
         type: 'GET_PRODUCT',
@@ -82,7 +93,7 @@ export const ProductProvider = ({ children }) => {
     try {
       dispatch({ type: 'SET_LOADING' });
 
-      const res = await axios.post('/api/products', productData, config);
+      const res = await api.post('/api/products', productData);
 
       dispatch({
         type: 'CREATE_PRODUCT',
@@ -104,7 +115,7 @@ export const ProductProvider = ({ children }) => {
     try {
       dispatch({ type: 'SET_LOADING' });
 
-      const res = await axios.put(`/api/products/${id}`, productData, config);
+      const res = await api.put(`/api/products/${id}`, productData);
 
       dispatch({
         type: 'UPDATE_PRODUCT',
@@ -126,7 +137,7 @@ export const ProductProvider = ({ children }) => {
     try {
       dispatch({ type: 'SET_LOADING' });
 
-      await axios.delete(`/api/products/${id}`, config);
+      await api.delete(`/api/products/${id}`);
 
       dispatch({
         type: 'DELETE_PRODUCT',

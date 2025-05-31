@@ -1,6 +1,28 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import axios from 'axios';
 
+// Create axios instance with default config
+const api = axios.create({
+  baseURL: 'http://localhost:5000',
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
+
+// Add request interceptor to include auth token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 const CustomerContext = createContext();
 
 const initialState = {
@@ -60,7 +82,7 @@ export const CustomerProvider = ({ children }) => {
   const fetchCustomers = async (page = 1, limit = 10, search = '', status = '') => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      const response = await axios.get(`/api/customers?page=${page}&limit=${limit}&search=${search}&status=${status}`);
+      const response = await api.get(`/api/customers?page=${page}&limit=${limit}&search=${search}&status=${status}`);
       dispatch({
         type: 'SET_CUSTOMERS',
         payload: response.data
@@ -76,7 +98,7 @@ export const CustomerProvider = ({ children }) => {
   const getCustomerById = async (id) => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      const response = await axios.get(`/api/customers/${id}`);
+      const response = await api.get(`/api/customers/${id}`);
       dispatch({
         type: 'SET_CURRENT_CUSTOMER',
         payload: response.data
@@ -92,7 +114,7 @@ export const CustomerProvider = ({ children }) => {
   const createCustomer = async (customerData) => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      const response = await axios.post('/api/customers', customerData);
+      const response = await api.post('/api/customers', customerData);
       dispatch({
         type: 'ADD_CUSTOMER',
         payload: response.data
@@ -120,7 +142,7 @@ export const CustomerProvider = ({ children }) => {
   const updateCustomer = async (id, customerData) => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      const response = await axios.put(`/api/customers/${id}`, customerData);
+      const response = await api.put(`/api/customers/${id}`, customerData);
       dispatch({
         type: 'UPDATE_CUSTOMER',
         payload: response.data
@@ -148,7 +170,7 @@ export const CustomerProvider = ({ children }) => {
   const deleteCustomer = async (id) => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      await axios.delete(`/api/customers/${id}`);
+      await api.delete(`/api/customers/${id}`);
       dispatch({
         type: 'DELETE_CUSTOMER',
         payload: id
@@ -175,7 +197,7 @@ export const CustomerProvider = ({ children }) => {
   const getCustomersByLocation = async (longitude, latitude, radius) => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      const response = await axios.get(
+      const response = await api.get(
         `/api/customers/location?longitude=${longitude}&latitude=${latitude}&radius=${radius}`
       );
       dispatch({

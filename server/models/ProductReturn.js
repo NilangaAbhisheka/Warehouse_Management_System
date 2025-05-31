@@ -1,16 +1,30 @@
 const mongoose = require('mongoose');
 
-const ProductReturnSchema = new mongoose.Schema({
-  truckLoadId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'TruckLoad',
-    required: [true, 'Please provide a truck load ID']
-  },
+const ReturnedProductSchema = new mongoose.Schema({
   productId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Product',
     required: [true, 'Please provide a product ID']
   },
+  quantity: {
+    type: Number,
+    required: [true, 'Please provide the quantity returned'],
+    min: [1, 'Quantity returned must be at least 1']
+  },
+  reason: {
+    type: String,
+    enum: ['damaged', 'expired', 'rejected', 'other'],
+    required: [true, 'Please provide a reason for the return']
+  },
+  customReason: {
+    type: String,
+    required: function() {
+      return this.reason === 'other';
+    }
+  }
+});
+
+const ProductReturnSchema = new mongoose.Schema({
   customerId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Customer',
@@ -21,36 +35,39 @@ const ProductReturnSchema = new mongoose.Schema({
     ref: 'User',
     required: [true, 'Please provide a sales rep ID']
   },
-  quantity: {
-    type: Number,
-    required: [true, 'Please provide the quantity returned'],
-    min: [1, 'Quantity returned must be at least 1']
-  },
-  returnNoteNumber: {
+  returnedProducts: [ReturnedProductSchema],
+  invoiceNumber: {
     type: String,
-    unique: true
+    unique: true,
+    required: true
   },
-  returnNotePath: {
+  invoicePath: {
     type: String
   },
-  reason: {
+  totalItems: {
+    type: Number,
+    required: true,
+    default: 0
+  },
+  status: {
     type: String,
-    enum: ['damaged', 'expired', 'excess'],
-    required: [true, 'Please provide a reason for the return']
+    enum: ['pending', 'processed', 'cancelled'],
+    default: 'pending'
   },
   timestamp: {
     type: Date,
-    default: Date.now
-  },
-  date: {
-    type: Date,
-    required: [true, 'Please provide a date for the return'],
     default: Date.now
   },
   createdAt: {
     type: Date,
     default: Date.now
   }
+});
+
+// Pre-save middleware to calculate total items
+ProductReturnSchema.pre('save', function(next) {
+  this.totalItems = this.returnedProducts.reduce((sum, product) => sum + product.quantity, 0);
+  next();
 });
 
 module.exports = mongoose.model('ProductReturn', ProductReturnSchema); 
