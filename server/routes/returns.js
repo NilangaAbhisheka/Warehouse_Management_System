@@ -75,7 +75,11 @@ router.post('/', [
     check('productId', 'Product ID is required').not().isEmpty(),
     check('quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
     check('customerId', 'Customer ID is required').not().isEmpty(),
-    check('reason', 'Valid reason is required').isIn(['damaged', 'expired', 'rejected', 'other'])
+    check('reason', 'Valid reason is required').isIn(['damaged', 'expired', 'rejected', 'other']),
+    check('customReason')
+      .if((value, { req }) => req.body.reason === 'other')
+      .notEmpty()
+      .withMessage('Custom reason is required when reason is "other"')
   ]
 ], async (req, res) => {
   const errors = validationResult(req);
@@ -83,7 +87,7 @@ router.post('/', [
     return res.status(400).json({ errors: errors.array() });
   }
   
-  const { truckLoadId, productId, quantity, customerId } = req.body;
+  const { truckLoadId, productId, quantity, customerId, reason, customReason } = req.body;
   
   try {
     // Check if truck load exists and belongs to this sales rep
@@ -118,25 +122,17 @@ router.post('/', [
     if (!productInLoad) {
       return res.status(404).json({ msg: 'Product not found in truck load' });
     }
-
-    // Generate a unique invoice number
-    const timestamp = Date.now();
-    const randomNum = Math.floor(Math.random() * 1000);
-    const invoiceNumber = `RET-${timestamp}-${randomNum}`;
     
     // Create return with the correct schema structure
     const productReturn = new ProductReturn({
+      truckLoadId,
+      productId,
       customerId,
       salesRepId: req.user.id,
-      returnedProducts: [{
-        productId,
-        quantity,
-        reason: req.body.reason,
-        customReason: req.body.customReason
-      }],
-      invoiceNumber,
-      status: 'pending',
-      totalItems: quantity
+      quantity,
+      reason,
+      customReason,
+      status: 'pending'
     });
     
     await productReturn.save();
@@ -148,7 +144,7 @@ router.post('/', [
     // Return populated return
     const populatedReturn = await ProductReturn.findById(productReturn._id)
       .populate('customerId')
-      .populate('returnedProducts.productId');
+      .populate('productId');
     
     return res.status(201).json(populatedReturn);
     

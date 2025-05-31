@@ -281,52 +281,81 @@ describe('Sales API Endpoints', () => {
     });
   });
 
-  describe('POST /api/returns', () => {
+  describe('Record Return', () => {
     it('should record a product return', async () => {
-      // First start the day
-      await request(app)
-        .post('/api/sales/start-day')
-        .set('Authorization', `Bearer ${salesRepToken}`)
-        .set('x-auth-token', salesRepToken);
-
-      // Record a sale first
-      const saleData = {
-        truckLoadId: truckLoad._id,
-        productId: product._id,
-        customerId: customer._id,
-        quantity: 10,
-        totalPrice: 29.90
-      };
-
-      await request(app)
-        .post('/api/sales/entries')
-        .set('Authorization', `Bearer ${salesRepToken}`)
-        .set('x-auth-token', salesRepToken)
-        .send(saleData);
-
-      // Then record a return
       const returnData = {
         truckLoadId: truckLoad._id,
         productId: product._id,
-        quantity: 5,
+        quantity: 2,
+        customerId: customer._id,
         reason: 'damaged',
-        customerId: customer._id
+        customReason: 'Product was damaged during delivery'
       };
 
       const res = await request(app)
         .post('/api/returns')
         .set('Authorization', `Bearer ${salesRepToken}`)
-        .set('x-auth-token', salesRepToken)
         .send(returnData);
 
-      if (res.statusCode !== 201) {
-        console.log('Error response:', res.body);
-      }
-
-      expect(res.statusCode).toBe(201);
+      expect(res.status).toBe(201);
       expect(res.body).toHaveProperty('_id');
-      expect(res.body.quantity).toBe(5);
-      expect(res.body.reason).toBe('damaged');
+      expect(res.body).toHaveProperty('truckLoadId', truckLoad._id.toString());
+      expect(res.body).toHaveProperty('productId');
+      expect(res.body.customerId).toHaveProperty('_id', customer._id.toString());
+      expect(res.body).toHaveProperty('salesRepId', salesRep._id.toString());
+      expect(res.body).toHaveProperty('quantity', 2);
+      expect(res.body).toHaveProperty('reason', 'damaged');
+      expect(res.body).toHaveProperty('customReason', 'Product was damaged during delivery');
+      expect(res.body).toHaveProperty('status', 'pending');
+      expect(res.body).toHaveProperty('invoiceNumber');
+      expect(res.body).toHaveProperty('date');
+      expect(res.body).toHaveProperty('createdAt');
+    });
+
+    it('should not allow return without required fields', async () => {
+      const res = await request(app)
+        .post('/api/returns')
+        .set('Authorization', `Bearer ${salesRepToken}`)
+        .send({});
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty('errors');
+    });
+
+    it('should not allow return with invalid reason', async () => {
+      const returnData = {
+        truckLoadId: truckLoad._id,
+        productId: product._id,
+        quantity: 2,
+        customerId: customer._id,
+        reason: 'invalid_reason'
+      };
+
+      const res = await request(app)
+        .post('/api/returns')
+        .set('Authorization', `Bearer ${salesRepToken}`)
+        .send(returnData);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty('errors');
+    });
+
+    it('should require customReason when reason is other', async () => {
+      const returnData = {
+        truckLoadId: truckLoad._id,
+        productId: product._id,
+        quantity: 2,
+        customerId: customer._id,
+        reason: 'other'
+      };
+
+      const res = await request(app)
+        .post('/api/returns')
+        .set('Authorization', `Bearer ${salesRepToken}`)
+        .send(returnData);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty('errors');
     });
   });
 
