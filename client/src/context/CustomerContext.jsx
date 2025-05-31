@@ -1,5 +1,27 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, useRef } from 'react';
 import axios from 'axios';
+
+// Create axios instance with default config
+const api = axios.create({
+  baseURL: 'http://localhost:5000',
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
+
+// Add request interceptor to include auth token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 const CustomerContext = createContext();
 
@@ -54,29 +76,73 @@ const customerReducer = (state, action) => {
   }
 };
 
+const MAX_RETRIES = 3;
+const RETRY_DELAY = 1000; // 1 second
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 export const CustomerProvider = ({ children }) => {
   const [state, dispatch] = useReducer(customerReducer, initialState);
+  const cacheRef = useRef({});
+  const lastFetchRef = useRef(0);
+  const isFetchingRef = useRef(false);
 
   const fetchCustomers = async (page = 1, limit = 10, search = '', status = '') => {
-    try {
-      dispatch({ type: 'SET_LOADING' });
-      const response = await axios.get(`/api/customers?page=${page}&limit=${limit}&search=${search}&status=${status}`);
+    const cacheKey = `${page}-${limit}-${search}-${status}`;
+    const now = Date.now();
+
+    // Check cache first
+    if (cacheRef.current[cacheKey] && (now - lastFetchRef.current) < CACHE_DURATION) {
       dispatch({
         type: 'SET_CUSTOMERS',
-        payload: response.data
+        payload: cacheRef.current[cacheKey]
       });
-    } catch (error) {
-      dispatch({
-        type: 'SET_ERROR',
-        payload: error.response?.data?.error || 'Error fetching customers'
-      });
+      return;
+    }
+
+    // Prevent concurrent fetches
+    if (isFetchingRef.current) {
+      return;
+    }
+
+    let retries = 0;
+    isFetchingRef.current = true;
+    
+    while (retries < MAX_RETRIES) {
+      try {
+        dispatch({ type: 'SET_LOADING' });
+        const response = await api.get(`/api/customers?page=${page}&limit=${limit}&search=${search}&status=${status}`);
+        
+        // Update cache
+        cacheRef.current[cacheKey] = response.data;
+        lastFetchRef.current = now;
+
+        dispatch({
+          type: 'SET_CUSTOMERS',
+          payload: response.data
+        });
+        return;
+      } catch (error) {
+        retries++;
+        if (retries === MAX_RETRIES) {
+          dispatch({
+            type: 'SET_ERROR',
+            payload: error.response?.data?.error || 'Error fetching customers'
+          });
+          throw error;
+        }
+        await sleep(RETRY_DELAY * retries);
+      } finally {
+        isFetchingRef.current = false;
+      }
     }
   };
 
   const getCustomerById = async (id) => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      const response = await axios.get(`/api/customers/${id}`);
+      const response = await api.get(`/api/customers/${id}`);
       dispatch({
         type: 'SET_CURRENT_CUSTOMER',
         payload: response.data
@@ -92,7 +158,7 @@ export const CustomerProvider = ({ children }) => {
   const createCustomer = async (customerData) => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      const response = await axios.post('/api/customers', customerData);
+      const response = await api.post('/api/customers', customerData);
       dispatch({
         type: 'ADD_CUSTOMER',
         payload: response.data
@@ -120,7 +186,7 @@ export const CustomerProvider = ({ children }) => {
   const updateCustomer = async (id, customerData) => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      const response = await axios.put(`/api/customers/${id}`, customerData);
+      const response = await api.put(`/api/customers/${id}`, customerData);
       dispatch({
         type: 'UPDATE_CUSTOMER',
         payload: response.data
@@ -148,7 +214,7 @@ export const CustomerProvider = ({ children }) => {
   const deleteCustomer = async (id) => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      await axios.delete(`/api/customers/${id}`);
+      await api.delete(`/api/customers/${id}`);
       dispatch({
         type: 'DELETE_CUSTOMER',
         payload: id
@@ -175,7 +241,7 @@ export const CustomerProvider = ({ children }) => {
   const getCustomersByLocation = async (longitude, latitude, radius) => {
     try {
       dispatch({ type: 'SET_LOADING' });
-      const response = await axios.get(
+      const response = await api.get(
         `/api/customers/location?longitude=${longitude}&latitude=${latitude}&radius=${radius}`
       );
       dispatch({

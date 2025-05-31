@@ -13,7 +13,9 @@ const LowStockItems = () => {
     if (products.length === 0) {
       getProducts();
     }
-    
+  }, [products.length, getProducts]);
+
+  useEffect(() => {
     // Filter products with low stock (below reorderLevel)
     const filteredItems = products.filter(product => 
       product.quantity <= product.reorderLevel
@@ -21,7 +23,7 @@ const LowStockItems = () => {
     
     // Take only the first 5 items for display
     setLowStockItems(filteredItems.slice(0, 5));
-  }, [products, getProducts]);
+  }, [products]);
   
   if (loading && products.length === 0) {
     return <Spinner />;

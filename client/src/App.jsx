@@ -1,6 +1,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, createBrowserRouter, RouterProvider as ReactRouterProvider } from 'react-router-dom';
 import { router, RouterProvider as FutureProvider } from './router-future-flags';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import AuthState from './context/auth/AuthState';
 import { ProductProvider } from './context/product/ProductContext';
 import { UserProvider } from './context/user/UserContext';
@@ -33,6 +35,8 @@ import NotFound from './pages/NotFound.jsx';
 import TruckLoadPage from './pages/dashboard/TruckLoadPage.jsx';
 import TruckLoadsListPage from './pages/dashboard/TruckLoadsListPage.jsx';
 import SalesRepTruckLoadsPage from './pages/dashboard/SalesRepTruckLoadsPage.jsx';
+import ReturnForm from './components/returns/ReturnForm';
+import ReturnDetails from './components/returns/ReturnDetails';
 import './App.css';
 
 const App = () => {
@@ -147,6 +151,22 @@ const App = () => {
                           } 
                         />
                         <Route 
+                          path="/sales/returns/new" 
+                          element={
+                            <PrivateRoute allowedRoles={['sales_rep']}>
+                              <ReturnForm />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/sales/returns/:id" 
+                          element={
+                            <PrivateRoute allowedRoles={['sales_rep']}>
+                              <ReturnDetails />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
                           path="/sales/history" 
                           element={
                             <PrivateRoute allowedRoles={['sales_rep']}>
@@ -229,6 +249,7 @@ const App = () => {
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </div>
+                    <ToastContainer position="top-right" autoClose={3000} />
                   </div>
                 </FutureProvider>
               </Router>

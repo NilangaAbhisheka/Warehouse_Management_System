@@ -5,6 +5,7 @@ const { protect, authorize } = require('../middleware/auth');
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
 const path = require('path');
+const returnController = require('../controllers/returnController');
 
 const TruckLoad = require('../models/TruckLoad');
 const ProductAssignment = require('../models/ProductAssignment');
@@ -12,10 +13,13 @@ const Truck = require('../models/Truck');
 const ProductReturn = require('../models/ProductReturn');
 const Customer = require('../models/Customer');
 
+// All routes require authentication
+router.use(protect);
+
 // @route   GET api/returns/today
 // @desc    Get today's returns
 // @access  Private (Sales Rep only)
-router.get('/today', protect, authorize('sales_rep'), async (req, res) => {
+router.get('/today', authorize('sales_rep'), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -65,14 +69,17 @@ router.get('/today', protect, authorize('sales_rep'), async (req, res) => {
 // @desc    Create a new return
 // @access  Private (Sales Rep only)
 router.post('/', [
-  protect,
   authorize('sales_rep'),
   [
     check('truckLoadId', 'Truck load ID is required').not().isEmpty(),
     check('productId', 'Product ID is required').not().isEmpty(),
     check('quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
     check('customerId', 'Customer ID is required').not().isEmpty(),
-    check('reason', 'Valid reason is required').isIn(['damaged', 'expired', 'excess'])
+    check('reason', 'Valid reason is required').isIn(['damaged', 'expired', 'rejected', 'other']),
+    check('customReason')
+      .if((value, { req }) => req.body.reason === 'other')
+      .notEmpty()
+      .withMessage('Custom reason is required when reason is "other"')
   ]
 ], async (req, res) => {
   const errors = validationResult(req);
@@ -80,7 +87,7 @@ router.post('/', [
     return res.status(400).json({ errors: errors.array() });
   }
   
-  const { truckLoadId, productId, quantity, customerId } = req.body;
+  const { truckLoadId, productId, quantity, customerId, reason, customReason } = req.body;
   
   try {
     // Check if truck load exists and belongs to this sales rep
@@ -116,20 +123,16 @@ router.post('/', [
       return res.status(404).json({ msg: 'Product not found in truck load' });
     }
     
-    // Check if quantity is valid
-    if (productInLoad.sold < quantity) {
-      return res.status(400).json({ msg: `Cannot return more than sold quantity (${productInLoad.sold} ${productInLoad.productId.unit})` });
-    }
-    
-    // Create return
+    // Create return with the correct schema structure
     const productReturn = new ProductReturn({
       truckLoadId,
       productId,
       customerId,
       salesRepId: req.user.id,
       quantity,
-      reason: req.body.reason,
-      date: new Date()
+      reason,
+      customReason,
+      status: 'pending'
     });
     
     await productReturn.save();
@@ -140,8 +143,8 @@ router.post('/', [
     
     // Return populated return
     const populatedReturn = await ProductReturn.findById(productReturn._id)
-      .populate('productId')
-      .populate('customerId');
+      .populate('customerId')
+      .populate('productId');
     
     return res.status(201).json(populatedReturn);
     
@@ -155,7 +158,6 @@ router.post('/', [
 // @desc    Generate return note for a return
 // @access  Private (Sales Rep only)
 router.post('/generate-return-note', [
-  protect,
   authorize('sales_rep'),
   [
     check('returnId', 'Return ID is required').not().isEmpty()
@@ -268,7 +270,7 @@ router.post('/generate-return-note', [
 // @route   GET api/returns/return-note/:id
 // @desc    Get return note for a return
 // @access  Private (Sales Rep only)
-router.get('/return-note/:id', protect, authorize('sales_rep'), async (req, res) => {
+router.get('/return-note/:id', authorize('sales_rep'), async (req, res) => {
   try {
     const returnItem = await ProductReturn.findById(req.params.id)
       .populate('salesRepId');
@@ -293,5 +295,17 @@ router.get('/return-note/:id', protect, authorize('sales_rep'), async (req, res)
     res.status(500).send('Server Error');
   }
 });
+
+// Create a new return entry
+router.post('/entries', authorize('sales_rep'), returnController.createReturn);
+
+// Get all returns for the logged-in sales rep
+router.get('/sales-rep', authorize('sales_rep'), returnController.getSalesRepReturns);
+
+// Get return details by ID
+router.get('/:id', authorize('sales_rep'), returnController.getReturnById);
+
+// Update return status
+router.patch('/:id/status', authorize('sales_rep'), returnController.updateReturnStatus);
 
 module.exports = router; 

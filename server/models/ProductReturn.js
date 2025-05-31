@@ -26,25 +26,37 @@ const ProductReturnSchema = new mongoose.Schema({
     required: [true, 'Please provide the quantity returned'],
     min: [1, 'Quantity returned must be at least 1']
   },
-  returnNoteNumber: {
-    type: String,
-    unique: true
-  },
-  returnNotePath: {
-    type: String
-  },
   reason: {
     type: String,
-    enum: ['damaged', 'expired', 'excess'],
+    enum: ['damaged', 'expired', 'rejected', 'other'],
     required: [true, 'Please provide a reason for the return']
   },
-  timestamp: {
-    type: Date,
-    default: Date.now
+  customReason: {
+    type: String,
+    required: function() {
+      return this.reason === 'other';
+    }
+  },
+  invoiceNumber: {
+    type: String,
+    unique: true,
+    required: true,
+    default: function() {
+      const timestamp = Date.now();
+      const randomNum = Math.floor(Math.random() * 1000);
+      return `RET-${timestamp}-${randomNum}`;
+    }
+  },
+  invoicePath: {
+    type: String
+  },
+  status: {
+    type: String,
+    enum: ['pending', 'processed', 'cancelled'],
+    default: 'pending'
   },
   date: {
     type: Date,
-    required: [true, 'Please provide a date for the return'],
     default: Date.now
   },
   createdAt: {

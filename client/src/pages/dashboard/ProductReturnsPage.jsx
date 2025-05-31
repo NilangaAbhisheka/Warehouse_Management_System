@@ -1,23 +1,19 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { Container, Row, Col, Card, Table, Form, Button, Alert, Spinner, Badge, Modal } from 'react-bootstrap';
+import { Container, Row, Col, Card, Table, Button, Alert, Spinner, Badge } from 'react-bootstrap';
 import { AuthContext } from '../../context/auth/AuthContext';
 import SalesRepSidebar from '../../components/layout/SalesRepSidebar';
-import CustomerSelect from '../../components/CustomerSelect';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import './ManagerDashboard.css';
 
 const ProductReturnsPage = () => {
   const { user } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [truckLoad, setTruckLoad] = useState(null);
-  const [selectedProduct, setSelectedProduct] = useState('');
-  const [returnQuantity, setReturnQuantity] = useState(1);
-  const [selectedCustomer, setSelectedCustomer] = useState(null);
-  const [showModal, setShowModal] = useState(false);
   const [todayReturns, setTodayReturns] = useState([]);
-  const [generatingReturnNote, setGeneratingReturnNote] = useState(false);
 
   // Fetch truck load and today's returns data
   useEffect(() => {
@@ -42,130 +38,6 @@ const ProductReturnsPage = () => {
 
     fetchData();
   }, []);
-
-  // Handle form submission for returns
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    // Validate inputs
-    if (!selectedProduct) {
-      setError('Please select a product');
-      return;
-    }
-    
-    if (!selectedCustomer) {
-      setError('Please select a customer');
-      return;
-    }
-    
-    // Ensure quantity is a valid number
-    const quantity = Number(returnQuantity);
-    if (isNaN(quantity) || quantity <= 0) {
-      setError('Quantity must be greater than 0');
-      return;
-    }
-    
-    // Find selected product from truck load
-    const product = truckLoad.products.find(p => p.productId._id === selectedProduct);
-    
-    if (!product) {
-      setError('Selected product not found');
-      return;
-    }
-    
-    if (product.sold < quantity) {
-      setError(`Cannot return more than sold quantity (${product.sold} ${product.productId.unit})`);
-      return;
-    }
-    
-    try {
-      // Submit return to API
-      const response = await axios.post('/api/returns', {
-        truckLoadId: truckLoad._id,
-        productId: selectedProduct,
-        quantity: quantity,
-        customerId: selectedCustomer._id
-      });
-      
-      // Update local state
-      setTruckLoad(prevTruckLoad => {
-        const updatedProducts = prevTruckLoad.products.map(p => {
-          if (p.productId._id === selectedProduct) {
-            return {
-              ...p,
-              returned: p.returned + quantity
-            };
-          }
-          return p;
-        });
-        
-        return {
-          ...prevTruckLoad,
-          products: updatedProducts
-        };
-      });
-      
-      // Add new return to today's returns
-      setTodayReturns(prevReturns => [response.data, ...prevReturns]);
-      
-      // Generate return note
-      setGeneratingReturnNote(true);
-      try {
-        const returnNoteResponse = await axios.post('/api/returns/generate-return-note', {
-          returnId: response.data._id
-        });
-        
-        // Open return note in new tab
-        window.open(returnNoteResponse.data.filePath, '_blank');
-      } catch (returnNoteError) {
-        console.error('Error generating return note:', returnNoteError);
-      }
-      setGeneratingReturnNote(false);
-      
-      // Reset form
-      setSelectedProduct('');
-      setReturnQuantity(1);
-      setSelectedCustomer(null);
-      
-      // Show success message
-      setSuccess('Return recorded successfully!');
-      setTimeout(() => setSuccess(null), 3000);
-      
-    } catch (err) {
-      setError('Failed to record return. Please try again.');
-    }
-  };
-
-  // Open confirmation modal
-  const confirmReturn = (e) => {
-    e.preventDefault();
-    
-    if (!selectedProduct) {
-      setError('Please select a product');
-      return;
-    }
-    
-    if (!selectedCustomer) {
-      setError('Please select a customer');
-      return;
-    }
-    
-    // Ensure quantity is a valid number
-    const quantity = Number(returnQuantity);
-    if (isNaN(quantity) || quantity <= 0) {
-      setError('Quantity must be greater than 0');
-      return;
-    }
-    
-    const product = truckLoad.products.find(p => p.productId._id === selectedProduct);
-    
-    if (product.sold < quantity) {
-      setError(`Cannot return more than sold quantity (${product.sold} ${product.productId.unit})`);
-      return;
-    }
-    
-    setShowModal(true);
-  };
 
   if (loading) {
     return (
@@ -217,91 +89,19 @@ const ProductReturnsPage = () => {
               <p className="lead">Record product returns for your current route</p>
               {error && <Alert variant="danger">{error}</Alert>}
               {success && <Alert variant="success">{success}</Alert>}
+              <Button 
+                variant="primary" 
+                className="mb-3"
+                onClick={() => navigate('/sales/returns/new')}
+              >
+                Record New Return
+              </Button>
             </Col>
           </Row>
 
-          {/* Returns Entry Form and Inventory */}
-          <Row>
-            <Col lg={4} className="mb-4">
-              <Card>
-                <Card.Header className="bg-primary text-white">
-                  <h5 className="mb-0">Record Return</h5>
-                </Card.Header>
-                <Card.Body>
-                  <Form onSubmit={confirmReturn}>
-                    <Form.Group className="mb-3">
-                      <Form.Label>Select Customer</Form.Label>
-                      <CustomerSelect
-                        value={selectedCustomer}
-                        onChange={setSelectedCustomer}
-                        error={error && !selectedCustomer}
-                        helperText={error && !selectedCustomer ? 'Please select a customer' : ''}
-                      />
-                    </Form.Group>
-
-                    <Form.Group className="mb-3">
-                      <Form.Label>Select Product</Form.Label>
-                      <Form.Select 
-                        value={selectedProduct} 
-                        onChange={(e) => setSelectedProduct(e.target.value)}
-                        required
-                      >
-                        <option value="">-- Select a Product --</option>
-                        {truckLoad.products.map(product => (
-                          <option 
-                            key={product.productId._id} 
-                            value={product.productId._id}
-                            disabled={product.sold === 0}
-                          >
-                            {product.productId.name} ({product.sold} {product.productId.unit} sold)
-                          </option>
-                        ))}
-                      </Form.Select>
-                    </Form.Group>
-
-                    <Form.Group className="mb-3">
-                      <Form.Label>Return Quantity</Form.Label>
-                      <Form.Control 
-                        type="number" 
-                        min="1" 
-                        value={returnQuantity} 
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setReturnQuantity(val === '' ? '' : parseInt(val) || 1);
-                        }}
-                        required
-                      />
-                    </Form.Group>
-
-                    <div className="d-grid">
-                      <Button 
-                        variant="success" 
-                        type="submit"
-                        disabled={generatingReturnNote}
-                      >
-                        {generatingReturnNote ? (
-                          <>
-                            <Spinner
-                              as="span"
-                              animation="border"
-                              size="sm"
-                              role="status"
-                              aria-hidden="true"
-                              className="me-2"
-                            />
-                            Generating Return Note...
-                          </>
-                        ) : (
-                          'Record Return'
-                        )}
-                      </Button>
-                    </div>
-                  </Form>
-                </Card.Body>
-              </Card>
-            </Col>
-
-            <Col lg={8}>
+          {/* Current Inventory */}
+          <Row className="mb-4">
+            <Col>
               <Card>
                 <Card.Header className="bg-info text-white">
                   <h5 className="mb-0">Current Inventory</h5>
@@ -342,7 +142,7 @@ const ProductReturnsPage = () => {
           </Row>
 
           {/* Today's Returns */}
-          <Row className="mt-4">
+          <Row>
             <Col>
               <Card>
                 <Card.Header className="bg-success text-white">
@@ -370,6 +170,14 @@ const ProductReturnsPage = () => {
                             <Button
                               variant="outline-primary"
                               size="sm"
+                              className="me-2"
+                              onClick={() => navigate(`/sales/returns/${returnItem._id}`)}
+                            >
+                              View Details
+                            </Button>
+                            <Button
+                              variant="outline-secondary"
+                              size="sm"
                               onClick={() => window.open(`/api/returns/return-note/${returnItem._id}`, '_blank')}
                             >
                               View Return Note
@@ -385,29 +193,6 @@ const ProductReturnsPage = () => {
           </Row>
         </Container>
       </div>
-
-      {/* Confirmation Modal */}
-      <Modal show={showModal} onHide={() => setShowModal(false)}>
-        <Modal.Header closeButton>
-          <Modal.Title>Confirm Return</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <p>Are you sure you want to record this return?</p>
-          <ul>
-            <li>Customer: {selectedCustomer?.shopName}</li>
-            <li>Product: {truckLoad.products.find(p => p.productId._id === selectedProduct)?.productId.name}</li>
-            <li>Quantity: {returnQuantity}</li>
-          </ul>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowModal(false)}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={handleSubmit}>
-            Confirm
-          </Button>
-        </Modal.Footer>
-      </Modal>
     </div>
   );
 };
