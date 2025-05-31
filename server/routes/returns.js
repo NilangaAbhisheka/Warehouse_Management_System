@@ -75,7 +75,7 @@ router.post('/', [
     check('productId', 'Product ID is required').not().isEmpty(),
     check('quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
     check('customerId', 'Customer ID is required').not().isEmpty(),
-    check('reason', 'Valid reason is required').isIn(['damaged', 'expired', 'excess'])
+    check('reason', 'Valid reason is required').isIn(['damaged', 'expired', 'rejected', 'other'])
   ]
 ], async (req, res) => {
   const errors = validationResult(req);
@@ -118,21 +118,25 @@ router.post('/', [
     if (!productInLoad) {
       return res.status(404).json({ msg: 'Product not found in truck load' });
     }
+
+    // Generate a unique invoice number
+    const timestamp = Date.now();
+    const randomNum = Math.floor(Math.random() * 1000);
+    const invoiceNumber = `RET-${timestamp}-${randomNum}`;
     
-    // Check if quantity is valid
-    if (productInLoad.sold < quantity) {
-      return res.status(400).json({ msg: `Cannot return more than sold quantity (${productInLoad.sold} ${productInLoad.productId.unit})` });
-    }
-    
-    // Create return
+    // Create return with the correct schema structure
     const productReturn = new ProductReturn({
-      truckLoadId,
-      productId,
       customerId,
       salesRepId: req.user.id,
-      quantity,
-      reason: req.body.reason,
-      date: new Date()
+      returnedProducts: [{
+        productId,
+        quantity,
+        reason: req.body.reason,
+        customReason: req.body.customReason
+      }],
+      invoiceNumber,
+      status: 'pending',
+      totalItems: quantity
     });
     
     await productReturn.save();
@@ -143,8 +147,8 @@ router.post('/', [
     
     // Return populated return
     const populatedReturn = await ProductReturn.findById(productReturn._id)
-      .populate('productId')
-      .populate('customerId');
+      .populate('customerId')
+      .populate('returnedProducts.productId');
     
     return res.status(201).json(populatedReturn);
     

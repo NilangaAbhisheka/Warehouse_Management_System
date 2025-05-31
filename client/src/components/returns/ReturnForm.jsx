@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -24,6 +24,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { useCustomer } from '../../context/CustomerContext';
 import { useProduct } from '../../context/product/ProductContext';
 import { useAuth } from '../../context/auth/AuthContext';
+import { useTruckLoad } from '../../context/truckLoad/TruckLoadContext';
 import { createReturn } from '../../services/returnService';
 import { toast } from 'react-toastify';
 
@@ -34,11 +35,14 @@ const RETURN_REASONS = [
   { value: 'other', label: 'Other' },
 ];
 
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
 const ReturnForm = () => {
   const navigate = useNavigate();
   const { customers, fetchCustomers } = useCustomer();
   const { products, getProducts } = useProduct();
   const { user } = useAuth();
+  const { truckLoads, getSalesRepTruckLoads } = useTruckLoad();
   
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -46,24 +50,55 @@ const ReturnForm = () => {
     returnedProducts: [{ productId: '', quantity: 1, reason: '', customReason: '' }]
   });
 
+  const cacheRef = useRef({
+    lastFetch: null,
+    data: null
+  });
+
   const loadData = useCallback(async () => {
     if (loading) return;
     
     try {
       setLoading(true);
-      await getProducts(1, 100);
-      await fetchCustomers(1, 100);
+      
+      // Check if we have cached data that's still valid
+      const now = Date.now();
+      if (cacheRef.current.lastFetch && (now - cacheRef.current.lastFetch < CACHE_DURATION)) {
+        return;
+      }
+
+      await Promise.all([
+        getProducts(1, 100),
+        fetchCustomers(1, 100),
+        getSalesRepTruckLoads()
+      ]);
+
+      // Update cache
+      cacheRef.current = {
+        lastFetch: now,
+        data: {
+          products,
+          customers,
+          truckLoads
+        }
+      };
     } catch (error) {
       toast.error('Error loading data. Please try again.');
       console.error('Error loading data:', error);
     } finally {
       setLoading(false);
     }
-  }, [getProducts, fetchCustomers, loading]);
+  }, [getProducts, fetchCustomers, getSalesRepTruckLoads, loading, products, customers, truckLoads]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  // Get the current active truck load
+  const currentTruckLoad = truckLoads?.find(load => 
+    load.truckLoad.status === 'in-progress' && 
+    new Date(load.truckLoad.date).toDateString() === new Date().toDateString()
+  );
 
   const handleInputChange = (e, index) => {
     const { name, value } = e.target;
@@ -122,6 +157,11 @@ const ReturnForm = () => {
       return;
     }
 
+    if (!currentTruckLoad) {
+      toast.error('No active truck load found for today. Please start a truck load first.');
+      return;
+    }
+
     const hasEmptyFields = formData.returnedProducts.some(
       product => !product.productId || !product.quantity || !product.reason
     );
@@ -133,7 +173,17 @@ const ReturnForm = () => {
 
     try {
       setLoading(true);
-      const response = await createReturn(formData);
+      // Transform the data to match the server's expected format
+      const returnData = {
+        customerId: formData.customerId,
+        truckLoadId: currentTruckLoad.truckLoad._id,
+        productId: formData.returnedProducts[0].productId,
+        quantity: formData.returnedProducts[0].quantity,
+        reason: formData.returnedProducts[0].reason,
+        customReason: formData.returnedProducts[0].customReason || undefined
+      };
+
+      const response = await createReturn(returnData);
       toast.success('Return recorded successfully');
       navigate(`/returns/${response._id}`);
     } catch (error) {
@@ -152,6 +202,11 @@ const ReturnForm = () => {
       <Typography variant="h5" gutterBottom>
         Record Return
       </Typography>
+      {currentTruckLoad && (
+        <Typography variant="subtitle1" color="text.secondary" gutterBottom>
+          Current Truck Load: {currentTruckLoad.truckLoad.loadNumber}
+        </Typography>
+      )}
       <Box component="form" onSubmit={handleSubmit}>
         <FormControl fullWidth sx={{ mb: 3 }}>
           <InputLabel>Customer</InputLabel>
@@ -266,7 +321,7 @@ const ReturnForm = () => {
           type="submit"
           variant="contained"
           color="primary"
-          disabled={loading}
+          disabled={loading || !currentTruckLoad}
           fullWidth
         >
           {loading ? 'Recording Return...' : 'Record Return'}
