@@ -119,13 +119,13 @@ const ProductReturnsPage = () => {
                     </thead>
                     <tbody>
                       {truckLoad.products.map(product => {
-                        const available = product.quantity - product.sold - product.returned;
+                        const available = product.quantity - product.sold;
                         return (
-                          <tr key={product.productId._id}>
-                            <td>{product.productId.name}</td>
-                            <td>{available} {product.productId.unit}</td>
-                            <td>{product.sold} {product.productId.unit}</td>
-                            <td>{product.returned} {product.productId.unit}</td>
+                          <tr key={product.productId?._id || product._id}>
+                            <td>{product.productId?.name || 'Unknown Product'}</td>
+                            <td>{available} {product.productId?.unit || 'units'}</td>
+                            <td>{product.sold} {product.productId?.unit || 'units'}</td>
+                            <td>{product.returned} {product.productId?.unit || 'units'}</td>
                             <td>
                               <Badge bg={available > 0 ? 'success' : 'danger'}>
                                 {available > 0 ? 'In Stock' : 'Out of Stock'}
@@ -164,8 +164,8 @@ const ProductReturnsPage = () => {
                         <tr key={returnItem._id}>
                           <td>{new Date(returnItem.createdAt).toLocaleTimeString()}</td>
                           <td>{returnItem.customer?.shopName || 'N/A'}</td>
-                          <td>{returnItem.product.name}</td>
-                          <td>{returnItem.quantity} {returnItem.product.unit}</td>
+                          <td>{returnItem.product?.name || 'Unknown Product'}</td>
+                          <td>{returnItem.quantity} {returnItem.product?.unit || 'units'}</td>
                           <td>
                             <Button
                               variant="outline-primary"

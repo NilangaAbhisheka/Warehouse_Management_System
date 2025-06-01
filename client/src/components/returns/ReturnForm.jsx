@@ -173,21 +173,43 @@ const ReturnForm = () => {
 
     try {
       setLoading(true);
-      // Transform the data to match the server's expected format
-      const returnData = {
-        customerId: formData.customerId,
-        truckLoadId: currentTruckLoad.truckLoad._id,
-        productId: formData.returnedProducts[0].productId,
-        quantity: formData.returnedProducts[0].quantity,
-        reason: formData.returnedProducts[0].reason,
-        customReason: formData.returnedProducts[0].customReason || undefined
-      };
+      
+      // Group products by productId and sum their quantities
+      const groupedProducts = formData.returnedProducts.reduce((acc, product) => {
+        const key = product.productId;
+        if (!acc[key]) {
+          acc[key] = {
+            productId: product.productId,
+            quantity: 0,
+            reason: product.reason,
+            customReason: product.customReason
+          };
+        }
+        acc[key].quantity += Number(product.quantity);
+        return acc;
+      }, {});
 
-      const response = await createReturn(returnData);
-      toast.success('Return recorded successfully');
-      navigate(`/returns/${response._id}`);
+      // Create returns for each unique product
+      const returnPromises = Object.values(groupedProducts).map(product => {
+        const returnData = {
+          customerId: formData.customerId,
+          truckLoadId: currentTruckLoad.truckLoad._id,
+          productId: product.productId,
+          quantity: product.quantity,
+          reason: product.reason,
+          customReason: product.customReason || undefined
+        };
+        return createReturn(returnData);
+      });
+
+      // Wait for all returns to be processed
+      const responses = await Promise.all(returnPromises);
+      
+      toast.success('Returns recorded successfully');
+      // Navigate to the first return's details page
+      navigate(`/returns/${responses[0]._id}`);
     } catch (error) {
-      toast.error(error.message || 'Error recording return');
+      toast.error(error.message || 'Error recording returns');
     } finally {
       setLoading(false);
     }
