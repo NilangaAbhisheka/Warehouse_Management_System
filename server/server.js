@@ -71,6 +71,7 @@ app.use('/api/routes', require('./routes/routes'));
 app.use('/api/truckloads', require('./routes/truckLoads'));
 app.use('/api/returns', require('./routes/returns'));
 app.use('/api/customers', require('./routes/customerRoutes'));
+app.use('/api/warehouse', require('./routes/warehouse'));
 
 // Serve static files from uploads directory
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

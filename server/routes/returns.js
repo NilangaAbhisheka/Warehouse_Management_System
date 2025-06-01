@@ -137,7 +137,7 @@ router.post('/', [
     
     await productReturn.save();
     
-    // Update truck load product quantity (in product assignment)
+    // Update truck load product returned count (in product assignment)
     productInLoad.returned += quantity;
     await productInLoad.save();
     
