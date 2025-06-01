@@ -1037,7 +1037,8 @@ router.get('/recent', authorize('warehouse_manager', 'admin'), async (req, res) 
     const recentOrders = await SalesEntry.find()
       .populate({
         path: 'customerId',
-        select: 'name'
+        model: 'Customer',
+        select: 'shopName'
       })
       .populate('productId', 'name price')
       .populate('salesRepId', 'name')
@@ -1059,7 +1060,7 @@ router.get('/recent', authorize('warehouse_manager', 'admin'), async (req, res) 
           _id: uniqueKey,
           orderNumber: order.invoiceNumber || `INV-${key.toString().slice(-6)}`,
           customer: {
-            name: order.customerId ? order.customerId.name : 'Unknown Customer'
+            name: order.customerId && order.customerId.shopName ? order.customerId.shopName : 'Unknown Customer'
           },
           createdAt: order.createdAt,
           total: 0,
