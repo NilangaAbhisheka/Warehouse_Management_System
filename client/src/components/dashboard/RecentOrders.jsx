@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Table, Badge, Spinner } from 'react-bootstrap';
+import { Card, Table, Spinner } from 'react-bootstrap';
 import axios from 'axios';
 import { format } from 'date-fns';
 
@@ -12,7 +12,11 @@ const RecentOrders = () => {
     const fetchRecentOrders = async () => {
       try {
         const res = await axios.get('/api/orders/recent');
-        setRecentOrders(res.data);
+        // Ensure we have unique orders by filtering out duplicates
+        const uniqueOrders = res.data.filter((order, index, self) =>
+          index === self.findIndex((o) => o.orderNumber === order.orderNumber)
+        );
+        setRecentOrders(uniqueOrders);
         setLoading(false);
       } catch (err) {
         setError('Failed to fetch recent orders');
@@ -62,7 +66,7 @@ const RecentOrders = () => {
           <Table responsive hover>
             <thead>
               <tr>
-                <th>Order #</th>
+                <th>Invoice #</th>
                 <th>Customer</th>
                 <th>Date</th>
                 <th>Total</th>
@@ -72,7 +76,7 @@ const RecentOrders = () => {
               {recentOrders.map((order) => (
                 <tr key={order._id}>
                   <td>{order.orderNumber}</td>
-                  <td>{order.customer.name}</td>
+                  <td>{order.customer?.name || 'Unknown Customer'}</td>
                   <td>{format(new Date(order.createdAt), 'MMM dd, yyyy')}</td>
                   <td>${order.total.toFixed(2)}</td>
                 </tr>

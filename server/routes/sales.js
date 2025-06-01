@@ -1035,32 +1035,41 @@ router.get('/recent', authorize('warehouse_manager', 'admin'), async (req, res) 
   try {
     // Get recent sales entries with populated data
     const recentOrders = await SalesEntry.find()
-      .populate('customerId', 'name')
+      .populate({
+        path: 'customerId',
+        select: 'name'
+      })
       .populate('productId', 'name price')
       .populate('salesRepId', 'name')
       .sort({ createdAt: -1 })
-      .limit(20); // Increased limit to ensure we get enough orders after grouping
+      .limit(50);
 
-    // Group orders by customer and invoice group
+    // Group orders by invoice group
     const orderMap = new Map();
     recentOrders.forEach(order => {
-      const key = order.invoiceGroup || order._id.toString();
-      if (!orderMap.has(key)) {
-        orderMap.set(key, {
-          _id: order._id,
-          orderNumber: order.invoiceNumber || `ORD-${order._id.toString().slice(-6)}`,
+      // Use invoiceGroup as the key, or if not available, use invoiceId
+      const key = order.invoiceGroup || order.invoiceId;
+      if (!key) return; // Skip if no invoice group or ID
+
+      // Create a unique key by combining invoice ID and timestamp
+      const uniqueKey = `${key.toString()}-${order.createdAt.getTime()}`;
+
+      if (!orderMap.has(uniqueKey)) {
+        orderMap.set(uniqueKey, {
+          _id: uniqueKey,
+          orderNumber: order.invoiceNumber || `INV-${key.toString().slice(-6)}`,
           customer: {
-            name: order.customerId.name
+            name: order.customerId ? order.customerId.name : 'Unknown Customer'
           },
           createdAt: order.createdAt,
           total: 0,
           products: []
         });
       }
-      const orderGroup = orderMap.get(key);
+      const orderGroup = orderMap.get(uniqueKey);
       orderGroup.total += order.totalPrice;
       orderGroup.products.push({
-        name: order.productId.name,
+        name: order.productId ? order.productId.name : 'Unknown Product',
         quantity: order.quantity,
         price: order.totalPrice
       });
@@ -1068,8 +1077,11 @@ router.get('/recent', authorize('warehouse_manager', 'admin'), async (req, res) 
 
     // Convert map to array and sort by date
     const formattedOrders = Array.from(orderMap.values())
-      .sort((a, b) => b.createdAt - a.createdAt)
-      .slice(0, 5); // Get top 5 orders
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 5);
+
+    // Log the response for debugging
+    console.log('Formatted orders:', JSON.stringify(formattedOrders, null, 2));
 
     res.json(formattedOrders);
   } catch (err) {
