@@ -65,6 +65,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/sales', require('./routes/sales'));
+app.use('/api/orders', require('./routes/sales'));
 app.use('/api/system', require('./routes/system'));
 app.use('/api/trucks', require('./routes/trucks'));
 app.use('/api/routes', require('./routes/routes'));

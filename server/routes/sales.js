@@ -1028,4 +1028,54 @@ router.post('/entries/bulk', [
   }
 });
 
+// @route   GET api/orders/recent
+// @desc    Get recent orders for the dashboard
+// @access  Private (warehouse_manager, admin)
+router.get('/recent', authorize('warehouse_manager', 'admin'), async (req, res) => {
+  try {
+    // Get recent sales entries with populated data
+    const recentOrders = await SalesEntry.find()
+      .populate('customerId', 'name')
+      .populate('productId', 'name price')
+      .populate('salesRepId', 'name')
+      .sort({ createdAt: -1 })
+      .limit(20); // Increased limit to ensure we get enough orders after grouping
+
+    // Group orders by customer and invoice group
+    const orderMap = new Map();
+    recentOrders.forEach(order => {
+      const key = order.invoiceGroup || order._id.toString();
+      if (!orderMap.has(key)) {
+        orderMap.set(key, {
+          _id: order._id,
+          orderNumber: order.invoiceNumber || `ORD-${order._id.toString().slice(-6)}`,
+          customer: {
+            name: order.customerId.name
+          },
+          createdAt: order.createdAt,
+          total: 0,
+          products: []
+        });
+      }
+      const orderGroup = orderMap.get(key);
+      orderGroup.total += order.totalPrice;
+      orderGroup.products.push({
+        name: order.productId.name,
+        quantity: order.quantity,
+        price: order.totalPrice
+      });
+    });
+
+    // Convert map to array and sort by date
+    const formattedOrders = Array.from(orderMap.values())
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(0, 5); // Get top 5 orders
+
+    res.json(formattedOrders);
+  } catch (err) {
+    console.error('Error fetching recent orders:', err);
+    res.status(500).json({ message: 'Server Error' });
+  }
+});
+
 module.exports = router; 
