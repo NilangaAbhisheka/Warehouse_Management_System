@@ -4,6 +4,7 @@ import { AuthContext } from '../../context/auth/AuthContext';
 import SalesRepSidebar from '../../components/layout/SalesRepSidebar';
 import CustomerSelect from '../../components/CustomerSelect';
 import axios from '../../utils/axios';
+import { downloadInvoice } from '../../services/salesService';
 import './ManagerDashboard.css';
 
 const LiveSalesEntryPage = () => {
@@ -189,8 +190,8 @@ const LiveSalesEntryPage = () => {
       // Generate invoice
       setGeneratingInvoice(true);
       try {
-        // Open invoice in new tab
-        window.open(`/api/sales/invoice/${response.data.invoiceGroup.invoiceNumber}`, '_blank');
+        // Download invoice instead of opening in new tab
+        await downloadInvoice(response.data.invoiceGroup.invoiceNumber);
       } catch (invoiceError) {
         console.error('Error generating invoice:', invoiceError);
       }
@@ -440,7 +441,7 @@ const LiveSalesEntryPage = () => {
                       {todaySales.map(sale => (
                         <tr key={sale._id}>
                           <td>{new Date(sale.createdAt).toLocaleTimeString()}</td>
-                          <td>{sale.customer?.shopName || sale.customer?.name || 'N/A'}</td>
+                          <td>{sale.customerId?.shopName || 'N/A'}</td>
                           <td>{sale.invoiceId}</td>
                           <td>
                             {sale.product?.name} ({sale.quantity} {sale.product?.unit})
@@ -450,7 +451,7 @@ const LiveSalesEntryPage = () => {
                             <Button
                               variant="outline-primary"
                               size="sm"
-                              onClick={() => window.open(`/api/sales/invoice/${sale.invoiceId}`, '_blank')}
+                              onClick={() => downloadInvoice(sale.invoiceId)}
                             >
                               View Invoice
                             </Button>
