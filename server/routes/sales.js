@@ -479,7 +479,7 @@ router.get('/entries/today', authorize('sales_rep'), async (req, res) => {
       return res.json([]);
     }
     
-    // Get today's sales entries
+    // Get today's sales entries with populated customer and product data
     const salesEntries = await SalesEntry.find({
       truckLoadId: truckLoad._id,
       salesRepId: req.user.id,
@@ -487,7 +487,10 @@ router.get('/entries/today', authorize('sales_rep'), async (req, res) => {
         $gte: today,
         $lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
       }
-    }).populate('productId').sort({ timestamp: -1 });
+    })
+    .populate('productId')
+    .populate('customerId', 'shopName name')
+    .sort({ timestamp: -1 });
     
     return res.json(salesEntries);
     
@@ -778,8 +781,8 @@ router.get('/history', authorize('sales_rep'), async (req, res) => {
 
 // @route   GET api/sales/invoice/:invoiceNumber
 // @desc    Get invoice for a sale
-// @access  Private (Sales Rep only)
-router.get('/invoice/:invoiceNumber', authorize('sales_rep'), async (req, res) => {
+// @access  Private (Sales Rep, Manager, Owner)
+router.get('/invoice/:invoiceNumber', authorize('sales_rep', 'manager', 'owner'), async (req, res) => {
   try {
     const { invoiceNumber } = req.params;
     
@@ -792,8 +795,10 @@ router.get('/invoice/:invoiceNumber', authorize('sales_rep'), async (req, res) =
       return res.status(404).json({ msg: 'Invoice not found' });
     }
     
-    // Check if invoice belongs to this sales rep
-    if (invoiceGroup.salesRepId._id.toString() !== req.user.id) {
+    // Check if user is authorized to access this invoice
+    // Managers and owners can access all invoices
+    // Sales reps can only access their own invoices
+    if (req.user.role === 'sales_rep' && invoiceGroup.salesRepId._id.toString() !== req.user.id) {
       return res.status(401).json({ msg: 'Not authorized to access this invoice' });
     }
     

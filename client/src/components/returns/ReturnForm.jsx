@@ -174,40 +174,23 @@ const ReturnForm = () => {
     try {
       setLoading(true);
       
-      // Group products by productId and sum their quantities
-      const groupedProducts = formData.returnedProducts.reduce((acc, product) => {
-        const key = product.productId;
-        if (!acc[key]) {
-          acc[key] = {
-            productId: product.productId,
-            quantity: 0,
-            reason: product.reason,
-            customReason: product.customReason
-          };
-        }
-        acc[key].quantity += Number(product.quantity);
-        return acc;
-      }, {});
-
-      // Create returns for each unique product
-      const returnPromises = Object.values(groupedProducts).map(product => {
-        const returnData = {
-          customerId: formData.customerId,
-          truckLoadId: currentTruckLoad.truckLoad._id,
+      // Send all products in a single request
+      const returnData = {
+        truckLoadId: currentTruckLoad.truckLoad._id,
+        customerId: formData.customerId,
+        returnedProducts: formData.returnedProducts.map(product => ({
           productId: product.productId,
-          quantity: product.quantity,
+          quantity: Number(product.quantity),
           reason: product.reason,
           customReason: product.customReason || undefined
-        };
-        return createReturn(returnData);
-      });
+        }))
+      };
 
-      // Wait for all returns to be processed
-      const responses = await Promise.all(returnPromises);
+      const response = await createReturn(returnData);
       
       toast.success('Returns recorded successfully');
-      // Navigate to the first return's details page
-      navigate(`/returns/${responses[0]._id}`);
+      // Navigate to the returns page
+      navigate('/sales/returns');
     } catch (error) {
       toast.error(error.message || 'Error recording returns');
     } finally {

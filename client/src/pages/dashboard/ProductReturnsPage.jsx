@@ -4,6 +4,8 @@ import { AuthContext } from '../../context/auth/AuthContext';
 import SalesRepSidebar from '../../components/layout/SalesRepSidebar';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { downloadReturnNote } from '../../services/returnService';
+import { toast } from 'react-toastify';
 import './ManagerDashboard.css';
 
 const ProductReturnsPage = () => {
@@ -38,6 +40,15 @@ const ProductReturnsPage = () => {
 
     fetchData();
   }, []);
+
+  const handleDownloadReturnNote = async (returnId) => {
+    try {
+      await downloadReturnNote(returnId);
+    } catch (error) {
+      toast.error('Error downloading return note');
+      console.error('Error downloading return note:', error);
+    }
+  };
 
   if (loading) {
     return (
@@ -163,9 +174,9 @@ const ProductReturnsPage = () => {
                       {todayReturns.map(returnItem => (
                         <tr key={returnItem._id}>
                           <td>{new Date(returnItem.createdAt).toLocaleTimeString()}</td>
-                          <td>{returnItem.customer?.shopName || 'N/A'}</td>
-                          <td>{returnItem.product?.name || 'Unknown Product'}</td>
-                          <td>{returnItem.quantity} {returnItem.product?.unit || 'units'}</td>
+                          <td>{returnItem.customerId?.shopName || returnItem.customerId?.name || 'N/A'}</td>
+                          <td>{returnItem.productId?.name || 'Unknown Product'}</td>
+                          <td>{returnItem.quantity} {returnItem.productId?.unit || 'units'}</td>
                           <td>
                             <Button
                               variant="outline-primary"
@@ -178,9 +189,9 @@ const ProductReturnsPage = () => {
                             <Button
                               variant="outline-secondary"
                               size="sm"
-                              onClick={() => window.open(`/api/returns/return-note/${returnItem._id}`, '_blank')}
+                              onClick={() => handleDownloadReturnNote(returnItem._id)}
                             >
-                              View Return Note
+                              Download Return Note
                             </Button>
                           </td>
                         </tr>

@@ -237,7 +237,7 @@ describe('Sales API Endpoints', () => {
       };
 
       const res = await request(app)
-        .post('/api/returns')
+        .post('/api/returns/entries')
         .set('Authorization', `Bearer ${salesRepToken}`)
         .set('x-auth-token', salesRepToken)
         .send(returnData);
@@ -293,8 +293,9 @@ describe('Sales API Endpoints', () => {
       };
 
       const res = await request(app)
-        .post('/api/returns')
+        .post('/api/returns/entries')
         .set('Authorization', `Bearer ${salesRepToken}`)
+        .set('x-auth-token', salesRepToken)
         .send(returnData);
 
       expect(res.status).toBe(201);
@@ -314,7 +315,7 @@ describe('Sales API Endpoints', () => {
 
     it('should not allow return without required fields', async () => {
       const res = await request(app)
-        .post('/api/returns')
+        .post('/api/returns/entries')
         .set('Authorization', `Bearer ${salesRepToken}`)
         .send({});
 
@@ -332,7 +333,7 @@ describe('Sales API Endpoints', () => {
       };
 
       const res = await request(app)
-        .post('/api/returns')
+        .post('/api/returns/entries')
         .set('Authorization', `Bearer ${salesRepToken}`)
         .send(returnData);
 
@@ -350,7 +351,7 @@ describe('Sales API Endpoints', () => {
       };
 
       const res = await request(app)
-        .post('/api/returns')
+        .post('/api/returns/entries')
         .set('Authorization', `Bearer ${salesRepToken}`)
         .send(returnData);
 
