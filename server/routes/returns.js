@@ -6,12 +6,14 @@ const PDFDocument = require('pdfkit');
 const fs = require('fs');
 const path = require('path');
 const returnController = require('../controllers/returnController');
+const { generateReturnInvoice } = require('../utils/generateInvoice');
 
 const TruckLoad = require('../models/TruckLoad');
 const ProductAssignment = require('../models/ProductAssignment');
 const Truck = require('../models/Truck');
 const ProductReturn = require('../models/ProductReturn');
 const Customer = require('../models/Customer');
+const Product = require('../models/Product');
 
 // All routes require authentication
 router.use(protect);
@@ -44,7 +46,7 @@ router.get('/today', authorize('sales_rep'), async (req, res) => {
       return res.json([]);
     }
     
-    // Get today's returns
+    // Get today's returns with populated fields
     const returns = await ProductReturn.find({
       truckLoadId: truckLoad._id,
       salesRepId: req.user.id,
@@ -53,8 +55,8 @@ router.get('/today', authorize('sales_rep'), async (req, res) => {
         $lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
       }
     })
-    .populate('productId')
-    .populate('customerId')
+    .populate('productId', 'name unit price')
+    .populate('customerId', 'shopName name address phone')
     .sort({ createdAt: -1 });
     
     return res.json(returns);
@@ -66,18 +68,19 @@ router.get('/today', authorize('sales_rep'), async (req, res) => {
 });
 
 // @route   POST api/returns
-// @desc    Create a new return
+// @desc    Create a new return (single or bulk)
 // @access  Private (Sales Rep only)
 router.post('/', [
   authorize('sales_rep'),
   [
     check('truckLoadId', 'Truck load ID is required').not().isEmpty(),
-    check('productId', 'Product ID is required').not().isEmpty(),
-    check('quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
     check('customerId', 'Customer ID is required').not().isEmpty(),
-    check('reason', 'Valid reason is required').isIn(['damaged', 'expired', 'rejected', 'other']),
-    check('customReason')
-      .if((value, { req }) => req.body.reason === 'other')
+    check('returnedProducts', 'Returned products are required').isArray({ min: 1 }),
+    check('returnedProducts.*.productId', 'Product ID is required').not().isEmpty(),
+    check('returnedProducts.*.quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
+    check('returnedProducts.*.reason', 'Valid reason is required').isIn(['damaged', 'expired', 'rejected', 'other']),
+    check('returnedProducts.*.customReason')
+      .if((value, { req }) => req.body.returnedProducts.some(p => p.reason === 'other'))
       .notEmpty()
       .withMessage('Custom reason is required when reason is "other"')
   ]
@@ -87,7 +90,7 @@ router.post('/', [
     return res.status(400).json({ errors: errors.array() });
   }
   
-  const { truckLoadId, productId, quantity, customerId, reason, customReason } = req.body;
+  const { truckLoadId, customerId, returnedProducts } = req.body;
   
   try {
     // Check if truck load exists and belongs to this sales rep
@@ -112,45 +115,92 @@ router.post('/', [
     if (!customer) {
       return res.status(404).json({ msg: 'Customer not found' });
     }
+
+    // Generate a single invoice number for all returns
+    const invoiceNumber = `RET-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     
-    // Check if product exists in truck load
-    const productInLoad = await ProductAssignment.findOne({
-      truckLoadId: truckLoad._id,
-      productId: productId
-    }).populate('productId');
-    
-    if (!productInLoad) {
-      return res.status(404).json({ msg: 'Product not found in truck load' });
+    // Create return entries for each product
+    const returnEntries = [];
+    const productEntries = [];
+
+    for (const item of returnedProducts) {
+      const { productId, quantity, reason, customReason } = item;
+
+      // Get product details
+      const product = await Product.findById(productId);
+      if (!product) {
+        return res.status(404).json({ msg: `Product ${productId} not found` });
+      }
+
+      // Create return entry
+      const returnEntry = new ProductReturn({
+        truckLoadId,
+        productId,
+        customerId,
+        salesRepId: req.user.id,
+        quantity,
+        reason,
+        customReason,
+        invoiceNumber, // Use the same invoice number for all returns in this batch
+        status: 'processed',
+        date: new Date()
+      });
+
+      await returnEntry.save();
+      returnEntries.push(returnEntry);
+
+      // Add to product entries for invoice
+      productEntries.push({
+        product,
+        quantity,
+        unit: product.unit,
+        price: product.price,
+        totalPrice: product.price * quantity,
+        reason: customReason || reason
+      });
     }
-    
-    // Create return with the correct schema structure
-    const productReturn = new ProductReturn({
-      truckLoadId,
-      productId,
-      customerId,
-      salesRepId: req.user.id,
-      quantity,
-      reason,
-      customReason,
-      status: 'pending'
-    });
-    
-    await productReturn.save();
-    
-    // Update truck load product returned count (in product assignment)
-    productInLoad.returned += quantity;
-    await productInLoad.save();
-    
-    // Return populated return
-    const populatedReturn = await ProductReturn.findById(productReturn._id)
-      .populate('customerId')
-      .populate('productId');
-    
-    return res.status(201).json(populatedReturn);
-    
+
+    // Generate a single invoice for all returns
+    try {
+      const invoicePath = await generateReturnInvoice({
+        invoiceNumber,
+        customerId,
+        salesRepId: req.user.id,
+        entries: productEntries,
+        totalAmount: productEntries.reduce((sum, entry) => sum + entry.totalPrice, 0)
+      });
+
+      // Update all return entries with the invoice path
+      await ProductReturn.updateMany(
+        { invoiceNumber },
+        { $set: { invoicePath } }
+      );
+
+      // Return the populated returns with invoice details
+      const populatedReturns = await ProductReturn.find({ invoiceNumber })
+        .populate('customerId', 'shopName name address phone')
+        .populate('productId', 'name unit price')
+        .populate('salesRepId', 'name');
+
+      res.json({
+        returns: populatedReturns,
+        invoicePath,
+        invoiceNumber
+      });
+    } catch (error) {
+      console.error('Error generating invoice:', error);
+      // Still return the return entries even if invoice generation fails
+      res.json({
+        returns: await ProductReturn.find({ invoiceNumber })
+          .populate('customerId', 'shopName name address phone')
+          .populate('productId', 'name unit price')
+          .populate('salesRepId', 'name'),
+        error: 'Invoice generation failed'
+      });
+    }
   } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server Error');
+    console.error('Error creating return:', err);
+    res.status(500).json({ msg: 'Server error' });
   }
 });
 
@@ -307,5 +357,64 @@ router.get('/:id', authorize('sales_rep'), returnController.getReturnById);
 
 // Update return status
 router.patch('/:id/status', authorize('sales_rep'), returnController.updateReturnStatus);
+
+// @route   GET api/returns/invoice/:invoiceNumber
+// @desc    Get return invoice
+// @access  Private (Sales Rep, Manager, Owner)
+router.get('/invoice/:invoiceNumber', authorize('sales_rep', 'manager', 'owner'), async (req, res) => {
+  try {
+    const { invoiceNumber } = req.params;
+    
+    // Find all returns with this invoice number
+    const returns = await ProductReturn.find({ invoiceNumber })
+      .populate('customerId')
+      .populate('salesRepId')
+      .populate('productId');
+    
+    if (!returns.length) {
+      return res.status(404).json({ msg: 'Returns not found' });
+    }
+    
+    // Check if user is authorized to access these returns
+    if (req.user.role === 'sales_rep' && returns[0].salesRepId._id.toString() !== req.user.id) {
+      return res.status(401).json({ msg: 'Not authorized to access these returns' });
+    }
+    
+    // If invoice already exists, serve it
+    if (returns[0].invoicePath) {
+      return res.sendFile(path.join(__dirname, '..', returns[0].invoicePath));
+    }
+    
+    // If invoice doesn't exist, generate it
+    const productEntries = returns.map(returnItem => ({
+      product: returnItem.productId,
+      quantity: returnItem.quantity,
+      unit: returnItem.productId.unit,
+      price: returnItem.productId.price,
+      totalPrice: returnItem.quantity * returnItem.productId.price
+    }));
+
+    const invoicePath = await generateReturnInvoice({
+      invoiceNumber,
+      customerId: returns[0].customerId._id,
+      salesRepId: returns[0].salesRepId._id,
+      entries: productEntries,
+      totalAmount: productEntries.reduce((sum, entry) => sum + entry.totalPrice, 0)
+    });
+    
+    // Update all returns with invoice path
+    await ProductReturn.updateMany(
+      { invoiceNumber },
+      { $set: { invoicePath } }
+    );
+    
+    // Serve the generated invoice
+    res.sendFile(path.join(__dirname, '..', invoicePath));
+    
+  } catch (err) {
+    console.error('Error serving return invoice:', err);
+    res.status(500).json({ msg: 'Error serving return invoice' });
+  }
+});
 
 module.exports = router; 

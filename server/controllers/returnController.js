@@ -2,13 +2,13 @@ const ProductReturn = require('../models/ProductReturn');
 const Customer = require('../models/Customer');
 const Product = require('../models/Product');
 const { generateInvoiceNumber } = require('../utils/invoiceUtils');
-const { generateReturnInvoice } = require('../utils/pdfUtils');
+const { generateReturnInvoice } = require('../utils/generateInvoice');
 
 // Create a new return entry
 exports.createReturn = async (req, res) => {
   try {
-    const { customerId, returnedProducts } = req.body;
-    const salesRepId = req.user._id; // Assuming user info is attached by auth middleware
+    const { truckLoadId, productId, quantity, customerId, reason, customReason } = req.body;
+    const salesRepId = req.user._id;
 
     // Validate customer exists
     const customer = await Customer.findById(customerId);
@@ -16,24 +16,24 @@ exports.createReturn = async (req, res) => {
       return res.status(404).json({ message: 'Customer not found' });
     }
 
-    // Validate products exist and are returnable
-    for (const product of returnedProducts) {
-      const productExists = await Product.findById(product.productId);
-      if (!productExists) {
-        return res.status(404).json({ 
-          message: `Product with ID ${product.productId} not found` 
-        });
-      }
+    // Validate product exists
+    const product = await Product.findById(productId);
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
     }
 
     // Generate invoice number
-    const invoiceNumber = await generateInvoiceNumber('RET');
+    const invoiceNumber = `RET-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
     // Create return entry
     const returnEntry = new ProductReturn({
+      truckLoadId,
+      productId,
       customerId,
       salesRepId,
-      returnedProducts,
+      quantity,
+      reason,
+      customReason,
       invoiceNumber,
       status: 'pending'
     });
@@ -41,14 +41,34 @@ exports.createReturn = async (req, res) => {
     await returnEntry.save();
 
     // Generate PDF invoice
-    const invoicePath = await generateReturnInvoice(returnEntry);
-    returnEntry.invoicePath = invoicePath;
-    await returnEntry.save();
+    try {
+      const invoicePath = await generateReturnInvoice({
+        invoiceNumber,
+        customerId,
+        salesRepId,
+        entries: [{
+          product,
+          quantity,
+          reason: customReason || reason,
+          totalPrice: product.price * quantity
+        }],
+        totalAmount: product.price * quantity
+      });
 
-    res.status(201).json({
-      message: 'Return entry created successfully',
-      returnEntry
-    });
+      returnEntry.invoicePath = invoicePath;
+      await returnEntry.save();
+    } catch (invoiceError) {
+      console.error('Error generating return invoice:', invoiceError);
+      // Continue even if invoice generation fails
+    }
+
+    // Return populated return entry
+    const populatedReturn = await ProductReturn.findById(returnEntry._id)
+      .populate('customerId')
+      .populate('productId')
+      .populate('salesRepId');
+
+    res.status(201).json(populatedReturn);
   } catch (error) {
     console.error('Error creating return entry:', error);
     res.status(500).json({ 
@@ -64,7 +84,7 @@ exports.getSalesRepReturns = async (req, res) => {
     const salesRepId = req.user._id;
     const returns = await ProductReturn.find({ salesRepId })
       .populate('customerId', 'name address phone')
-      .populate('returnedProducts.productId', 'name code price')
+      .populate('productId', 'name code price')
       .sort({ createdAt: -1 });
 
     res.json(returns);
@@ -82,7 +102,7 @@ exports.getReturnById = async (req, res) => {
   try {
     const returnEntry = await ProductReturn.findById(req.params.id)
       .populate('customerId', 'name address phone')
-      .populate('returnedProducts.productId', 'name code price')
+      .populate('productId', 'name code price')
       .populate('salesRepId', 'name');
 
     if (!returnEntry) {
