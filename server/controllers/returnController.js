@@ -1,7 +1,6 @@
 const ProductReturn = require('../models/ProductReturn');
 const Customer = require('../models/Customer');
 const Product = require('../models/Product');
-const { generateInvoiceNumber } = require('../utils/invoiceUtils');
 const { generateReturnInvoice } = require('../utils/generateInvoice');
 
 // Create a new return entry
