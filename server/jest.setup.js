@@ -1,45 +1,54 @@
 /* eslint-env jest */
 // This file will be run before all tests
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
 
-// Create a MongoDB memory server instance
-let mongoServer;
+// Increase the default timeout to 30 seconds
+jest.setTimeout(30000);
 
-// Setup MongoDB Memory Server before all tests
+// Setup MongoDB connection before all tests
 beforeAll(async () => {
-  // Create an instance of MongoDB Memory Server
-  mongoServer = await MongoMemoryServer.create();
-  const mongoUri = mongoServer.getUri();
+  try {
+    // Connect to local MongoDB
+    await mongoose.connect('mongodb://localhost:27017/warehouse-test', {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
 
-  // Connect to the in-memory database
-  await mongoose.connect(mongoUri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  });
+    // Wait for the connection to be established
+    await mongoose.connection.asPromise();
+  } catch (error) {
+    console.error('Error connecting to MongoDB:', error);
+    throw error;
+  }
 });
 
-// Close connection and stop MongoDB Memory Server after all tests
+// Close connection after all tests
 afterAll(async () => {
-  await mongoose.connection.close();
-  if (mongoServer) {
-    await mongoServer.stop();
+  try {
+    if (mongoose.connection.readyState === 1) {
+      await mongoose.connection.close();
+    }
+  } catch (error) {
+    console.error('Error closing MongoDB connection:', error);
+    throw error;
   }
 });
 
 // Clear all collections after each test
 afterEach(async () => {
-  if (mongoose.connection.readyState === 1) {
-    const collections = mongoose.connection.collections;
-    for (const key in collections) {
-      const collection = collections[key];
-      await collection.deleteMany({});
+  try {
+    if (mongoose.connection.readyState === 1) {
+      const collections = mongoose.connection.collections;
+      for (const key in collections) {
+        const collection = collections[key];
+        await collection.deleteMany({});
+      }
     }
+  } catch (error) {
+    console.error('Error clearing collections:', error);
+    throw error;
   }
 });
-
-// Optional: Increase the default timeout to avoid issues with MongoDB Memory Server
-jest.setTimeout(30000);
 
 // Silence console during tests
 const originalConsoleLog = console.log;

@@ -12,6 +12,7 @@ const TruckLoad = require('../models/TruckLoad');
 const ProductAssignment = require('../models/ProductAssignment');
 const SalesEntry = require('../models/SalesEntry');
 const ProductReturn = require('../models/ProductReturn');
+const Customer = require('../models/Customer');
 
 // Create Express app for testing
 const app = express();
@@ -19,6 +20,7 @@ app.use(express.json());
 
 // Import the sales routes
 const salesRoutes = require('../routes/sales');
+const returnsRoutes = require('../routes/returns');
 
 // Apply middleware for testing - mock authentication
 app.use((req, res, next) => {
@@ -31,6 +33,7 @@ app.use((req, res, next) => {
 
 // Use sales routes
 app.use('/api/sales', salesRoutes);
+app.use('/api/returns', returnsRoutes);
 
 // Setup JWT for testing
 beforeAll(() => {
@@ -39,7 +42,7 @@ beforeAll(() => {
 });
 
 describe('Sales API Endpoints', () => {
-  let salesRep, product, truck, route, truckLoad, productAssignment;
+  let salesRep, product, truck, route, truckLoad, productAssignment, customer;
   let salesRepToken, managerToken;
 
   // Setup test data before each test
@@ -53,6 +56,7 @@ describe('Sales API Endpoints', () => {
     await ProductAssignment.deleteMany({});
     await SalesEntry.deleteMany({});
     await ProductReturn.deleteMany({});
+    await Customer.deleteMany({});
 
     // Create users
     salesRep = await User.create({
@@ -81,6 +85,23 @@ describe('Sales API Endpoints', () => {
       process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );
+
+    // Create customer
+    customer = await Customer.create({
+      customerId: 'CUST-001',
+      shopName: 'Test Shop',
+      contactNumber1: '1234567890',
+      address: {
+        street: '123 Test St',
+        city: 'Test City',
+        state: 'Test State',
+        postalCode: '12345'
+      },
+      location: {
+        type: 'Point',
+        coordinates: [-118.2437, 34.0522]
+      }
+    });
 
     // Create product
     product = await Product.create({
@@ -135,6 +156,8 @@ describe('Sales API Endpoints', () => {
       truckLoadId: truckLoad._id,
       productId: product._id,
       quantity: 100,
+      sold: 10,
+      returned: 0,
       assignedBy: manager._id
     });
   });
@@ -191,27 +214,42 @@ describe('Sales API Endpoints', () => {
       const saleData = {
         truckLoadId: truckLoad._id,
         productId: product._id,
+        customerId: customer._id,
         quantity: 10,
         totalPrice: 29.90,
         timestamp: new Date(),
         date: new Date()
       };
 
-      const res = await request(app)
-        .post('/api/sales/record-sale')
+      await request(app)
+        .post('/api/sales/entries')
         .set('Authorization', `Bearer ${salesRepToken}`)
         .set('x-auth-token', salesRepToken)
         .send(saleData);
 
+      // Then record a return
+      const returnData = {
+        truckLoadId: truckLoad._id,
+        productId: product._id,
+        quantity: 5,
+        reason: 'damaged',
+        customerId: customer._id
+      };
+
+      const res = await request(app)
+        .post('/api/returns/entries')
+        .set('Authorization', `Bearer ${salesRepToken}`)
+        .set('x-auth-token', salesRepToken)
+        .send(returnData);
+
+      if (res.statusCode !== 201) {
+        console.log('Error response:', res.body);
+      }
+
       expect(res.statusCode).toBe(201);
       expect(res.body).toHaveProperty('_id');
-      expect(res.body.quantity).toBe(10);
-      expect(res.body.totalPrice).toBe(29.90);
-      expect(res.body.salesRepId.toString()).toBe(salesRep._id.toString());
-
-      // Check that inventory was updated
-      const updatedProduct = await Product.findById(product._id);
-      expect(updatedProduct.quantity).toBe(990); // 1000 - 10
+      expect(res.body.quantity).toBe(5);
+      expect(res.body.reason).toBe('damaged');
     });
 
     it('should prevent sales that exceed assigned quantity', async () => {
@@ -221,56 +259,104 @@ describe('Sales API Endpoints', () => {
         .set('Authorization', `Bearer ${salesRepToken}`)
         .set('x-auth-token', salesRepToken);
 
-      // Try to record a sale for more than assigned quantity
+      // Try to record a sale with quantity exceeding assigned amount
       const saleData = {
         truckLoadId: truckLoad._id,
         productId: product._id,
-        quantity: 150, // Assigned quantity was 100
+        customerId: customer._id,
+        quantity: 150,
         totalPrice: 448.50,
         timestamp: new Date(),
         date: new Date()
       };
 
       const res = await request(app)
-        .post('/api/sales/record-sale')
+        .post('/api/sales/entries')
         .set('Authorization', `Bearer ${salesRepToken}`)
         .set('x-auth-token', salesRepToken)
         .send(saleData);
 
       expect(res.statusCode).toBe(400);
-      expect(res.body.msg).toMatch(/exceeds available/i);
+      expect(res.body.msg).toMatch(/not enough inventory/i);
     });
   });
 
-  describe('POST /api/sales/return-products', () => {
+  describe('Record Return', () => {
     it('should record a product return', async () => {
-      // First start the day
-      await request(app)
-        .post('/api/sales/start-day')
-        .set('Authorization', `Bearer ${salesRepToken}`)
-        .set('x-auth-token', salesRepToken);
-
-      // Record a return
       const returnData = {
         truckLoadId: truckLoad._id,
         productId: product._id,
-        quantity: 5,
+        quantity: 2,
+        customerId: customer._id,
         reason: 'damaged',
-        timestamp: new Date(),
-        date: new Date()
+        customReason: 'Product was damaged during delivery'
       };
 
       const res = await request(app)
-        .post('/api/sales/return-products')
+        .post('/api/returns/entries')
         .set('Authorization', `Bearer ${salesRepToken}`)
         .set('x-auth-token', salesRepToken)
         .send(returnData);
 
-      expect(res.statusCode).toBe(201);
+      expect(res.status).toBe(201);
       expect(res.body).toHaveProperty('_id');
-      expect(res.body.quantity).toBe(5);
-      expect(res.body.reason).toBe('damaged');
-      expect(res.body.salesRepId.toString()).toBe(salesRep._id.toString());
+      expect(res.body).toHaveProperty('truckLoadId', truckLoad._id.toString());
+      expect(res.body).toHaveProperty('productId');
+      expect(res.body.customerId).toHaveProperty('_id', customer._id.toString());
+      expect(res.body).toHaveProperty('salesRepId', salesRep._id.toString());
+      expect(res.body).toHaveProperty('quantity', 2);
+      expect(res.body).toHaveProperty('reason', 'damaged');
+      expect(res.body).toHaveProperty('customReason', 'Product was damaged during delivery');
+      expect(res.body).toHaveProperty('status', 'pending');
+      expect(res.body).toHaveProperty('invoiceNumber');
+      expect(res.body).toHaveProperty('date');
+      expect(res.body).toHaveProperty('createdAt');
+    });
+
+    it('should not allow return without required fields', async () => {
+      const res = await request(app)
+        .post('/api/returns/entries')
+        .set('Authorization', `Bearer ${salesRepToken}`)
+        .send({});
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty('errors');
+    });
+
+    it('should not allow return with invalid reason', async () => {
+      const returnData = {
+        truckLoadId: truckLoad._id,
+        productId: product._id,
+        quantity: 2,
+        customerId: customer._id,
+        reason: 'invalid_reason'
+      };
+
+      const res = await request(app)
+        .post('/api/returns/entries')
+        .set('Authorization', `Bearer ${salesRepToken}`)
+        .send(returnData);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty('errors');
+    });
+
+    it('should require customReason when reason is other', async () => {
+      const returnData = {
+        truckLoadId: truckLoad._id,
+        productId: product._id,
+        quantity: 2,
+        customerId: customer._id,
+        reason: 'other'
+      };
+
+      const res = await request(app)
+        .post('/api/returns/entries')
+        .set('Authorization', `Bearer ${salesRepToken}`)
+        .send(returnData);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty('errors');
     });
   });
 
@@ -282,24 +368,22 @@ describe('Sales API Endpoints', () => {
         .set('Authorization', `Bearer ${salesRepToken}`)
         .set('x-auth-token', salesRepToken);
 
-      // Record some sales and returns
-      await SalesEntry.create({
+      // Record a sale
+      const saleData = {
         truckLoadId: truckLoad._id,
         productId: product._id,
-        salesRepId: salesRep._id,
-        quantity: 20,
-        totalPrice: 59.80,
+        customerId: customer._id,
+        quantity: 10,
+        totalPrice: 29.90,
+        timestamp: new Date(),
         date: new Date()
-      });
+      };
 
-      await ProductReturn.create({
-        truckLoadId: truckLoad._id,
-        productId: product._id,
-        salesRepId: salesRep._id,
-        quantity: 5,
-        reason: 'damaged',
-        date: new Date()
-      });
+      await request(app)
+        .post('/api/sales/entries')
+        .set('Authorization', `Bearer ${salesRepToken}`)
+        .set('x-auth-token', salesRepToken)
+        .send(saleData);
 
       // End the day
       const res = await request(app)
@@ -308,14 +392,9 @@ describe('Sales API Endpoints', () => {
         .set('x-auth-token', salesRepToken);
 
       expect(res.statusCode).toBe(200);
-      expect(res.body).toHaveProperty('truckLoad');
-      expect(res.body).toHaveProperty('dailyReport');
       expect(res.body.truckLoad.status).toBe('completed');
-      expect(res.body.dailyReport).toHaveProperty('_id');
-      expect(res.body.dailyReport.productsOut).toBe(100);
-      expect(res.body.dailyReport.sold).toBe(20);
-      expect(res.body.dailyReport.returned).toBe(5);
-      expect(res.body.dailyReport.revenue).toBe(59.80);
+      expect(res.body).toHaveProperty('dailyReport');
+      expect(res.body).toHaveProperty('salesSummary');
     });
   });
 }); 

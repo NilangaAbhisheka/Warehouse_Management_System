@@ -11,6 +11,17 @@ const Sidebar = () => {
           <h4>Manager Tools</h4>
         </div>
         
+        {/* Customer Management Section */}
+        <div className="sidebar-section">
+          <h5>Customer Management</h5>
+          <Nav.Item>
+            <Link to="/customers/manage" className="nav-link">
+              <i className="fas fa-users me-2"></i>
+              Manage Customers
+            </Link>
+          </Nav.Item>
+        </div>
+        
         {/* Truck and Route Management Section */}
         <div className="sidebar-section">
           <h5>Truck & Route Management</h5>

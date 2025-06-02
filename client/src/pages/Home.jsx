@@ -80,11 +80,7 @@ const Home = () => {
         <Col md={12} className="text-center">
           {!isAuthenticated ? (
             <div>
-              <Link to="/register">
-                <Button variant="primary" size="lg" className="me-3">
-                  Sign Up
-                </Button>
-              </Link>
+              
               <Link to="/login">
                 <Button variant="outline-primary" size="lg">
                   Login
