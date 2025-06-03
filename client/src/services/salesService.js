@@ -7,6 +7,18 @@ export const downloadInvoice = async (invoiceNumber) => {
       responseType: 'blob'
     });
     
+    // Check if the response is actually a PDF
+    if (response.data.type === 'application/json') {
+      // If it's JSON, it's probably an error message
+      const reader = new FileReader();
+      const text = await new Promise((resolve) => {
+        reader.onload = () => resolve(reader.result);
+        reader.readAsText(response.data);
+      });
+      const error = JSON.parse(text);
+      throw new Error(error.msg || 'Failed to download invoice');
+    }
+    
     // Create a blob from the PDF data
     const blob = new Blob([response.data], { type: 'application/pdf' });
     const url = window.URL.createObjectURL(blob);
@@ -24,6 +36,7 @@ export const downloadInvoice = async (invoiceNumber) => {
     // Clean up the URL object
     window.URL.revokeObjectURL(url);
   } catch (error) {
+    console.error('Error downloading invoice:', error);
     throw error.response?.data || error.message;
   }
 };

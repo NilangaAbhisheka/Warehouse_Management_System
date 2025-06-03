@@ -3,8 +3,9 @@ const router = express.Router();
 const { check, validationResult } = require('express-validator');
 const { protect, authorize } = require('../middleware/auth');
 const path = require('path');
-const generateInvoice = require('../utils/generateInvoice');
+const { generateInvoice } = require('../utils/generateInvoice');
 const InvoiceGroup = require('../models/InvoiceGroup');
+const fs = require('fs');
 
 const TruckLoad = require('../models/TruckLoad');
 const ProductAssignment = require('../models/ProductAssignment');
@@ -780,13 +781,13 @@ router.get('/history', authorize('sales_rep'), async (req, res) => {
 });
 
 // @route   GET api/sales/invoice/:invoiceNumber
-// @desc    Get invoice for a sale
-// @access  Private (Sales Rep, Manager, Owner)
-router.get('/invoice/:invoiceNumber', authorize('sales_rep', 'manager', 'owner'), async (req, res) => {
+// @desc    Get invoice PDF
+// @access  Private
+router.get('/invoice/:invoiceNumber', async (req, res) => {
   try {
     const { invoiceNumber } = req.params;
     
-    // Find the invoice group
+    // Find invoice group
     const invoiceGroup = await InvoiceGroup.findOne({ invoiceNumber })
       .populate('customerId')
       .populate('salesRepId');
@@ -795,8 +796,6 @@ router.get('/invoice/:invoiceNumber', authorize('sales_rep', 'manager', 'owner')
       return res.status(404).json({ msg: 'Invoice not found' });
     }
     
-    // Check if user is authorized to access this invoice
-    // Managers and owners can access all invoices
     // Sales reps can only access their own invoices
     if (req.user.role === 'sales_rep' && invoiceGroup.salesRepId._id.toString() !== req.user.id) {
       return res.status(401).json({ msg: 'Not authorized to access this invoice' });
@@ -804,7 +803,10 @@ router.get('/invoice/:invoiceNumber', authorize('sales_rep', 'manager', 'owner')
     
     // If invoice already exists, serve it
     if (invoiceGroup.invoicePath) {
-      return res.sendFile(path.join(__dirname, '..', invoiceGroup.invoicePath));
+      const filePath = path.join(__dirname, '..', invoiceGroup.invoicePath);
+      if (fs.existsSync(filePath)) {
+        return res.sendFile(filePath);
+      }
     }
     
     // Get sales entries for this invoice
@@ -833,7 +835,7 @@ router.get('/invoice/:invoiceNumber', authorize('sales_rep', 'manager', 'owner')
     
   } catch (err) {
     console.error('Error serving invoice:', err);
-    res.status(500).json({ msg: 'Error serving invoice' });
+    res.status(500).json({ msg: 'Error serving invoice', error: err.message });
   }
 });
 

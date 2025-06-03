@@ -18,21 +18,25 @@ const UserSchema = new mongoose.Schema({
       'Please add a valid email'
     ]
   },
+  role: {
+    type: String,
+    enum: ['user', 'admin', 'owner', 'sales_rep', 'warehouse_manager'],
+    default: 'user'
+  },
   password: {
     type: String,
     required: [true, 'Please add a password'],
-    minlength: [6, 'Password must be at least 6 characters'],
+    minlength: 6,
     select: false
   },
-  role: {
-    type: String,
-    enum: ['admin', 'owner', 'warehouse_manager', 'sales_rep'],
-    default: 'sales_rep'
-  },
-  createdAt: {
+  resetPasswordToken: String,
+  resetPasswordExpire: Date,
+  lastLogin: {
     type: Date,
     default: Date.now
   }
+}, {
+  timestamps: true
 });
 
 // Encrypt password using bcrypt
@@ -49,8 +53,8 @@ UserSchema.pre('save', async function(next) {
 UserSchema.methods.getSignedJwtToken = function() {
   return jwt.sign(
     { id: this._id, role: this.role },
-    process.env.JWT_SECRET || 'defaultsecret',
-    { expiresIn: process.env.JWT_EXPIRES_IN || '30d' }
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN }
   );
 };
 

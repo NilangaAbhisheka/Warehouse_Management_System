@@ -58,24 +58,31 @@ describe('Reports API Endpoints', () => {
     await DailyReport.deleteMany({});
     await Customer.deleteMany({});
 
-    // Create users
+    // Drop old productId index if it exists
+    try {
+      await Product.collection.dropIndex('productId_1');
+    } catch (error) {
+      // Ignore error if index doesn't exist
+    }
+
+    // Create users with unique emails
     admin = await User.create({
       name: 'Admin User',
-      email: 'admin@test.com',
+      email: `admin-${Date.now()}@test.com`,
       password: 'password123',
       role: 'admin'
     });
 
     owner = await User.create({
       name: 'Owner User',
-      email: 'owner@test.com',
+      email: `owner-${Date.now()}@test.com`,
       password: 'password123',
       role: 'owner'
     });
 
     salesRep = await User.create({
       name: 'Sales Rep',
-      email: 'sales@test.com',
+      email: `sales-${Date.now()}@test.com`,
       password: 'password123',
       role: 'sales_rep'
     });
@@ -84,45 +91,59 @@ describe('Reports API Endpoints', () => {
     adminToken = jwt.sign(
       { id: admin._id, role: admin.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     ownerToken = jwt.sign(
       { id: owner._id, role: owner.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     salesRepToken = jwt.sign(
       { id: salesRep._id, role: salesRep.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     // Create products
     product1 = await Product.create({
-      productId: 'SNACK-001',
       name: 'Potato Chips',
-      category: 'Chips',
+      description: 'Classic salted potato chips',
+      sku: `SNACK-001-${Date.now()}`,
+      category: 'Snacks',
       price: 2.99,
       quantity: 500,
       unit: 'pcs',
-      reorderLevel: 100
+      reorderPoint: 100,
+      supplier: new mongoose.Types.ObjectId(),
+      location: {
+        warehouse: 'Main Warehouse',
+        section: 'A',
+        shelf: '1'
+      }
     });
 
     product2 = await Product.create({
-      productId: 'SNACK-002',
       name: 'Chocolate Bar',
-      category: 'Candy',
+      description: 'Milk chocolate bar',
+      sku: `SNACK-002-${Date.now()}`,
+      category: 'Snacks',
       price: 1.99,
       quantity: 750,
       unit: 'pcs',
-      reorderLevel: 150
+      reorderPoint: 150,
+      supplier: new mongoose.Types.ObjectId(),
+      location: {
+        warehouse: 'Main Warehouse',
+        section: 'A',
+        shelf: '2'
+      }
     });
 
     // Create route
     route = await Route.create({
-      name: 'Test Route',
+      name: `Test Route ${Date.now()}`,
       startLocation: {
         type: 'Point',
         coordinates: [-118.2437, 34.0522],
@@ -137,8 +158,8 @@ describe('Reports API Endpoints', () => {
 
     // Create truck with required fields
     truck = await Truck.create({
-      truckNumber: 'Delivery Truck 1',
-      licensePlate: 'ABC-123',
+      truckNumber: `Delivery Truck ${Date.now()}`,
+      licensePlate: `ABC-${Date.now()}`,
       capacity: 5000,
       salesRepId: salesRep._id,
       routeId: route._id
@@ -160,8 +181,8 @@ describe('Reports API Endpoints', () => {
 
     // Create customer
     customer = await Customer.create({
-      customerId: 'CUST-001',
-      shopName: 'Test Shop',
+      customerId: `CUST-${Date.now()}`,
+      shopName: `Test Shop ${Date.now()}`,
       contactNumber1: '1234567890',
       address: {
         street: '123 Test St',
@@ -184,7 +205,8 @@ describe('Reports API Endpoints', () => {
       quantity: 50,
       totalPrice: 149.50, // 50 * 2.99
       date: yesterday,
-      invoiceNumber: 'INV-001'
+      price: 2.99,
+      invoiceNumber: `INV-${Date.now()}-1`
     });
 
     await SalesEntry.create({
@@ -195,10 +217,11 @@ describe('Reports API Endpoints', () => {
       quantity: 30,
       totalPrice: 59.70, // 30 * 1.99
       date: yesterday,
-      invoiceNumber: 'INV-002'
+      price: 1.99,
+      invoiceNumber: `INV-${Date.now()}-2`
     });
 
-    // Create product returns
+    // Create product return
     await ProductReturn.create({
       truckLoadId: truckLoad._id,
       productId: product1._id,
@@ -213,10 +236,10 @@ describe('Reports API Endpoints', () => {
     dailyReport = await DailyReport.create({
       truckId: truck._id,
       date: yesterday,
-      productsOut: 100, // Chips and Chocolate bars assigned to truck
-      sold: 80, // 50 chips + 30 chocolate bars
-      returned: 5, // 5 chips returned
-      revenue: 209.20, // 149.50 + 59.70
+      productsOut: 100, // 50 + 30 + 5 returned + 15 left (if you want to match exactly)
+      sold: 80,         // 50 + 30
+      returned: 5,      // 5
+      revenue: 209.20,  // 149.50 + 59.70
       completedRoute: true,
       createdBy: salesRep._id
     });
@@ -298,7 +321,7 @@ describe('Reports API Endpoints', () => {
       expect(chocolateBar).toBeDefined();
       
       expect(potatoChips.quantity).toBe(500);
-      expect(potatoChips.reorderLevel).toBe(100);
+      expect(potatoChips.reorderPoint).toBe(100);
       expect(chocolateBar.quantity).toBe(750);
     });
 
@@ -399,7 +422,7 @@ describe('Reports API Endpoints', () => {
       const anotherSalesRepToken = jwt.sign(
         { id: anotherSalesRep._id, role: anotherSalesRep.role },
         process.env.JWT_SECRET,
-        { expiresIn: '1h' }
+        { expiresIn: '30d' }
       );
 
       const res = await request(app)

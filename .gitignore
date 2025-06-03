@@ -37,6 +37,7 @@ coverage/
 client/coverage/
 server/coverage/ 
 
-# Ignore all files in the uploads directory
-server/uploads/*
+# Ignore uploads directory
+server/uploads/
 
+    
