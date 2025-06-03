@@ -84,19 +84,19 @@ describe('Reports API Endpoints', () => {
     adminToken = jwt.sign(
       { id: admin._id, role: admin.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     ownerToken = jwt.sign(
       { id: owner._id, role: owner.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     salesRepToken = jwt.sign(
       { id: salesRep._id, role: salesRep.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     // Create products
@@ -399,7 +399,7 @@ describe('Reports API Endpoints', () => {
       const anotherSalesRepToken = jwt.sign(
         { id: anotherSalesRep._id, role: anotherSalesRep.role },
         process.env.JWT_SECRET,
-        { expiresIn: '1h' }
+        { expiresIn: '30d' }
       );
 
       const res = await request(app)

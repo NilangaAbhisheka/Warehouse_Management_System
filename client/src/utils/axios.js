@@ -2,9 +2,7 @@ import axios from 'axios';
 
 // Create axios instance with default config
 const instance = axios.create({
-  baseURL: process.env.NODE_ENV === 'production' 
-    ? process.env.REACT_APP_API_URL 
-    : 'http://localhost:5000',
+  baseURL: '',  // Remove the /api prefix since it's already in the request URLs
   headers: {
     'Content-Type': 'application/json'
   },
@@ -19,8 +17,6 @@ instance.interceptors.request.use(
       // Set both Authorization and x-auth-token headers
       config.headers['Authorization'] = `Bearer ${token}`;
       config.headers['x-auth-token'] = token;
-    } else {
-      console.warn('No auth token found in localStorage');
     }
     return config;
   },

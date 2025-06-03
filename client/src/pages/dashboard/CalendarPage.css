@@ -1,0 +1,58 @@
+.calendar-page .react-calendar {
+  width: 100%;
+  border: none;
+  font-family: inherit;
+}
+
+.calendar-page .react-calendar__tile {
+  padding: 1em 0.5em;
+  position: relative;
+}
+
+.calendar-page .react-calendar__tile:enabled:hover,
+.calendar-page .react-calendar__tile:enabled:focus {
+  background-color: #f8f9fa;
+}
+
+.calendar-page .react-calendar__tile--active {
+  background-color: #007bff !important;
+}
+
+.event-dot {
+  width: 6px;
+  height: 6px;
+  background-color: #007bff;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.events-list {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.event-item {
+  padding: 1rem;
+  border-bottom: 1px solid #eee;
+}
+
+.event-item:last-child {
+  border-bottom: none;
+}
+
+.event-item h6 {
+  margin-bottom: 0.5rem;
+  color: #007bff;
+}
+
+.event-item p {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.calendar-page .card {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+} 

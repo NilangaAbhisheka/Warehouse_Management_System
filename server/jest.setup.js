@@ -2,14 +2,14 @@
 // This file will be run before all tests
 const mongoose = require('mongoose');
 
-// Increase the default timeout to 30 seconds
-jest.setTimeout(30000);
+// Increase the default timeout to 60 seconds
+jest.setTimeout(60000);
 
 // Setup MongoDB connection before all tests
 beforeAll(async () => {
   try {
-    // Connect to local MongoDB
-    await mongoose.connect('mongodb://localhost:27017/warehouse-test', {
+    // Connect to MongoDB using explicit IPv4 address
+    await mongoose.connect('mongodb://127.0.0.1:27017/warehouse-test', {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });

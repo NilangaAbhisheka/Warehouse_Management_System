@@ -31,12 +31,16 @@ import LiveSalesEntryPage from './pages/dashboard/LiveSalesEntryPage.jsx';
 import ProductReturnsPage from './pages/dashboard/ProductReturnsPage.jsx';
 import SalesHistoryPage from './pages/dashboard/SalesHistoryPage.jsx';
 import CustomerManagement from './pages/CustomerManagement.jsx';
+import BusinessOverviewPage from './pages/BusinessOverviewPage.jsx';
+import FinancialReport from './pages/FinancialReport.jsx';
 import NotFound from './pages/NotFound.jsx';
 import TruckLoadPage from './pages/dashboard/TruckLoadPage.jsx';
 import TruckLoadsListPage from './pages/dashboard/TruckLoadsListPage.jsx';
 import SalesRepTruckLoadsPage from './pages/dashboard/SalesRepTruckLoadsPage.jsx';
 import ReturnForm from './components/returns/ReturnForm';
 import ReturnDetails from './components/returns/ReturnDetails';
+import CalendarPage from './pages/dashboard/CalendarPage.jsx';
+import TaskBoardPage from './pages/dashboard/TaskBoardPage.jsx';
 import './App.css';
 
 const App = () => {
@@ -243,6 +247,38 @@ const App = () => {
                           element={
                             <PrivateRoute allowedRoles={['sales_rep']}>
                               <SalesRepTruckLoadsPage />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/business/overview" 
+                          element={
+                            <PrivateRoute allowedRoles={['owner', 'admin']}>
+                              <BusinessOverviewPage />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/business/financial-report" 
+                          element={
+                            <PrivateRoute allowedRoles={['owner', 'admin']}>
+                              <FinancialReport />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/calendar" 
+                          element={
+                            <PrivateRoute allowedRoles={['owner']}>
+                              <CalendarPage />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/tasks" 
+                          element={
+                            <PrivateRoute allowedRoles={['owner']}>
+                              <TaskBoardPage />
                             </PrivateRoute>
                           } 
                         />
