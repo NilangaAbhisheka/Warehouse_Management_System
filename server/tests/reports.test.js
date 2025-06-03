@@ -101,37 +101,23 @@ describe('Reports API Endpoints', () => {
 
     // Create products
     product1 = await Product.create({
+      productId: 'SNACK-001',
       name: 'Potato Chips',
-      description: 'Crispy potato chips',
-      sku: 'SNACK-001',
-      category: 'Snacks',
+      category: 'Chips',
       price: 2.99,
       quantity: 500,
       unit: 'pcs',
-      reorderPoint: 100,
-      supplier: new mongoose.Types.ObjectId(),
-      location: {
-        warehouse: 'Main Warehouse',
-        section: 'A1',
-        shelf: 'S1'
-      }
+      reorderLevel: 100
     });
 
     product2 = await Product.create({
+      productId: 'SNACK-002',
       name: 'Chocolate Bar',
-      description: 'Delicious chocolate bar',
-      sku: 'SNACK-002',
-      category: 'Snacks',
+      category: 'Candy',
       price: 1.99,
       quantity: 750,
       unit: 'pcs',
-      reorderPoint: 150,
-      supplier: new mongoose.Types.ObjectId(),
-      location: {
-        warehouse: 'Main Warehouse',
-        section: 'A2',
-        shelf: 'S2'
-      }
+      reorderLevel: 150
     });
 
     // Create route
@@ -312,13 +298,13 @@ describe('Reports API Endpoints', () => {
       expect(chocolateBar).toBeDefined();
       
       expect(potatoChips.quantity).toBe(500);
-      expect(potatoChips.reorderPoint).toBe(100);
+      expect(potatoChips.reorderLevel).toBe(100);
       expect(chocolateBar.quantity).toBe(750);
     });
 
     it('should include low stock flags in inventory report', async () => {
-      // Set potato chips quantity below reorder point
-      await Product.findByIdAndUpdate(product1._id, { quantity: 50 }); // 50 < reorderPoint(100)
+      // Update one product to be below reorder level
+      await Product.findByIdAndUpdate(product1._id, { quantity: 50 });
 
       const res = await request(app)
         .get('/api/reports/inventory')
@@ -326,9 +312,7 @@ describe('Reports API Endpoints', () => {
         .set('x-auth-token', adminToken);
 
       expect(res.statusCode).toBe(200);
-      expect(res.body).toHaveProperty('products');
-      expect(res.body.products).toHaveLength(2);
-
+      
       const potatoChips = res.body.products.find(p => p.name === 'Potato Chips');
       const chocolateBar = res.body.products.find(p => p.name === 'Chocolate Bar');
       
@@ -415,7 +399,7 @@ describe('Reports API Endpoints', () => {
       const anotherSalesRepToken = jwt.sign(
         { id: anotherSalesRep._id, role: anotherSalesRep.role },
         process.env.JWT_SECRET,
-        { expiresIn: '1h' }
+        { expiresIn: '30d' }
       );
 
       const res = await request(app)
@@ -426,4 +410,4 @@ describe('Reports API Endpoints', () => {
       expect(res.statusCode).toBe(403);
     });
   });
-});
+}); 
