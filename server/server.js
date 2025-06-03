@@ -28,7 +28,6 @@ if (!fs.existsSync(invoicesDir)) {
 
 // Connect to MongoDB
 if (process.env.NODE_ENV !== 'test') {
-  // Only connect to DB when not testing
   connectDB();
 }
 
@@ -37,8 +36,8 @@ const app = express();
 
 // CORS configuration
 const corsOptions = {
-  origin: process.env.NODE_ENV === 'production' 
-    ? process.env.CLIENT_URL 
+  origin: process.env.NODE_ENV === 'production'
+    ? process.env.CLIENT_URL
     : true, // Allow all origins in development
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'x-auth-token'],
@@ -50,11 +49,8 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Only use morgan logger in development
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
-  
-  // Track API performance for system monitoring
   app.use(trackApiPerformance);
 }
 
@@ -66,14 +62,14 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/sales', require('./routes/sales'));
+app.use('/api/orders', require('./routes/sales'));
 app.use('/api/system', require('./routes/system'));
 app.use('/api/trucks', require('./routes/trucks'));
 app.use('/api/routes', require('./routes/routes'));
 app.use('/api/truckloads', require('./routes/truckLoads'));
 app.use('/api/returns', require('./routes/returns'));
 app.use('/api/customers', require('./routes/customerRoutes'));
-app.use('/api/business', require('./routes/business'));
-app.use('/api/financial', require('./routes/financial'));
+app.use('/api/warehouse', require('./routes/warehouse')); // <-- from main branch
 
 // Serve static files from uploads directory
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -87,23 +83,22 @@ app.get('/api/test', (req, res) => {
 app.get('/api/test/db', async (req, res) => {
   try {
     const dbStatus = mongoose.connection.readyState;
-    res.json({ 
+    res.json({
       msg: 'Database check',
       status: dbStatus,
       connected: dbStatus === 1,
       host: mongoose.connection.host
     });
   } catch (err) {
-    res.status(500).json({ 
+    res.status(500).json({
       msg: 'Database check failed',
-      error: err.message 
+      error: err.message
     });
   }
 });
 
 // Serve static assets in production
 if (process.env.NODE_ENV === 'production') {
-  // Set static folder
   app.use(express.static(path.join(__dirname, '../client/build')));
 
   app.get('*', (req, res) => {
@@ -126,4 +121,4 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 // Export app for testing
-module.exports = app; 
+module.exports = app;

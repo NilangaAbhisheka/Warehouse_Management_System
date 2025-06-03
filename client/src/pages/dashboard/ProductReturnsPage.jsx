@@ -4,6 +4,8 @@ import { AuthContext } from '../../context/auth/AuthContext';
 import SalesRepSidebar from '../../components/layout/SalesRepSidebar';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { downloadReturnNote } from '../../services/returnService';
+import { toast } from 'react-toastify';
 import './ManagerDashboard.css';
 
 const ProductReturnsPage = () => {
@@ -38,6 +40,15 @@ const ProductReturnsPage = () => {
 
     fetchData();
   }, []);
+
+  const handleDownloadReturnNote = async (returnId) => {
+    try {
+      await downloadReturnNote(returnId);
+    } catch (error) {
+      toast.error('Error downloading return note');
+      console.error('Error downloading return note:', error);
+    }
+  };
 
   if (loading) {
     return (
@@ -119,13 +130,13 @@ const ProductReturnsPage = () => {
                     </thead>
                     <tbody>
                       {truckLoad.products.map(product => {
-                        const available = product.quantity - product.sold - product.returned;
+                        const available = product.quantity - product.sold;
                         return (
-                          <tr key={product.productId._id}>
-                            <td>{product.productId.name}</td>
-                            <td>{available} {product.productId.unit}</td>
-                            <td>{product.sold} {product.productId.unit}</td>
-                            <td>{product.returned} {product.productId.unit}</td>
+                          <tr key={product.productId?._id || product._id}>
+                            <td>{product.productId?.name || 'Unknown Product'}</td>
+                            <td>{available} {product.productId?.unit || 'units'}</td>
+                            <td>{product.sold} {product.productId?.unit || 'units'}</td>
+                            <td>{product.returned} {product.productId?.unit || 'units'}</td>
                             <td>
                               <Badge bg={available > 0 ? 'success' : 'danger'}>
                                 {available > 0 ? 'In Stock' : 'Out of Stock'}
@@ -163,9 +174,9 @@ const ProductReturnsPage = () => {
                       {todayReturns.map(returnItem => (
                         <tr key={returnItem._id}>
                           <td>{new Date(returnItem.createdAt).toLocaleTimeString()}</td>
-                          <td>{returnItem.customer?.shopName || 'N/A'}</td>
-                          <td>{returnItem.product.name}</td>
-                          <td>{returnItem.quantity} {returnItem.product.unit}</td>
+                          <td>{returnItem.customerId?.shopName || returnItem.customerId?.name || 'N/A'}</td>
+                          <td>{returnItem.productId?.name || 'Unknown Product'}</td>
+                          <td>{returnItem.quantity} {returnItem.productId?.unit || 'units'}</td>
                           <td>
                             <Button
                               variant="outline-primary"
@@ -178,9 +189,9 @@ const ProductReturnsPage = () => {
                             <Button
                               variant="outline-secondary"
                               size="sm"
-                              onClick={() => window.open(`/api/returns/return-note/${returnItem._id}`, '_blank')}
+                              onClick={() => handleDownloadReturnNote(returnItem._id)}
                             >
-                              View Return Note
+                              Download Return Note
                             </Button>
                           </td>
                         </tr>

@@ -36,3 +36,8 @@ coverage/
 *.lcov
 client/coverage/
 server/coverage/ 
+
+# Ignore uploads directory
+server/uploads/
+
+    

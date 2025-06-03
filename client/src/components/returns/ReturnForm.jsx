@@ -173,21 +173,26 @@ const ReturnForm = () => {
 
     try {
       setLoading(true);
-      // Transform the data to match the server's expected format
+      
+      // Send all products in a single request
       const returnData = {
-        customerId: formData.customerId,
         truckLoadId: currentTruckLoad.truckLoad._id,
-        productId: formData.returnedProducts[0].productId,
-        quantity: formData.returnedProducts[0].quantity,
-        reason: formData.returnedProducts[0].reason,
-        customReason: formData.returnedProducts[0].customReason || undefined
+        customerId: formData.customerId,
+        returnedProducts: formData.returnedProducts.map(product => ({
+          productId: product.productId,
+          quantity: Number(product.quantity),
+          reason: product.reason,
+          customReason: product.customReason || undefined
+        }))
       };
 
       const response = await createReturn(returnData);
-      toast.success('Return recorded successfully');
-      navigate(`/returns/${response._id}`);
+      
+      toast.success('Returns recorded successfully');
+      // Navigate to the returns page
+      navigate('/sales/returns');
     } catch (error) {
-      toast.error(error.message || 'Error recording return');
+      toast.error(error.message || 'Error recording returns');
     } finally {
       setLoading(false);
     }

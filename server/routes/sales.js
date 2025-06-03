@@ -19,6 +19,90 @@ const Customer = require('../models/Customer');
 // Protect all routes
 router.use(protect);
 
+// @route   POST api/sales/record-sale
+// @desc    Record a product sale
+// @access  Private (Sales Rep only)
+router.post('/record-sale', [
+  authorize('sales_rep'),
+  [
+    check('truckLoadId', 'Truck load ID is required').notEmpty(),
+    check('productId', 'Product ID is required').notEmpty(),
+    check('quantity', 'Quantity must be a positive number').isInt({ min: 1 }),
+    check('totalPrice', 'Total price must be a positive number').isFloat({ min: 0.01 })
+  ]
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  const { truckLoadId, productId, quantity, totalPrice, timestamp } = req.body;
+
+  try {
+    // Verify truck load exists and belongs to this sales rep
+    const truckLoad = await TruckLoad.findById(truckLoadId);
+    if (!truckLoad) {
+      return res.status(404).json({ msg: 'Truck load not found' });
+    }
+
+    if (truckLoad.salesRepId.toString() !== req.user.id) {
+      return res.status(403).json({ msg: 'Not authorized to record sales for this truck load' });
+    }
+
+    if (truckLoad.status !== 'in-progress') {
+      return res.status(400).json({ msg: 'Cannot record sales when truck load is not in progress' });
+    }
+
+    // Verify product assignment to this truck load
+    const productAssignment = await ProductAssignment.findOne({
+      truckLoadId,
+      productId
+    });
+
+    if (!productAssignment) {
+      return res.status(400).json({ msg: 'Product is not assigned to this truck load' });
+    }
+
+    // Calculate how many of this product are already sold
+    const existingSales = await SalesEntry.find({
+      truckLoadId,
+      productId
+    });
+
+    const totalSold = existingSales.reduce((total, sale) => total + sale.quantity, 0);
+
+    // Check if requested quantity exceeds available quantity
+    if (totalSold + quantity > productAssignment.quantity) {
+      return res.status(400).json({ 
+        msg: `Sale quantity exceeds available quantity. Available: ${productAssignment.quantity - totalSold}`
+      });
+    }
+
+    // Record the sale
+    const sale = new SalesEntry({
+      truckLoadId,
+      productId,
+      salesRepId: req.user.id,
+      quantity,
+      totalPrice,
+      timestamp: timestamp || new Date(),
+      date: new Date()
+    });
+
+    const savedSale = await sale.save();
+
+    // Update product inventory
+    const product = await Product.findById(productId);
+    product.quantity -= quantity;
+    await product.save();
+
+    return res.status(201).json(savedSale);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server Error');
+  }
+});
+
 // @route   GET api/sales/today-assignment
 // @desc    Get today's truck, route and load assignment for a sales rep
 // @access  Private (Sales Rep only)
@@ -395,7 +479,7 @@ router.get('/entries/today', authorize('sales_rep'), async (req, res) => {
       return res.json([]);
     }
     
-    // Get today's sales entries
+    // Get today's sales entries with populated customer and product data
     const salesEntries = await SalesEntry.find({
       truckLoadId: truckLoad._id,
       salesRepId: req.user.id,
@@ -403,7 +487,10 @@ router.get('/entries/today', authorize('sales_rep'), async (req, res) => {
         $gte: today,
         $lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
       }
-    }).populate('productId').sort({ timestamp: -1 });
+    })
+    .populate('productId')
+    .populate('customerId', 'shopName name')
+    .sort({ timestamp: -1 });
     
     return res.json(salesEntries);
     
@@ -694,8 +781,8 @@ router.get('/history', authorize('sales_rep'), async (req, res) => {
 
 // @route   GET api/sales/invoice/:invoiceNumber
 // @desc    Get invoice for a sale
-// @access  Private (Sales Rep only)
-router.get('/invoice/:invoiceNumber', authorize('sales_rep'), async (req, res) => {
+// @access  Private (Sales Rep, Manager, Owner)
+router.get('/invoice/:invoiceNumber', authorize('sales_rep', 'manager', 'owner'), async (req, res) => {
   try {
     const { invoiceNumber } = req.params;
     
@@ -708,8 +795,10 @@ router.get('/invoice/:invoiceNumber', authorize('sales_rep'), async (req, res) =
       return res.status(404).json({ msg: 'Invoice not found' });
     }
     
-    // Check if invoice belongs to this sales rep
-    if (invoiceGroup.salesRepId._id.toString() !== req.user.id) {
+    // Check if user is authorized to access this invoice
+    // Managers and owners can access all invoices
+    // Sales reps can only access their own invoices
+    if (req.user.role === 'sales_rep' && invoiceGroup.salesRepId._id.toString() !== req.user.id) {
       return res.status(401).json({ msg: 'Not authorized to access this invoice' });
     }
     
@@ -941,6 +1030,69 @@ router.post('/entries/bulk', [
   } catch (err) {
     console.error('Bulk sales error:', err);
     res.status(500).json({ msg: err.message });
+  }
+});
+
+// @route   GET api/orders/recent
+// @desc    Get recent orders for the dashboard
+// @access  Private (warehouse_manager, admin)
+router.get('/recent', authorize('warehouse_manager', 'admin'), async (req, res) => {
+  try {
+    // Get recent sales entries with populated data
+    const recentOrders = await SalesEntry.find()
+      .populate({
+        path: 'customerId',
+        model: 'Customer',
+        select: 'shopName'
+      })
+      .populate('productId', 'name price')
+      .populate('salesRepId', 'name')
+      .sort({ createdAt: -1 })
+      .limit(50);
+
+    // Group orders by invoice group
+    const orderMap = new Map();
+    recentOrders.forEach(order => {
+      // Use invoiceGroup as the key, or if not available, use invoiceId
+      const key = order.invoiceGroup || order.invoiceId;
+      if (!key) return; // Skip if no invoice group or ID
+
+      // Create a unique key by combining invoice ID and timestamp
+      const uniqueKey = `${key.toString()}-${order.createdAt.getTime()}`;
+
+      if (!orderMap.has(uniqueKey)) {
+        orderMap.set(uniqueKey, {
+          _id: uniqueKey,
+          orderNumber: order.invoiceNumber || `INV-${key.toString().slice(-6)}`,
+          customer: {
+            name: order.customerId && order.customerId.shopName ? order.customerId.shopName : 'Unknown Customer'
+          },
+          createdAt: order.createdAt,
+          total: 0,
+          products: []
+        });
+      }
+      const orderGroup = orderMap.get(uniqueKey);
+      orderGroup.total += order.totalPrice;
+      orderGroup.products.push({
+        name: order.productId ? order.productId.name : 'Unknown Product',
+        quantity: order.quantity,
+        price: order.totalPrice
+      });
+    });
+
+    // Convert map to array and sort by date
+    const formattedOrders = Array.from(orderMap.values())
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 5);
+
+    // Log the response for debugging
+    console.log('Formatted orders:', JSON.stringify(formattedOrders, null, 2));
+
+    res.json(formattedOrders);
+  } catch (err) {
+    console.error('Error fetching recent orders:', err);
+    res.status(500).json({ message: 'Server Error' });
   }
 });
 
