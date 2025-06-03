@@ -58,6 +58,13 @@ describe('Reports API Endpoints', () => {
     await DailyReport.deleteMany({});
     await Customer.deleteMany({});
 
+    // Drop old productId index if it exists
+    try {
+      await Product.collection.dropIndex('productId_1');
+    } catch (error) {
+      // Ignore error if index doesn't exist
+    }
+
     // Create users
     admin = await User.create({
       name: 'Admin User',
@@ -101,23 +108,37 @@ describe('Reports API Endpoints', () => {
 
     // Create products
     product1 = await Product.create({
-      productId: 'SNACK-001',
       name: 'Potato Chips',
-      category: 'Chips',
+      description: 'Classic salted potato chips',
+      sku: 'SNACK-001',
+      category: 'Snacks',
       price: 2.99,
       quantity: 500,
       unit: 'pcs',
-      reorderLevel: 100
+      reorderPoint: 100,
+      supplier: new mongoose.Types.ObjectId(),
+      location: {
+        warehouse: 'Main Warehouse',
+        section: 'A',
+        shelf: '1'
+      }
     });
 
     product2 = await Product.create({
-      productId: 'SNACK-002',
       name: 'Chocolate Bar',
-      category: 'Candy',
+      description: 'Milk chocolate bar',
+      sku: 'SNACK-002',
+      category: 'Snacks',
       price: 1.99,
       quantity: 750,
       unit: 'pcs',
-      reorderLevel: 150
+      reorderPoint: 150,
+      supplier: new mongoose.Types.ObjectId(),
+      location: {
+        warehouse: 'Main Warehouse',
+        section: 'A',
+        shelf: '2'
+      }
     });
 
     // Create route
@@ -298,7 +319,7 @@ describe('Reports API Endpoints', () => {
       expect(chocolateBar).toBeDefined();
       
       expect(potatoChips.quantity).toBe(500);
-      expect(potatoChips.reorderLevel).toBe(100);
+      expect(potatoChips.reorderPoint).toBe(100);
       expect(chocolateBar.quantity).toBe(750);
     });
 
