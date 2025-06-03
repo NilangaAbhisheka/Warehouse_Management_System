@@ -11,6 +11,11 @@ const ProductReturnSchema = new mongoose.Schema({
     ref: 'Product',
     required: [true, 'Please provide a product ID']
   },
+  customerId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Customer',
+    required: [true, 'Please provide a customer ID']
+  },
   salesRepId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -23,16 +28,35 @@ const ProductReturnSchema = new mongoose.Schema({
   },
   reason: {
     type: String,
-    enum: ['damaged', 'expired', 'excess'],
+    enum: ['damaged', 'expired', 'rejected', 'other'],
     required: [true, 'Please provide a reason for the return']
   },
-  timestamp: {
-    type: Date,
-    default: Date.now
+  customReason: {
+    type: String,
+    required: function() {
+      return this.reason === 'other';
+    }
+  },
+  invoiceNumber: {
+    type: String,
+    unique: true,
+    required: true,
+    default: function() {
+      const timestamp = Date.now();
+      const randomNum = Math.floor(Math.random() * 1000);
+      return `RET-${timestamp}-${randomNum}`;
+    }
+  },
+  invoicePath: {
+    type: String
+  },
+  status: {
+    type: String,
+    enum: ['pending', 'processed', 'cancelled'],
+    default: 'pending'
   },
   date: {
     type: Date,
-    required: [true, 'Please provide a date for the product return'],
     default: Date.now
   },
   createdAt: {

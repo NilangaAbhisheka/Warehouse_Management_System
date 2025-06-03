@@ -28,7 +28,16 @@ dist-ssr
 .env.local
 .env.development.local
 .env.test.local
-.env.production.local 
+.env.production.local
 
-# Ignore all files in the client/src/uploads directory
-server/uploads/*
+# Test coverage
+coverage/
+.coverage
+*.lcov
+client/coverage/
+server/coverage/ 
+
+# Ignore uploads directory
+server/uploads/
+
+    
