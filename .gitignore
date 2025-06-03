@@ -29,3 +29,6 @@ dist-ssr
 .env.development.local
 .env.test.local
 .env.production.local 
+
+# Ignore all files in the client/src/uploads directory
+server/uploads/*
