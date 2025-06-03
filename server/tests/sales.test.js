@@ -77,13 +77,13 @@ describe('Sales API Endpoints', () => {
     salesRepToken = jwt.sign(
       { id: salesRep._id, role: salesRep.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     managerToken = jwt.sign(
       { id: manager._id, role: manager.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     // Create customer
@@ -105,13 +105,20 @@ describe('Sales API Endpoints', () => {
 
     // Create product
     product = await Product.create({
-      productId: 'PROD-001',
       name: 'Test Snack',
-      category: 'Chips',
+      description: 'A delicious test snack',
+      sku: 'PROD-001',
+      category: 'Snacks',
       price: 2.99,
       quantity: 1000,
       unit: 'pcs',
-      reorderLevel: 100
+      reorderPoint: 100,
+      supplier: new mongoose.Types.ObjectId(), // Mock supplier ID
+      location: {
+        warehouse: 'Main Warehouse',
+        section: 'A1',
+        shelf: 'S1'
+      }
     });
 
     // Create route

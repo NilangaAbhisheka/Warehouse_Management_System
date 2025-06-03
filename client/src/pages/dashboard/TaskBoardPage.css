@@ -1,0 +1,65 @@
+.task-board-page .card {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.task-column {
+  min-height: 500px;
+  background-color: #f8f9fa;
+  padding: 1rem;
+}
+
+.task-card {
+  background-color: white;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+  cursor: grab;
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-card .card-body {
+  padding: 1rem;
+}
+
+.task-card .card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.task-card .card-text {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 1rem;
+}
+
+.task-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.todo-header {
+  border-bottom: 3px solid #ffc107;
+}
+
+.inProgress-header {
+  border-bottom: 3px solid #17a2b8;
+}
+
+.completed-header {
+  border-bottom: 3px solid #28a745;
+}
+
+.task-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.badge {
+  font-weight: 500;
+  padding: 0.4em 0.6em;
+} 

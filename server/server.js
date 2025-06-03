@@ -6,6 +6,7 @@ const fs = require('fs');
 const connectDB = require('./config/db');
 const dotenv = require('dotenv');
 const trackApiPerformance = require('./middleware/performance');
+const mongoose = require('mongoose');
 
 // Load environment variables
 dotenv.config();
@@ -38,7 +39,7 @@ const app = express();
 const corsOptions = {
   origin: process.env.NODE_ENV === 'production' 
     ? process.env.CLIENT_URL 
-    : ['http://localhost:3000', 'http://localhost:5173'],
+    : true, // Allow all origins in development
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'x-auth-token'],
   credentials: true
@@ -71,6 +72,8 @@ app.use('/api/routes', require('./routes/routes'));
 app.use('/api/truckloads', require('./routes/truckLoads'));
 app.use('/api/returns', require('./routes/returns'));
 app.use('/api/customers', require('./routes/customerRoutes'));
+app.use('/api/business', require('./routes/business'));
+app.use('/api/financial', require('./routes/financial'));
 
 // Serve static files from uploads directory
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -78,6 +81,24 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // Test route to verify API is accessible
 app.get('/api/test', (req, res) => {
   res.json({ msg: 'API is working' });
+});
+
+// Test route to verify database connection
+app.get('/api/test/db', async (req, res) => {
+  try {
+    const dbStatus = mongoose.connection.readyState;
+    res.json({ 
+      msg: 'Database check',
+      status: dbStatus,
+      connected: dbStatus === 1,
+      host: mongoose.connection.host
+    });
+  } catch (err) {
+    res.status(500).json({ 
+      msg: 'Database check failed',
+      error: err.message 
+    });
+  }
 });
 
 // Serve static assets in production
@@ -92,11 +113,15 @@ if (process.env.NODE_ENV === 'production') {
 
 // Initialize PORT
 const PORT = process.env.PORT || 5000;
+const HOST = '127.0.0.1';
 
 // Start server if not in test mode
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`Server running on http://${HOST}:${PORT}`);
+  }).on('error', (err) => {
+    console.error('Server failed to start:', err);
+    process.exit(1);
   });
 }
 

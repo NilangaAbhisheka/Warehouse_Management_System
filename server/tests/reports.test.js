@@ -84,40 +84,54 @@ describe('Reports API Endpoints', () => {
     adminToken = jwt.sign(
       { id: admin._id, role: admin.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     ownerToken = jwt.sign(
       { id: owner._id, role: owner.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     salesRepToken = jwt.sign(
       { id: salesRep._id, role: salesRep.role },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     );
 
     // Create products
     product1 = await Product.create({
-      productId: 'SNACK-001',
       name: 'Potato Chips',
-      category: 'Chips',
+      description: 'Crispy potato chips',
+      sku: 'SNACK-001',
+      category: 'Snacks',
       price: 2.99,
       quantity: 500,
       unit: 'pcs',
-      reorderLevel: 100
+      reorderPoint: 100,
+      supplier: new mongoose.Types.ObjectId(),
+      location: {
+        warehouse: 'Main Warehouse',
+        section: 'A1',
+        shelf: 'S1'
+      }
     });
 
     product2 = await Product.create({
-      productId: 'SNACK-002',
       name: 'Chocolate Bar',
-      category: 'Candy',
+      description: 'Delicious chocolate bar',
+      sku: 'SNACK-002',
+      category: 'Snacks',
       price: 1.99,
       quantity: 750,
       unit: 'pcs',
-      reorderLevel: 150
+      reorderPoint: 150,
+      supplier: new mongoose.Types.ObjectId(),
+      location: {
+        warehouse: 'Main Warehouse',
+        section: 'A2',
+        shelf: 'S2'
+      }
     });
 
     // Create route
@@ -298,13 +312,13 @@ describe('Reports API Endpoints', () => {
       expect(chocolateBar).toBeDefined();
       
       expect(potatoChips.quantity).toBe(500);
-      expect(potatoChips.reorderLevel).toBe(100);
+      expect(potatoChips.reorderPoint).toBe(100);
       expect(chocolateBar.quantity).toBe(750);
     });
 
     it('should include low stock flags in inventory report', async () => {
-      // Update one product to be below reorder level
-      await Product.findByIdAndUpdate(product1._id, { quantity: 50 });
+      // Set potato chips quantity below reorder point
+      await Product.findByIdAndUpdate(product1._id, { quantity: 50 }); // 50 < reorderPoint(100)
 
       const res = await request(app)
         .get('/api/reports/inventory')
@@ -312,7 +326,9 @@ describe('Reports API Endpoints', () => {
         .set('x-auth-token', adminToken);
 
       expect(res.statusCode).toBe(200);
-      
+      expect(res.body).toHaveProperty('products');
+      expect(res.body.products).toHaveLength(2);
+
       const potatoChips = res.body.products.find(p => p.name === 'Potato Chips');
       const chocolateBar = res.body.products.find(p => p.name === 'Chocolate Bar');
       
@@ -410,4 +426,4 @@ describe('Reports API Endpoints', () => {
       expect(res.statusCode).toBe(403);
     });
   });
-}); 
+});

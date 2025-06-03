@@ -117,13 +117,8 @@ router.get('/inventory', authorize('admin', 'owner', 'warehouse_manager'), async
     // Get all products with inventory information
     const products = await Product.find();
 
-    // Add low stock flag to each product
-    const productsWithStatus = products.map(product => {
-      return {
-        ...product.toObject(),
-        isLowStock: product.quantity <= product.reorderLevel
-      };
-    });
+    // Convert to plain objects with virtuals
+    const productsWithStatus = products.map(product => product.toObject({ virtuals: true }));
 
     return res.json({ products: productsWithStatus });
   } catch (err) {
