@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Table, Accordion, Alert, Spinner, Badge } from 'react-bootstrap';
 import { format } from 'date-fns';
 import SalesRepSidebar from '../../components/layout/SalesRepSidebar';
-import axios from 'axios';
+import axios from '../../utils/axios';
 import './ManagerDashboard.css';
 
 const SalesHistoryPage = () => {
@@ -31,6 +31,31 @@ const SalesHistoryPage = () => {
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return format(date, 'MMMM dd, yyyy');
+  };
+
+  // Group sales by invoice
+  const groupSalesByInvoice = (entries) => {
+    const invoiceGroups = {};
+    entries.forEach(sale => {
+      const invoiceKey = sale.invoiceId || sale._id;
+      if (!invoiceGroups[invoiceKey]) {
+        invoiceGroups[invoiceKey] = {
+          invoiceId: invoiceKey,
+          customer: sale.customerId?.shopName || 'Unknown Customer',
+          timestamp: sale.date,
+          total: 0,
+          products: []
+        };
+      }
+      invoiceGroups[invoiceKey].total += sale.totalPrice;
+      invoiceGroups[invoiceKey].products.push({
+        name: sale.productId?.name || 'Unknown Product',
+        quantity: sale.quantity,
+        unit: sale.productId?.unit || 'units',
+        price: sale.totalPrice
+      });
+    });
+    return Object.values(invoiceGroups);
   };
 
   if (loading) {
@@ -77,16 +102,16 @@ const SalesHistoryPage = () => {
                       <thead>
                         <tr>
                           <th>Date</th>
-                          <th>Products Sold</th>
                           <th>Total Sales</th>
+                          <th>Total Products</th>
                         </tr>
                       </thead>
                       <tbody>
                         {salesHistory.map((day, index) => (
                           <tr key={index}>
                             <td>{formatDate(day.date)}</td>
-                            <td>{day.totalQuantity}</td>
                             <td>${day.totalSales.toFixed(2)}</td>
+                            <td>{day.totalQuantity}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -109,26 +134,46 @@ const SalesHistoryPage = () => {
                         </div>
                       </Accordion.Header>
                       <Accordion.Body>
-                        <Table striped hover responsive>
-                          <thead>
-                            <tr>
-                              <th>Time</th>
-                              <th>Product</th>
-                              <th>Quantity</th>
-                              <th>Total Price</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {day.entries.map((sale) => (
-                              <tr key={sale._id}>
-                                <td>{new Date(sale.date).toLocaleTimeString()}</td>
-                                <td>{sale.productId.name}</td>
-                                <td>{sale.quantity} {sale.productId.unit}</td>
-                                <td>${sale.totalPrice.toFixed(2)}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </Table>
+                        {groupSalesByInvoice(day.entries).map((invoice, invIndex) => (
+                          <Card key={invIndex} className="mb-3">
+                            <Card.Header className="bg-light">
+                              <div className="d-flex justify-content-between align-items-center">
+                                <div>
+                                  <strong>Invoice #{invoice.invoiceId}</strong>
+                                  <span className="ms-3 text-muted">{invoice.customer}</span>
+                                </div>
+                                <div>
+                                  <Badge bg="info">
+                                    {new Date(invoice.timestamp).toLocaleTimeString()}
+                                  </Badge>
+                                  <Badge bg="success" className="ms-2">
+                                    ${invoice.total.toFixed(2)}
+                                  </Badge>
+                                </div>
+                              </div>
+                            </Card.Header>
+                            <Card.Body>
+                              <Table striped hover responsive size="sm">
+                                <thead>
+                                  <tr>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Total Price</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {invoice.products.map((product, prodIndex) => (
+                                    <tr key={prodIndex}>
+                                      <td>{product.name}</td>
+                                      <td>{product.quantity} {product.unit}</td>
+                                      <td>${product.price.toFixed(2)}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </Table>
+                            </Card.Body>
+                          </Card>
+                        ))}
                       </Accordion.Body>
                     </Accordion.Item>
                   ))}
