@@ -3,6 +3,7 @@ import { AuthContext } from '../../context/auth/AuthContext';
 import { Container, Row, Col, Card, Button, Alert, Badge, Spinner, Modal, Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import SalesRepSidebar from '../../components/layout/SalesRepSidebar';
+import MapView from '../../components/dashboard/MapView';
 import axios from 'axios';
 import './ManagerDashboard.css';
 
@@ -139,93 +140,90 @@ const SalesRepDashboard = () => {
                   <h5 className="mb-0">Today's Assigned Route & Truck</h5>
                 </Card.Header>
                 <Card.Body>
-                  {todayAssignment ? (
-                    <div className="d-flex justify-content-between align-items-center">
-                      <div>
-                        <h6><strong>Truck:</strong> {todayAssignment.truck?.truckNumber || 'Not Assigned'}</h6>
-                        <h6><strong>Route:</strong> {todayAssignment.route?.name || 'Not Assigned'}</h6>
-                        <Link to="/products/out" className="btn btn-sm btn-outline-primary mt-2">
-                          View Products Out <Badge bg="secondary">{salesSummary.productsOut} items</Badge>
-                        </Link>
-                      </div>
-                      <div>
-                        {!salesDayStarted && !salesDayEnded ? (
-                          <Button 
-                            variant="success" 
-                            size="lg"
-                            onClick={handleStartDay}
-                            disabled={!todayAssignment.truck || !todayAssignment.route}
-                          >
-                            <i className="fas fa-play me-2"></i> Start Sales Day
-                          </Button>
-                        ) : salesDayStarted && !salesDayEnded ? (
-                          <Button 
-                            variant="danger" 
-                            size="lg"
-                            onClick={handleEndDay}
-                          >
-                            <i className="fas fa-stop me-2"></i> End Sales Day
-                          </Button>
-                        ) : (
-                          <div>
-                            <Badge bg="success" className="p-3 mb-2 d-block">Sales Day Completed</Badge>
-                            <Button 
-                              variant="outline-secondary" 
-                              size="sm"
-                              onClick={handleStartDay}
-                              className="mt-2"
-                            >
-                              Restart Sales Day (Dev Mode)
-                            </Button>
-                          </div>
-                        )}
-                      </div>
+                  <div className="d-flex justify-content-between align-items-center">
+                    <div>
+                      <h6><strong>Truck:</strong> {todayAssignment.truck?.truckNumber || 'Not Assigned'}</h6>
+                      <h6><strong>Route:</strong> {todayAssignment.route?.name || 'Not Assigned'}</h6>
+                      <Link to="/products/out" className="btn btn-sm btn-outline-primary mt-2">
+                        View Products Out <Badge bg="secondary">{salesSummary.productsOut} items</Badge>
+                      </Link>
                     </div>
-                  ) : (
-                    <Alert variant="warning">
-                      No assignments for today. Please contact your manager.
-                    </Alert>
-                  )}
+                    <div>
+                      {!salesDayStarted && !salesDayEnded ? (
+                        <Button 
+                          variant="success" 
+                          size="lg"
+                          onClick={handleStartDay}
+                          disabled={!todayAssignment.truck || !todayAssignment.route}
+                        >
+                          <i className="fas fa-play me-2"></i> Start Sales Day
+                        </Button>
+                      ) : salesDayStarted && !salesDayEnded ? (
+                        <Button 
+                          variant="danger" 
+                          size="lg"
+                          onClick={handleEndDay}
+                        >
+                          <i className="fas fa-stop me-2"></i> End Sales Day
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
                 </Card.Body>
               </Card>
             </Col>
           </Row>
 
+          {/* Route Map Section */}
+          {todayAssignment?.route && (
+            <Row className="mb-4">
+              <Col>
+                <Card>
+                  <Card.Header className="bg-primary text-white">
+                    <h5 className="mb-0">Assigned Route Map</h5>
+                  </Card.Header>
+                  <Card.Body>
+                    <MapView 
+                      routeData={todayAssignment.route}
+                      completedRouteData={salesDayEnded ? todayAssignment.route : null}
+                    />
+                  </Card.Body>
+                </Card>
+              </Col>
+            </Row>
+          )}
+
           {/* Sales Summary Section */}
           <Row className="mb-4">
             <Col>
               <Card>
-                <Card.Header className="bg-info text-white">
-                  <h5 className="mb-0">Sales Summary</h5>
+                <Card.Header className="bg-primary text-white">
+                  <h5 className="mb-0">Today's Sales Summary</h5>
                 </Card.Header>
                 <Card.Body>
                   <Row>
-                    <Col md={3} className="mb-3 mb-md-0">
-                      <div className="text-center p-3 border rounded">
-                        <i className="fas fa-boxes fa-2x mb-2 text-primary"></i>
-                        <h4>{salesSummary.productsOut}</h4>
-                        <p className="mb-0">Products Out</p>
-                      </div>
-                    </Col>
-                    <Col md={3} className="mb-3 mb-md-0">
-                      <div className="text-center p-3 border rounded">
-                        <i className="fas fa-shopping-cart fa-2x mb-2 text-success"></i>
-                        <h4>{salesSummary.productsSold}</h4>
-                        <p className="mb-0">Products Sold</p>
-                      </div>
-                    </Col>
-                    <Col md={3} className="mb-3 mb-md-0">
-                      <div className="text-center p-3 border rounded">
-                        <i className="fas fa-undo-alt fa-2x mb-2 text-warning"></i>
-                        <h4>{salesSummary.productsReturned}</h4>
-                        <p className="mb-0">Products Returned</p>
+                    <Col md={3}>
+                      <div className="text-center">
+                        <h6>Products Out</h6>
+                        <h3>{salesSummary.productsOut}</h3>
                       </div>
                     </Col>
                     <Col md={3}>
-                      <div className="text-center p-3 border rounded">
-                        <i className="fas fa-percentage fa-2x mb-2 text-danger"></i>
-                        <h4>{salesSummary.returnPercentage}%</h4>
-                        <p className="mb-0">Return Percentage</p>
+                      <div className="text-center">
+                        <h6>Products Sold</h6>
+                        <h3>{salesSummary.productsSold}</h3>
+                      </div>
+                    </Col>
+                    <Col md={3}>
+                      <div className="text-center">
+                        <h6>Products Returned</h6>
+                        <h3>{salesSummary.productsReturned}</h3>
+                      </div>
+                    </Col>
+                    <Col md={3}>
+                      <div className="text-center">
+                        <h6>Return Rate</h6>
+                        <h3>{salesSummary.returnPercentage}%</h3>
                       </div>
                     </Col>
                   </Row>
@@ -271,101 +269,43 @@ const SalesRepDashboard = () => {
               </Card>
             </Col>
           </Row>
-
-          {/* Sales Summary Modal */}
-          <Modal
-            show={showSummaryModal}
-            onHide={handleCloseSummaryModal}
-            size="lg"
-            centered
-          >
-            <Modal.Header closeButton>
-              <Modal.Title>Sales Day Summary</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-              {endDaySummary && (
-                <div>
-                  <Alert variant="success">
-                    <h4>Sales Day Completed!</h4>
-                    <p>Here's a summary of your sales for the day:</p>
-                  </Alert>
-                  
-                  <Row className="mb-4">
-                    <Col md={6}>
-                      <h5>Route Information</h5>
-                      <p><strong>Route:</strong> {endDaySummary.route?.name}</p>
-                      <p><strong>Truck:</strong> {endDaySummary.truck}</p>
-                      <p><strong>Date:</strong> {new Date(endDaySummary.date).toLocaleDateString()}</p>
-                    </Col>
-                    
-                    <Col md={6}>
-                      <h5>Sales Statistics</h5>
-                      <p><strong>Products Out:</strong> {endDaySummary.productsOut}</p>
-                      <p><strong>Products Sold:</strong> {endDaySummary.productsSold}</p>
-                      <p><strong>Products Returned:</strong> {endDaySummary.productsReturned}</p>
-                      <p><strong>Return Rate:</strong> {endDaySummary.returnPercentage}%</p>
-                      <p><strong>Total Revenue:</strong> ${endDaySummary.totalRevenue.toFixed(2)}</p>
-                    </Col>
-                  </Row>
-                  
-                  <h5 className="mb-3">Sales by Product</h5>
-                  <Table striped bordered hover responsive className="mb-4">
-                    <thead>
-                      <tr>
-                        <th>Product</th>
-                        <th>Category</th>
-                        <th>Quantity Sold</th>
-                        <th>Revenue</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {endDaySummary.salesByProduct.map((product, index) => (
-                        <tr key={index}>
-                          <td>{product.productName}</td>
-                          <td>{product.productCategory}</td>
-                          <td>{product.quantity} {product.productUnit}</td>
-                          <td>${product.revenue.toFixed(2)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table>
-                  
-                  <h5 className="mb-3">Returns by Reason</h5>
-                  <Table striped bordered hover responsive>
-                    <thead>
-                      <tr>
-                        <th>Reason</th>
-                        <th>Quantity</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>Damaged</td>
-                        <td>{endDaySummary.returnsByReason.damaged}</td>
-                      </tr>
-                      <tr>
-                        <td>Expired</td>
-                        <td>{endDaySummary.returnsByReason.expired}</td>
-                      </tr>
-                      <tr>
-                        <td>Excess</td>
-                        <td>{endDaySummary.returnsByReason.excess}</td>
-                      </tr>
-                    </tbody>
-                  </Table>
-                </div>
-              )}
-            </Modal.Body>
-            <Modal.Footer>
-              <Button variant="primary" onClick={handleCloseSummaryModal}>
-                Close
-              </Button>
-              <Link to="/sales/history" className="btn btn-success">
-                View Sales History
-              </Link>
-            </Modal.Footer>
-          </Modal>
         </Container>
+
+        {/* End of Day Summary Modal */}
+        <Modal show={showSummaryModal} onHide={handleCloseSummaryModal}>
+          <Modal.Header closeButton>
+            <Modal.Title>End of Day Summary</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            {endDaySummary && (
+              <Table striped bordered hover>
+                <tbody>
+                  <tr>
+                    <td>Total Products Out</td>
+                    <td>{endDaySummary.productsOut}</td>
+                  </tr>
+                  <tr>
+                    <td>Total Products Sold</td>
+                    <td>{endDaySummary.productsSold}</td>
+                  </tr>
+                  <tr>
+                    <td>Total Products Returned</td>
+                    <td>{endDaySummary.productsReturned}</td>
+                  </tr>
+                  <tr>
+                    <td>Return Rate</td>
+                    <td>{endDaySummary.returnPercentage}%</td>
+                  </tr>
+                </tbody>
+              </Table>
+            )}
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={handleCloseSummaryModal}>
+              Close
+            </Button>
+          </Modal.Footer>
+        </Modal>
       </div>
     </div>
   );

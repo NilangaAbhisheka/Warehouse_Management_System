@@ -53,8 +53,8 @@ UserSchema.pre('save', async function(next) {
 UserSchema.methods.getSignedJwtToken = function() {
   return jwt.sign(
     { id: this._id, role: this.role },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN }
+    process.env.JWT_SECRET || 'your_jwt_secret_key_here',
+    { expiresIn: process.env.JWT_EXPIRES_IN || '30d' }
   );
 };
 

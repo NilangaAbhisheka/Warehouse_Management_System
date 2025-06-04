@@ -48,6 +48,7 @@ const CustomerManagement = () => {
     contactNumber1: '',
     contactNumber2: '',
     location: {
+      type: 'Point',
       coordinates: [0, 0]
     },
     address: {
@@ -79,6 +80,7 @@ const CustomerManagement = () => {
         contactNumber1: '',
         contactNumber2: '',
         location: {
+          type: 'Point',
           coordinates: [0, 0]
         },
         address: {
@@ -253,9 +255,7 @@ const CustomerManagement = () => {
                   fullWidth
                   label="Shop Name"
                   value={formData.shopName}
-                  onChange={(e) =>
-                    setFormData({ ...formData, shopName: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, shopName: e.target.value })}
                   required
                 />
               </Grid>
@@ -264,9 +264,7 @@ const CustomerManagement = () => {
                   fullWidth
                   label="Customer ID"
                   value={formData.customerId}
-                  onChange={(e) =>
-                    setFormData({ ...formData, customerId: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, customerId: e.target.value })}
                   required
                 />
               </Grid>
@@ -417,6 +415,40 @@ const CustomerManagement = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, notes: e.target.value })
                   }
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  fullWidth
+                  label="Longitude"
+                  type="number"
+                  value={formData.location.coordinates[0]}
+                  onChange={(e) => setFormData({
+                    ...formData,
+                    location: {
+                      ...formData.location,
+                      coordinates: [parseFloat(e.target.value), formData.location.coordinates[1]]
+                    }
+                  })}
+                  required
+                  inputProps={{ step: "0.000001" }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  fullWidth
+                  label="Latitude"
+                  type="number"
+                  value={formData.location.coordinates[1]}
+                  onChange={(e) => setFormData({
+                    ...formData,
+                    location: {
+                      ...formData.location,
+                      coordinates: [formData.location.coordinates[0], parseFloat(e.target.value)]
+                    }
+                  })}
+                  required
+                  inputProps={{ step: "0.000001" }}
                 />
               </Grid>
             </Grid>
