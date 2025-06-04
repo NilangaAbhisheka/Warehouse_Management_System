@@ -7,6 +7,7 @@
 - Password change functionality
 - Session management with JWT
 - User deactivation/reactivation
+- Secure JWT token management with configurable expiration
 
 ## 2. Inventory Management
 - Real-time inventory tracking
@@ -44,6 +45,8 @@
 - Basic customer relationship management
 - Basic dynamic pricing
 - Basic sales quota management
+- Customer location tracking with coordinates
+- Customer shop visualization on maps
 
 ## 5. Route Management
 - Route creation and assignment
@@ -56,6 +59,11 @@
 - Route performance reporting
 - Basic route optimization
 - Basic route efficiency analytics
+- Interactive route visualization on maps
+- Real-time route progress tracking
+- Customer location integration with routes
+- Route path visualization with start/end points
+- Waypoint visualization with customer details
 
 ## 6. Dashboard System
 - Role-specific dashboards
@@ -67,6 +75,10 @@
 - Daily activity summaries
 - Basic customizable widgets
 - Basic data visualization
+- Interactive map views for routes
+- Customer location visualization
+- Route progress tracking
+- Sales rep route assignment view
 
 ## 7. System Monitoring & Logs
 - Activity logging
@@ -77,6 +89,8 @@
 - Database backup management
 - Basic real-time alerts
 - Basic performance monitoring
+- Login attempt tracking
+- User activity logging with IP tracking
 
 ## 8. Reports & Analytics
 - Daily sales reports
@@ -88,6 +102,9 @@
 - System performance reports
 - PDF report generation
 - Excel export functionality
+- Route efficiency reports
+- Customer visit analytics
+- Sales territory analysis
 
 ## 9. Mobile Support
 - Responsive web interface
@@ -96,6 +113,8 @@
 - Simplified mobile views
 - Basic offline functionality
 - Basic mobile data entry
+- Mobile-friendly map views
+- Touch-optimized route visualization
 
 ## 10. System Administration
 - User management
@@ -107,6 +126,7 @@
 - Performance metric tracking
 - Basic permission management
 - Basic password policy
+- JWT token management
 
 ## 11. API Endpoints
 - Authentication endpoints
@@ -117,6 +137,8 @@
 - Route management endpoints
 - System monitoring endpoints
 - Report generation endpoints
+- Customer location endpoints
+- Route visualization endpoints
 
 ## 12. Security Features
 - JWT-based authentication
@@ -127,6 +149,8 @@
 - System health monitoring
 - CORS protection
 - Input validation
+- Secure token management
+- Login attempt tracking
 
 ## 13. Data Management
 - Real-time data updates
@@ -136,6 +160,9 @@
 - Data filtering and search
 - Historical data tracking
 - Basic data analytics
+- Geospatial data management
+- Customer location data
+- Route coordinate tracking
 
 ## 14. Business Intelligence
 - Sales analytics
@@ -146,6 +173,9 @@
 - Revenue tracking
 - Performance metrics
 - Basic predictive analytics
+- Route efficiency analysis
+- Customer visit patterns
+- Territory performance metrics
 
 ## 15. In Progress Features
 
@@ -167,6 +197,8 @@
 - Advanced dynamic pricing
 - Offline sales entry
 - Electronic invoicing
+- Advanced customer location analytics
+- Territory-based sales planning
 
 ### Route Management
 - Advanced route optimization
@@ -174,6 +206,10 @@
 - Customer-specific delivery windows
 - Dynamic route adjustment
 - Geofencing
+- Advanced route visualization
+- Real-time route deviation alerts
+- Traffic-aware routing
+- Weather-aware routing
 
 ### Dashboard System
 - Advanced customizable widgets
@@ -181,6 +217,9 @@
 - Advanced predictive analytics
 - Anomaly detection
 - Scheduled report generation
+- Advanced map visualizations
+- Real-time route monitoring
+- Territory heat maps
 
 ### System Monitoring
 - Advanced alert notifications
@@ -188,6 +227,8 @@
 - Automated log analysis
 - Advanced log search
 - External monitoring integration
+- Route performance monitoring
+- Customer visit tracking
 
 ### Mobile Support
 - Dedicated mobile application
@@ -195,6 +236,8 @@
 - Advanced barcode/QR scanning
 - Push notifications
 - Mobile signature capture
+- Offline map support
+- Real-time location tracking
 
 ### System Administration
 - Advanced permission management
@@ -202,6 +245,8 @@
 - API key management
 - System audit tools
 - Database maintenance automation
+- Advanced token management
+- Security policy enforcement
 
 ## 16. Planned Features
 
@@ -211,27 +256,35 @@
 - Sales trend prediction
 - Customer segmentation analysis
 - Profit margin optimization
+- Advanced route analytics
+- Territory performance optimization
 
 ### Mobile Features
 - Mobile-based quality inspection
 - Mobile-based warehouse navigation
 - Advanced mobile data entry
 - Mobile-based training
+- Advanced mobile mapping
+- Real-time location sharing
 
 ### Warehouse Operations
 - Basic warehouse layout optimization
 - Basic storage system integration
 - Basic quality control system
 - Basic inventory rotation system
+- Location-based inventory tracking
 
 ### Supply Chain
 - Basic supply chain visibility
 - Basic supplier performance analytics
 - Basic purchase order generation
 - Basic supply chain optimization
+- Route-based delivery planning
 
 ### Compliance & Reporting
 - Basic regulatory compliance checking
 - Basic compliance reporting
 - Basic audit trail generation
-- Basic documentation management 
+- Basic documentation management
+- Route compliance tracking
+- Location-based compliance 

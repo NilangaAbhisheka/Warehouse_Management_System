@@ -2,7 +2,7 @@
 
 ## Project Description
 
-The Warehouse Management System (WMS) is a full-stack web application designed to streamline warehouse operations for snack product management. It provides role-based access with different dashboards for Administrators, Owners, Warehouse Managers, and Sales Representatives. The system enables real-time inventory tracking, order processing, sales management, and business intelligence analytics to optimize warehouse operations.
+The Warehouse Management System (WMS) is a full-stack web application designed to streamline warehouse operations for snack product management. It provides role-based access with different dashboards for Administrators, Owners, Warehouse Managers, and Sales Representatives. The system enables real-time inventory tracking, order processing, sales management, route visualization, and business intelligence analytics to optimize warehouse operations.
 
 ## File & Folder Structure
 
@@ -60,7 +60,8 @@ warehouse-management/
   - Warehouse Manager: Inventory management and stock operations
   - Sales Representative: Product catalog and sales operations, route management
 - JWT-based authentication with secure password hashing using bcryptjs
-- User session management with token expiration handling
+- Configurable token expiration and secure token management
+- User session management with automatic token refresh
 - Role-specific redirects to appropriate dashboards upon login
 - User profile management with password change functionality
 
@@ -110,6 +111,9 @@ warehouse-management/
 - Daily route completion reporting
 - Sales performance tracking by representative and product
 - Revenue tracking and summaries
+- Customer location tracking with coordinates
+- Interactive customer shop visualization on maps
+- Route-based sales territory management
 
 #### Planned Features
 - Customer relationship management
@@ -130,6 +134,11 @@ warehouse-management/
 - Route completion tracking
 - Waypoint timestamp logging
 - Route performance reporting
+- Interactive route visualization on maps
+- Real-time route progress tracking
+- Customer location integration with routes
+- Route path visualization with start/end points
+- Waypoint visualization with customer details
 
 #### Planned Features
 - Route optimization algorithms
@@ -149,6 +158,10 @@ warehouse-management/
 - Sales performance metrics
 - Low-stock alerts and notifications
 - Daily activity summaries
+- Interactive map views for routes
+- Customer location visualization
+- Route progress tracking
+- Sales rep route assignment view
 
 #### Planned Features
 - Customizable dashboard widgets per user
@@ -294,6 +307,22 @@ warehouse-management/
 - `GET /api/reports/returns` - Get product returns report
 - `GET /api/reports/performance/:userId` - Get sales rep performance report
 
+### Customers & Locations
+- `GET /api/customers` - Get all customers
+- `POST /api/customers` - Create new customer
+- `PUT /api/customers/:id` - Update customer
+- `GET /api/customers/:id` - Get customer details
+- `GET /api/customers/locations` - Get all customer locations
+- `POST /api/customers/locations` - Add customer location
+- `PUT /api/customers/locations/:id` - Update customer location
+
+### Routes & Maps
+- `GET /api/routes/map` - Get route visualization data
+- `GET /api/routes/:id/map` - Get specific route map data
+- `GET /api/routes/customers/:id` - Get customers on a route
+- `POST /api/routes/optimize` - Optimize route based on customer locations
+- `GET /api/routes/progress` - Get real-time route progress
+
 ## Technologies Used
 
 ### Frontend
@@ -304,7 +333,8 @@ warehouse-management/
 - **React Bootstrap**: Additional UI components
 - **Tailwind CSS**: Utility-first CSS framework
 - **Chart.js/React-chartjs-2**: For data visualization
-- **React Leaflet**: For map integration
+- **React Leaflet**: For map integration and route visualization
+- **Leaflet.js**: Core mapping library for interactive maps
 - **React Beautiful DnD**: For drag and drop functionality
 - **React Calendar**: For calendar components
 - **React Datepicker**: For date selection
@@ -318,15 +348,16 @@ warehouse-management/
 ### Backend
 - **Node.js**: JavaScript runtime environment
 - **Express.js**: Web application framework
-- **MongoDB**: NoSQL database
+- **MongoDB**: NoSQL database with geospatial support
 - **Mongoose**: Object Data Modeling (ODM) library for MongoDB
-- **JSON Web Token (JWT)**: For secure authentication
+- **JSON Web Token (JWT)**: For secure authentication with configurable expiration
 - **bcryptjs**: For password hashing
 - **Express Validator**: For input validation
 - **Morgan**: HTTP request logger middleware
 - **PDFKit**: For PDF generation
 - **CORS**: For cross-origin resource sharing
 - **Express Async Handler**: For async error handling
+- **GeoJSON**: For geospatial data handling
 
 ## Testing & Quality Assurance
 - **Vitest**: Frontend testing framework
@@ -445,12 +476,16 @@ warehouse-management/
 - Implement offline functionality with synchronization
 - Add barcode/QR scanning via mobile camera
 - Integrate GPS for route tracking and navigation
+- Implement offline map support for route visualization
+- Add real-time location sharing for team coordination
 
 ### Phase 2: Advanced Analytics (Q4 2023)
 - Implement predictive inventory management
 - Develop sales forecasting models
 - Create advanced reporting dashboard
 - Implement anomaly detection for sales patterns
+- Add territory-based performance analytics
+- Implement route efficiency optimization
 
 ### Phase 3: Integration Capabilities (Q1 2024)
 - Add API gateway for third-party integrations
@@ -475,4 +510,6 @@ warehouse-management/
 - System metrics collection enables performance monitoring and troubleshooting
 - Daily sales reporting and analytics provide business intelligence for decision-making
 - Route management optimizes delivery efficiency and sales representative productivity
-- Automated alerts help prevent stockouts and manage inventory effectively 
+- Automated alerts help prevent stockouts and manage inventory effectively
+- Interactive maps enhance route visualization and customer location tracking
+- Geospatial data management enables efficient route planning and territory management 
