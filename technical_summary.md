@@ -4,22 +4,25 @@
 
 ### Architecture
 The Warehouse Management System (WMS) is a full-stack web application built with:
-- Frontend: React.js with Vite as the build tool
+- Frontend: React 18 with Vite as the build tool
 - Backend: Node.js with Express.js
 - Database: MongoDB with Mongoose ODM
 - Authentication: JWT-based with bcrypt password hashing
+- Styling: Material-UI (MUI) and Tailwind CSS
+- Testing: Vitest (Frontend) and Jest (Backend)
 
 ### Core Components
 - **Client**: React SPA with role-based routing and context-based state management
-- **Server**: RESTful API with middleware for authentication, performance tracking, and error handling
+- **Server**: RESTful API with middleware for authentication, validation, and error handling
 - **Database**: MongoDB collections for users, products, sales, inventory, and system metrics
+- **Testing**: Comprehensive test suite with Vitest and Jest
 
 ### Client-Server Interaction
 - RESTful API endpoints for all operations
 - JWT-based authentication with role-based access control
 - Real-time data updates through API calls
-- File uploads for product images and invoice PDFs
-- WebSocket integration for real-time notifications (planned)
+- File uploads for product images and documents
+- PDF generation for reports and invoices
 
 ## 2. Role-Based Functional Map
 
@@ -213,11 +216,10 @@ Route Creation → Truck Assignment → Product Assignment
 ### Middleware Stack
 1. CORS handling
 2. Request logging (morgan)
-3. Performance tracking
-4. Authentication check
-5. Role verification
-6. Request validation
-7. Error handling
+3. Authentication check
+4. Role verification
+5. Request validation
+6. Error handling
 
 ## 7. Interconnected Systems
 
@@ -236,21 +238,25 @@ Route Creation → Truck Assignment → Product Assignment
 - Customer history influences sales
 - Daily reports aggregate sales data
 
-## 8. Partial/Planned Feature Summaries
+## 8. Development and Testing
 
-### In Progress
-- Real-time inventory updates
-- Advanced reporting
-- Mobile optimization
-- Performance monitoring
-- Automated backups
+### Frontend Testing
+- Component testing with Vitest
+- Integration testing with React Testing Library
+- End-to-end testing with Cypress (planned)
+- Code coverage reporting
 
-### Planned Features
-- Mobile app development
-- AI-powered analytics
-- Advanced route optimization
-- Customer portal
-- Supplier integration
+### Backend Testing
+- Unit testing with Jest
+- API testing with Supertest
+- Integration testing
+- Performance testing
+
+### Development Tools
+- ESLint for code quality
+- Prettier for code formatting
+- Git for version control
+- GitHub Actions for CI/CD
 
 ## 9. Admin and Monitoring Tools
 
@@ -276,6 +282,7 @@ Route Creation → Truck Assignment → Product Assignment
 - MongoDB for flexible schema
 - RESTful API design
 - Component-based architecture
+- Material-UI and Tailwind CSS for styling
 
 ### Code Organization
 - Feature-based directory structure
@@ -289,4 +296,6 @@ Route Creation → Truck Assignment → Product Assignment
 - Use context for state management
 - Implement proper error handling
 - Follow REST API conventions
-- Maintain proper documentation 
+- Maintain proper documentation
+- Write comprehensive tests
+- Follow TypeScript best practices 

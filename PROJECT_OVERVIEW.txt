@@ -9,52 +9,45 @@ The Warehouse Management System (WMS) is a full-stack web application designed t
 ```
 warehouse-management/
 ├── client/                  # Frontend React application
-│   ├── public/              # Static assets
 │   ├── src/                 # Source code
 │   │   ├── components/      # Reusable UI components
-│   │   │   ├── dashboard/   # Dashboard components
-│   │   │   ├── inventory/   # Inventory-related components
-│   │   │   ├── layout/      # Layout components
-│   │   │   ├── routing/     # Routing-related components
-│   │   │   └── users/       # User-related components
 │   │   ├── context/         # React context for state management
 │   │   ├── pages/           # Page components and views
-│   │   │   ├── auth/        # Authentication pages (login/register)
-│   │   │   └── dashboard/   # Role-specific dashboard pages
 │   │   ├── tests/           # Frontend test files
 │   │   ├── utils/           # Utility functions and helpers
 │   │   ├── App.jsx          # Main application component
 │   │   └── main.jsx         # Application entry point
+│   ├── public/              # Static assets
+│   ├── coverage/            # Test coverage reports
 │   ├── package.json         # Frontend dependencies
-│   └── vite.config.js       # Vite configuration
+│   ├── vite.config.js       # Vite configuration
+│   ├── tailwind.config.js   # Tailwind CSS configuration
+│   ├── postcss.config.js    # PostCSS configuration
+│   └── vitest.config.js     # Vitest configuration
 ├── server/                  # Backend Express application
 │   ├── config/              # Configuration files (DB, env)
 │   ├── controllers/         # Request handlers
 │   ├── middleware/          # Express middleware
-│   │   └── performance.js   # Performance tracking middleware
 │   ├── models/              # Mongoose database models
-│   │   ├── ActivityLog.js   # Activity logging schema
-│   │   ├── Product.js       # Product schema definition
-│   │   ├── SystemMetric.js  # System metrics schema
-│   │   └── User.js          # User schema with authentication methods
 │   ├── routes/              # API route definitions
-│   │   ├── auth.js          # Authentication routes
-│   │   ├── logs.js          # Activity log routes
-│   │   ├── products.js      # Product management routes
-│   │   ├── profile.js       # User profile routes
-│   │   ├── system.js        # System metrics and health routes
-│   │   └── users.js         # User management routes
-│   ├── utils/               # Utility functions
+│   ├── scripts/             # Utility scripts
 │   ├── tests/               # Server-side tests
-│   │   ├── models/          # Database model tests
-│   │   ├── middleware/      # Middleware tests
-│   │   └── logs.test.js     # Activity logs API tests
+│   ├── uploads/             # File upload directory
+│   ├── utils/               # Utility functions
+│   ├── coverage/            # Test coverage reports
 │   ├── package.json         # Backend dependencies
-│   └── server.js            # Main server file
+│   ├── server.js            # Main server file
+│   ├── seedProducts.js      # Product seeding script
+│   └── verifyProducts.js    # Product verification script
 ├── .github/workflows/       # CI pipeline configuration
-│   └── ci.yml               # GitHub Actions workflow
+├── .next/                   # Next.js build output
+├── .dist/                   # Distribution files
 ├── run-all-tests.js         # Consolidated test runner script
 ├── run-tests.bat            # Windows batch file for running tests
+├── update-branches.bat      # Git branch update script
+├── vite.config.ts           # Root Vite configuration
+├── tsconfig.json            # TypeScript configuration
+├── package.json             # Root package.json
 └── README.md                # Project documentation
 ```
 
@@ -304,16 +297,23 @@ warehouse-management/
 ## Technologies Used
 
 ### Frontend
-- **React**: JavaScript library for building the user interface
+- **React 18**: JavaScript library for building the user interface
 - **Vite**: Modern frontend build tool
-- **React Router**: For navigation and routing
-- **React Bootstrap**: UI component library
-- **React Icons**: Icon library
+- **React Router v6**: For navigation and routing
+- **Material-UI (MUI)**: UI component library
+- **React Bootstrap**: Additional UI components
+- **Tailwind CSS**: Utility-first CSS framework
+- **Chart.js/React-chartjs-2**: For data visualization
+- **React Leaflet**: For map integration
+- **React Beautiful DnD**: For drag and drop functionality
+- **React Calendar**: For calendar components
+- **React Datepicker**: For date selection
+- **React Toastify**: For notifications
+- **Recharts**: For advanced charting
+- **XLSX**: For Excel file handling
+- **jsPDF**: For PDF generation
 - **Axios**: HTTP client for API requests
 - **Date-fns**: Date manipulation library
-- **Chart.js/React-chartjs-2**: For data visualization
-- **React-table**: For advanced table functionality
-- **React-hook-form**: For form validation and handling
 
 ### Backend
 - **Node.js**: JavaScript runtime environment
@@ -324,16 +324,17 @@ warehouse-management/
 - **bcryptjs**: For password hashing
 - **Express Validator**: For input validation
 - **Morgan**: HTTP request logger middleware
-- **Multer**: For file uploads handling
-- **Node-cron**: For scheduled tasks
-- **MongoDB Memory Server**: For testing
+- **PDFKit**: For PDF generation
+- **CORS**: For cross-origin resource sharing
+- **Express Async Handler**: For async error handling
 
 ## Testing & Quality Assurance
 - **Vitest**: Frontend testing framework
 - **Jest**: Backend testing framework
-- **MongoDB Memory Server**: In-memory MongoDB for testing
+- **React Testing Library**: For frontend component testing
+- **Supertest**: For API endpoint testing
 - **ESLint**: Code quality and style checking
-- **Consolidated Test Runner**: Script to run all tests across client and server
+- **Tailwind CSS**: For styling and responsive design
 - **CI Pipeline**: Automated testing with GitHub Actions workflow
   - Individual client and server tests
   - Consolidated test run for full system verification
@@ -342,9 +343,10 @@ warehouse-management/
 ## Setup Instructions
 
 ### Prerequisites
-- Node.js (v14+)
+- Node.js (v18+)
 - npm or yarn
 - MongoDB
+- Git
 
 ### Installation Steps
 1. Clone the repository:
@@ -353,27 +355,34 @@ warehouse-management/
    cd warehouse-management
    ```
 
-2. Install dependencies:
+2. Install root dependencies:
    ```
-   # Install client dependencies
+   npm install
+   ```
+
+3. Install client dependencies:
+   ```
    cd client
    npm install
+   ```
 
-   # Install server dependencies
+4. Install server dependencies:
+   ```
    cd ../server
    npm install
    ```
 
-3. Set up environment variables:
+5. Set up environment variables:
    Create a `.env` file in the server directory with:
    ```
    PORT=5000
    MONGO_URI=your_mongodb_connection_string
    JWT_SECRET=your_jwt_secret
    JWT_EXPIRES_IN=30d
+   NODE_ENV=development
    ```
 
-4. Start the development servers:
+6. Start the development servers:
    ```
    # Start client (from client directory)
    npm run dev
@@ -382,14 +391,9 @@ warehouse-management/
    npm run dev
    ```
 
-5. Access the application:
-   - Frontend: http://localhost:3000
+7. Access the application:
+   - Frontend: http://localhost:5173 (Vite default port)
    - Backend API: http://localhost:5000
-
-6. User Accounts and Credentials 
-   - ADMIN: admin@warehouse.com / admin123456
-   - OWNER: owner1@warehouse.com / owner123456
-   - OWNER: owner2@warehouse.com / owner123456
 
 ### Running Tests
 
@@ -414,6 +418,25 @@ warehouse-management/
    ```
    run-tests.bat
    ```
+
+### Development Scripts
+
+#### Client Scripts
+- `npm run dev`: Start development server
+- `npm run build`: Build for production
+- `npm run test`: Run tests
+- `npm run test:watch`: Run tests in watch mode
+- `npm run test:coverage`: Generate test coverage report
+- `npm run lint`: Run ESLint
+
+#### Server Scripts
+- `npm run dev`: Start development server with nodemon
+- `npm run start`: Start production server
+- `npm run test`: Run tests
+- `npm run test:watch`: Run tests in watch mode
+- `npm run test:coverage`: Generate test coverage report
+- `npm run lint`: Run ESLint
+- `npm run seed`: Seed initial data
 
 ## Future Development Roadmap
 
