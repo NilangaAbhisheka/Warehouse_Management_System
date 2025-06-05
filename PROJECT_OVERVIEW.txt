@@ -513,3 +513,4 @@ warehouse-management/
 - Automated alerts help prevent stockouts and manage inventory effectively
 - Interactive maps enhance route visualization and customer location tracking
 - Geospatial data management enables efficient route planning and territory management 
+
