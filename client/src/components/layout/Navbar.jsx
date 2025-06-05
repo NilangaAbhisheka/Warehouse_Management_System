@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { Navbar, Nav, Container, Button } from 'react-bootstrap';
+import { Navbar, Nav, Container } from 'react-bootstrap';
 import { AuthContext } from '../../context/auth/AuthContext';
 
 const MainNavbar = () => {
@@ -49,8 +49,19 @@ const MainNavbar = () => {
   const authLinks = (
     <>
       <Nav.Link as={Link} to={getDashboardUrl()}>Dashboard</Nav.Link>
+      {user?.role === 'admin' && (
+        <>
+          <Nav.Link as={Link} to="/admin/users">Users</Nav.Link>
+          <Nav.Link as={Link} to="/admin/system">System</Nav.Link>
+          <Nav.Link as={Link} to="/admin/logs">Logs</Nav.Link>
+        </>
+      )}
+      {['admin', 'owner', 'warehouse_manager'].includes(user?.role) && (
+        <Nav.Link as={Link} to="/inventory">Inventory</Nav.Link>
+      )}
+      <Nav.Link as={Link} to="/products/catalog">Products</Nav.Link>
       {user && (
-        <Nav.Link as={Link} to={getDashboardUrl()} className="text-light">
+        <Nav.Link className="text-light">
           <i className="fas fa-user"></i> {user.name} ({formatRole(user.role)})
         </Nav.Link>
       )}
@@ -63,15 +74,14 @@ const MainNavbar = () => {
   const guestLinks = (
     <>
       <Nav.Link as={Link} to="/login">Login</Nav.Link>
+      <Nav.Link as={Link} to="/register">Register</Nav.Link>
     </>
   );
 
   return (
     <Navbar bg="primary" variant="dark" expand="lg" className="mb-3">
       <Container>
-        <Navbar.Brand as={Link} to="/">
-          Warehouse Management
-        </Navbar.Brand>
+        <Navbar.Brand as={Link} to="/">Warehouse Management</Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto">

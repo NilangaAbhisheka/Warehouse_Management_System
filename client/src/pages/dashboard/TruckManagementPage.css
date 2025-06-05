@@ -3,22 +3,85 @@
 }
 
 .page-title {
-  margin-bottom: 15px;
-  font-weight: 600;
-  color: #333;
+  color: #2c3e50;
+  margin-bottom: 20px;
 }
 
 .add-truck-btn {
-  margin-bottom: 15px;
+  margin-bottom: 20px;
 }
 
 .trucks-table-card {
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.table-responsive {
+  margin-bottom: 0;
 }
 
 .action-btn {
-  margin-bottom: 5px;
-  width: 80px;
+  margin-right: 5px;
+}
+
+.action-btn i {
+  margin-right: 5px;
+}
+
+td a {
+  text-decoration: none;
+  color: #3498db;
+  margin-right: 10px;
+}
+
+td a:hover {
+  color: #2980b9;
+}
+
+td a i {
+  margin-right: 5px;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.modal-body {
+  max-height: calc(100vh - 210px);
+  overflow-y: auto;
+}
+
+.file-upload-info {
+  font-size: 0.875rem;
+  color: #6c757d;
+  margin-top: 5px;
+}
+
+.document-preview {
+  max-width: 100%;
+  margin-top: 10px;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 10px;
+}
+
+.document-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  margin: 5px;
+  color: #495057;
+  text-decoration: none;
+}
+
+.document-link:hover {
+  background-color: #e9ecef;
+  color: #212529;
+}
+
+.document-link i {
+  margin-right: 5px;
 }
 
 /* Responsive table */

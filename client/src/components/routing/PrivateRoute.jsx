@@ -5,32 +5,39 @@ import { AuthContext } from '../../context/auth/AuthContext';
 const PrivateRoute = ({ children, allowedRoles = [] }) => {
   const { isAuthenticated, loading, user } = useContext(AuthContext);
 
-  // If not authenticated, redirect to login
-  if (!isAuthenticated && !loading) {
-    return <Navigate to="/login" />;
-  }
-
-  // If roles are specified and user role doesn't match, redirect to dashboard
-  if (
-    allowedRoles.length > 0 &&
-    user &&
-    !allowedRoles.includes(user.role)
-  ) {
-    return <Navigate to="/dashboard" />;
-  }
-
-  // While loading, show minimal UI
   if (loading) {
     return (
-      <div className="d-flex justify-content-center align-items-center" style={{ height: '80vh' }}>
-        <div className="spinner-border text-primary" role="status">
+      <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
+        <div className="spinner-border" role="status">
           <span className="visually-hidden">Loading...</span>
         </div>
       </div>
     );
   }
 
-  // If authenticated and authorized (or no roles required), render children
+  if (!isAuthenticated) {
+    return <Navigate to="/login" />;
+  }
+
+  // If roles are specified, check if user has required role
+  if (allowedRoles.length > 0) {
+    if (!user || !allowedRoles.includes(user.role)) {
+      // Redirect to appropriate dashboard based on user role
+      switch (user.role) {
+        case 'admin':
+          return <Navigate to="/admin" />;
+        case 'owner':
+          return <Navigate to="/owner" />;
+        case 'warehouse_manager':
+          return <Navigate to="/manager" />;
+        case 'sales_rep':
+          return <Navigate to="/sales" />;
+        default:
+          return <Navigate to="/dashboard" />;
+      }
+    }
+  }
+
   return children;
 };
 

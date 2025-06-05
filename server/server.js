@@ -69,7 +69,8 @@ app.use('/api/routes', require('./routes/routes'));
 app.use('/api/truckloads', require('./routes/truckLoads'));
 app.use('/api/returns', require('./routes/returns'));
 app.use('/api/customers', require('./routes/customerRoutes'));
-app.use('/api/warehouse', require('./routes/warehouse')); // <-- from main branch
+app.use('/api/warehouse', require('./routes/warehouse'));
+app.use('/api/analytics', require('./routes/analytics'));
 
 // Serve static files from uploads directory
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -105,6 +106,15 @@ if (process.env.NODE_ENV === 'production') {
     res.sendFile(path.resolve(__dirname, '../client', 'build', 'index.html'));
   });
 }
+
+// Error handling middleware
+app.use((err, req, res, _next) => {
+  console.error(err.stack);
+  res.status(500).json({
+    success: false,
+    error: 'Server Error'
+  });
+});
 
 // Initialize PORT
 const PORT = process.env.PORT || 5000;

@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getUsers, getUserById, createUser, updateUser, deleteUser, getSalesReps } = require('../controllers/userController');
+const { getUsers, getUserById, createUser, updateUser, deleteUser, getSalesReps, resetPassword } = require('../controllers/userController');
 const { check } = require('express-validator');
 const { protect, authorize } = require('../middleware/auth');
 
@@ -27,5 +27,15 @@ router.post(
 );
 
 router.put('/:id', authorize('admin', 'owner'), updateUser);
+
+// Reset password route
+router.put(
+  '/:id/reset-password',
+  authorize('admin', 'owner'),
+  [
+    check('password', 'Please enter a password with 6 or more characters').isLength({ min: 6 })
+  ],
+  resetPassword
+);
 
 module.exports = router; 
