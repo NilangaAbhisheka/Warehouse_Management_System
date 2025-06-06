@@ -135,3 +135,23 @@ exports.updateTruck = asyncHandler(async (req, res, next) => {
     data: truck
   });
 });
+
+// @desc    Delete truck
+// @route   DELETE /api/trucks/:id
+// @access  Private (owner, warehouse_manager)
+exports.deleteTruck = asyncHandler(async (req, res, next) => {
+  const truck = await Truck.findById(req.params.id);
+
+  if (!truck) {
+    return next(
+      new ErrorResponse(`Truck not found with id of ${req.params.id}`, 404)
+    );
+  }
+
+  await truck.deleteOne();
+
+  res.status(200).json({
+    success: true,
+    data: {}
+  });
+});

@@ -66,8 +66,10 @@ router
       { name: 'insurance', maxCount: 1 }
     ]),
     updateTruck
-  )
-  .delete(authorize('admin', 'owner', 'warehouse_manager'), deleteTruck);
+  );
+
+// Delete truck route
+router.delete('/:id', authorize('admin', 'owner', 'warehouse_manager'), deleteTruck);
 
 // Upload documents route
 router
@@ -249,23 +251,6 @@ router.put('/:id', upload.fields([
       error: 'Server Error'
     });
   }
-});
-
-// Delete truck
-router.delete('/:id', async (req, res) => {
-  const truck = await Truck.findById(req.params.id);
-  if (!truck) {
-    return res.status(404).json({
-      success: false,
-      error: 'Truck not found'
-    });
-  }
-
-  await truck.remove();
-  res.json({
-    success: true,
-    data: {}
-  });
 });
 
 module.exports = router; 

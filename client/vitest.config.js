@@ -7,11 +7,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/tests/setup.js'],
-    css: {
-      modules: {
-        classNameStrategy: 'non-scoped'
-      }
-    },
+    css: true,
     include: ['./src/tests/**/*.{test,spec}.{js,jsx}'],
     coverage: {
       reporter: ['text', 'json', 'html'],
@@ -25,6 +21,9 @@ export default defineConfig({
     testTimeout: 20000,
     passWithNoTests: true,
     threads: false,
-    isolate: true
+    isolate: true,
+    deps: {
+      inline: [/\.css$/, /\.(png|jpe?g|gif|svg|ico)$/]
+    }
   }
 });
