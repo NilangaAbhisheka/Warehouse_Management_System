@@ -135,3 +135,60 @@ exports.updateTruck = asyncHandler(async (req, res, next) => {
     data: truck
   });
 });
+
+// @desc    Delete truck
+// @route   DELETE /api/trucks/:id
+// @access  Private (owner, warehouse_manager)
+exports.deleteTruck = asyncHandler(async (req, res, next) => {
+  const truck = await Truck.findById(req.params.id);
+
+  if (!truck) {
+    return next(
+      new ErrorResponse(`Truck not found with id of ${req.params.id}`, 404)
+    );
+  }
+
+  await truck.deleteOne();
+
+  res.status(200).json({
+    success: true,
+    data: {}
+  });
+});
+
+// @desc    Upload or update truck documents
+// @route   PUT /api/trucks/:id/documents
+// @access  Private (owner, warehouse_manager)
+exports.uploadDocument = asyncHandler(async (req, res, next) => {
+  const truck = await Truck.findById(req.params.id);
+
+  if (!truck) {
+    return next(
+      new ErrorResponse(`Truck not found with id of ${req.params.id}`, 404)
+    );
+  }
+
+  if (!truck.documents) truck.documents = {};
+
+  if (req.files) {
+    if (req.files.registration) {
+      truck.documents.registration = {
+        path: req.files.registration[0].path,
+        uploadedAt: Date.now()
+      };
+    }
+    if (req.files.insurance) {
+      truck.documents.insurance = {
+        path: req.files.insurance[0].path,
+        uploadedAt: Date.now()
+      };
+    }
+  }
+
+  await truck.save();
+
+  res.status(200).json({
+    success: true,
+    data: truck
+  });
+});
