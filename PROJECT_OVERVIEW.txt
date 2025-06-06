@@ -22,7 +22,7 @@ warehouse-management/
 │   ├── package.json         # Frontend dependencies
 │   ├── vite.config.js       # Vite configuration
 │   ├── tailwind.config.js   # Tailwind CSS configuration
-│   ├── postcss.config.js    # PostCSS configuration
+│   ├──     # PostCSS configuration
 │   └── vitest.config.js     # Vitest configuration
 ├── server/                  # Backend Express application
 │   ├── config/              # Configuration files (DB, env)
