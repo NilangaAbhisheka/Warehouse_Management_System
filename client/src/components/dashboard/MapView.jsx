@@ -12,7 +12,7 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
 });
 
-const MapView = ({ routeData, completedRouteData }) => {
+const MapView = ({ routeData, completedRouteData, customers }) => {
   const mapRef = useRef(null);
   const mapInstance = useRef(null);
 
@@ -28,8 +28,8 @@ const MapView = ({ routeData, completedRouteData }) => {
       }).addTo(mapInstance.current);
     }
 
-    // Update map when routeData changes
-    if (mapInstance.current && routeData) {
+    // Update map when routeData or customers change
+    if (mapInstance.current && (routeData || customers)) {
       updateMap();
     }
 
@@ -40,7 +40,7 @@ const MapView = ({ routeData, completedRouteData }) => {
         mapInstance.current = null;
       }
     };
-  }, [routeData, completedRouteData]);
+  }, [routeData, completedRouteData, customers]);
 
   const updateMap = () => {
     const map = mapInstance.current;
@@ -51,6 +51,24 @@ const MapView = ({ routeData, completedRouteData }) => {
         map.removeLayer(layer);
       }
     });
+
+    // Add customer markers if customers are provided
+    if (customers && Array.isArray(customers)) {
+      customers.forEach(customer => {
+        if (customer.location && customer.location.coordinates) {
+          const [lng, lat] = customer.location.coordinates;
+          if (lat && lng) {
+            L.marker([lat, lng])
+              .addTo(map)
+              .bindPopup(`
+                <b>${customer.shopName}</b><br/>
+                Customer ID: ${customer.customerId}<br/>
+                Address: ${customer.address.street}, ${customer.address.city}
+              `);
+          }
+        }
+      });
+    }
 
     if (!routeData || !routeData.startLocation || !routeData.endLocation) {
       return;
@@ -122,23 +140,17 @@ const MapView = ({ routeData, completedRouteData }) => {
     map.fitBounds(bounds, { padding: [50, 50] });
   };
 
-  if (!routeData) {
+  if (!routeData && (!customers || customers.length === 0)) {
     return (
       <Alert variant="info">
-        No route data available to display on the map.
+        No data available to display on the map.
       </Alert>
     );
   }
 
   return (
     <div className="map-view-container">
-      {(!routeData.startLocation || !routeData.endLocation) ? (
-        <Alert variant="warning">
-          Route data is incomplete. Cannot display on map.
-        </Alert>
-      ) : (
-        <div id="route-map" ref={mapRef} className="route-map"></div>
-      )}
+      <div id="route-map" ref={mapRef} className="route-map"></div>
       <div className="map-legend">
         <div className="legend-item">
           <div className="legend-marker planned"></div>
@@ -148,6 +160,12 @@ const MapView = ({ routeData, completedRouteData }) => {
           <div className="legend-marker completed"></div>
           <span>Completed Route</span>
         </div>
+        {customers && customers.length > 0 && (
+          <div className="legend-item">
+            <div className="legend-marker customer"></div>
+            <span>Customer Location</span>
+          </div>
+        )}
       </div>
     </div>
   );

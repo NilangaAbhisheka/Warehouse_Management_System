@@ -4,22 +4,27 @@
 
 ### Architecture
 The Warehouse Management System (WMS) is a full-stack web application built with:
-- Frontend: React.js with Vite as the build tool
+- Frontend: React 18 with Vite as the build tool
 - Backend: Node.js with Express.js
 - Database: MongoDB with Mongoose ODM
-- Authentication: JWT-based with bcrypt password hashing
+- Authentication: JWT-based with bcrypt password hashing and configurable token expiration
+- Styling: Material-UI (MUI) and Tailwind CSS
+- Testing: Vitest (Frontend) and Jest (Backend)
+- Maps: Leaflet.js for interactive route and location visualization
 
 ### Core Components
 - **Client**: React SPA with role-based routing and context-based state management
-- **Server**: RESTful API with middleware for authentication, performance tracking, and error handling
-- **Database**: MongoDB collections for users, products, sales, inventory, and system metrics
+- **Server**: RESTful API with middleware for authentication, validation, and error handling
+- **Database**: MongoDB collections for users, products, sales, inventory, system metrics, and geospatial data
+- **Testing**: Comprehensive test suite with Vitest and Jest
+- **Maps**: Interactive map components for route visualization and customer location tracking
 
 ### Client-Server Interaction
 - RESTful API endpoints for all operations
 - JWT-based authentication with role-based access control
 - Real-time data updates through API calls
-- File uploads for product images and invoice PDFs
-- WebSocket integration for real-time notifications (planned)
+- File uploads for product images and documents
+- PDF generation for reports and invoices
 
 ## 2. Role-Based Functional Map
 
@@ -101,42 +106,49 @@ The Warehouse Management System (WMS) is a full-stack web application built with
 **Models:**
 - SalesEntry.js: Individual sales records
 - InvoiceGroup.js: Invoice grouping
-- Customer.js: Customer information
+- Customer.js: Customer information with geospatial data
 - DailyReport.js: Daily sales reporting
 
 **Controllers:**
 - sales.js: Sales operations
 - returns.js: Product returns
 - reports.js: Sales reporting
+- customers.js: Customer management with location tracking
 
 **Routes:**
 - /api/sales: Sales operations
 - /api/returns: Returns management
 - /api/reports: Sales reporting
+- /api/customers: Customer management with location endpoints
 
 **Frontend Components:**
 - components/sales/: Sales components
 - pages/sales/: Sales pages
 - context/SalesContext.jsx: Sales state management
+- components/maps/: Map visualization components
 
 ### Route Management
 **Models:**
-- Route.js: Route definitions
+- Route.js: Route definitions with geospatial data
 - Truck.js: Truck information
 - ProductAssignment.js: Product assignments
+- CustomerLocation.js: Customer location tracking
 
 **Controllers:**
-- routes.js: Route management
+- routes.js: Route management with geospatial operations
 - trucks.js: Truck management
+- customers.js: Customer location management
 
 **Routes:**
-- /api/routes: Route operations
+- /api/routes: Route operations with geospatial endpoints
 - /api/trucks: Truck management
+- /api/customers/locations: Customer location endpoints
 
 **Frontend Components:**
 - components/routing/: Route management components
 - pages/routes/: Route pages
 - context/RouteContext.jsx: Route state management
+- components/maps/: Interactive map components
 
 ## 4. Operational Flow Descriptions
 
@@ -205,19 +217,21 @@ Route Creation → Truck Assignment → Product Assignment
 
 ### Authentication Flow
 1. User login with credentials
-2. Server validates and generates JWT
-3. Token stored in client context
+2. Server validates and generates JWT with configurable expiration
+3. Token stored in client context with secure handling
 4. Token included in all API requests
 5. Server validates token and role for each request
+6. Automatic token refresh mechanism
+7. Secure token storage and management
 
 ### Middleware Stack
 1. CORS handling
 2. Request logging (morgan)
-3. Performance tracking
-4. Authentication check
-5. Role verification
-6. Request validation
-7. Error handling
+3. Authentication check with JWT validation
+4. Role verification
+5. Request validation
+6. Error handling
+7. Geospatial data validation
 
 ## 7. Interconnected Systems
 
@@ -228,6 +242,8 @@ Route Creation → Truck Assignment → Product Assignment
 - TruckLoad → SalesEntry: One-to-Many
 - Route → TruckLoad: One-to-Many
 - Product → ProductAssignment: One-to-Many
+- Customer → Location: One-to-One
+- Route → Customer: Many-to-Many
 
 ### Business Logic Integration
 - Sales affect inventory
@@ -235,22 +251,28 @@ Route Creation → Truck Assignment → Product Assignment
 - Routes determine truck loads
 - Customer history influences sales
 - Daily reports aggregate sales data
+- Customer locations influence route planning
+- Geospatial data enhances route visualization
 
-## 8. Partial/Planned Feature Summaries
+## 8. Development and Testing
 
-### In Progress
-- Real-time inventory updates
-- Advanced reporting
-- Mobile optimization
-- Performance monitoring
-- Automated backups
+### Frontend Testing
+- Component testing with Vitest
+- Integration testing with React Testing Library
+- End-to-end testing with Cypress (planned)
+- Code coverage reporting
 
-### Planned Features
-- Mobile app development
-- AI-powered analytics
-- Advanced route optimization
-- Customer portal
-- Supplier integration
+### Backend Testing
+- Unit testing with Jest
+- API testing with Supertest
+- Integration testing
+- Performance testing
+
+### Development Tools
+- ESLint for code quality
+- Prettier for code formatting
+- Git for version control
+- GitHub Actions for CI/CD
 
 ## 9. Admin and Monitoring Tools
 
@@ -272,10 +294,12 @@ Route Creation → Truck Assignment → Product Assignment
 
 ### Architecture Decisions
 - Context-based state management over Redux
-- JWT for authentication
-- MongoDB for flexible schema
+- JWT for authentication with configurable expiration
+- MongoDB for flexible schema and geospatial queries
 - RESTful API design
 - Component-based architecture
+- Material-UI and Tailwind CSS for styling
+- Leaflet.js for interactive map visualization
 
 ### Code Organization
 - Feature-based directory structure
@@ -283,10 +307,26 @@ Route Creation → Truck Assignment → Product Assignment
 - Context providers for state management
 - Utility functions for common operations
 - Custom hooks for reusable logic
+- Map components for location visualization
+- Geospatial data handling utilities
 
 ### Development Guidelines
 - Follow component hierarchy
 - Use context for state management
 - Implement proper error handling
 - Follow REST API conventions
-- Maintain proper documentation 
+- Maintain proper documentation
+- Write comprehensive tests
+- Follow TypeScript best practices
+- Handle geospatial data properly
+- Implement secure token management
+- Follow map visualization best practices
+
+### Development Guidelines
+- Follow component hierarchy
+- Use context for state management
+- Implement proper error handling
+- Follow REST API conventions
+- Maintain proper documentation
+- Write comprehensive tests
+- Follow TypeScript best practices 
