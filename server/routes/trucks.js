@@ -4,8 +4,7 @@ const {
   getTruck,
   createTruck,
   updateTruck,
-  deleteTruck,
-  uploadDocument
+  deleteTruck
 } = require('../controllers/trucks');
 const multer = require('multer');
 const path = require('path');
@@ -67,8 +66,10 @@ router
       { name: 'insurance', maxCount: 1 }
     ]),
     updateTruck
-  )
-  .delete(authorize('admin', 'owner', 'warehouse_manager'), deleteTruck);
+  );
+
+// Delete truck route
+router.delete('/:id', authorize('admin', 'owner', 'warehouse_manager'), deleteTruck);
 
 // Upload documents route
 router
@@ -79,7 +80,53 @@ router
       { name: 'registration', maxCount: 1 },
       { name: 'insurance', maxCount: 1 }
     ]),
-    uploadDocument
+    async (req, res) => {
+      try {
+        let truck = await Truck.findById(req.params.id);
+        if (!truck) {
+          return res.status(404).json({
+            success: false,
+            error: 'Truck not found'
+          });
+        }
+
+        // Initialize or maintain existing documents object
+        const documents = truck.documents || {};
+
+        // Update document paths if new files are uploaded
+        if (req.files) {
+          if (req.files.registration) {
+            documents.registration = {
+              path: req.files.registration[0].path,
+              uploadDate: Date.now()
+            };
+          }
+          if (req.files.insurance) {
+            documents.insurance = {
+              path: req.files.insurance[0].path,
+              uploadDate: Date.now()
+            };
+          }
+        }
+
+        // Update truck with new documents
+        truck = await Truck.findByIdAndUpdate(
+          req.params.id,
+          { documents },
+          { new: true, runValidators: true }
+        );
+
+        res.json({
+          success: true,
+          data: truck
+        });
+      } catch (error) {
+        res.status(500).json({
+          success: false,
+          error: error.message || 'Error uploading documents'
+        });
+      }
+    }
   );
 
 // Get all trucks
@@ -146,7 +193,7 @@ router.post('/', upload.fields([
     }
     res.status(500).json({
       success: false,
-      error: 'Server Error'
+      error: error.message || 'Server Error'
     });
   }
 });
@@ -204,23 +251,6 @@ router.put('/:id', upload.fields([
       error: 'Server Error'
     });
   }
-});
-
-// Delete truck
-router.delete('/:id', async (req, res) => {
-  const truck = await Truck.findById(req.params.id);
-  if (!truck) {
-    return res.status(404).json({
-      success: false,
-      error: 'Truck not found'
-    });
-  }
-
-  await truck.remove();
-  res.json({
-    success: true,
-    data: {}
-  });
 });
 
 module.exports = router; 
