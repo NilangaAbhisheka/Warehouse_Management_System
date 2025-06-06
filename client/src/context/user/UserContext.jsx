@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import axiosInstance from '../../utils/axios';
 import { AuthContext } from '../auth/AuthContext';
 
 // Create User context
@@ -16,7 +16,7 @@ export const UserProvider = ({ children }) => {
   const getUsers = async () => {
     try {
       setLoading(true);
-      const res = await axios.get('/api/users');
+      const res = await axiosInstance.get('/api/users');
       setUsers(res.data.data);
       setLoading(false);
     } catch (err) {
@@ -35,7 +35,7 @@ export const UserProvider = ({ children }) => {
     };
 
     try {
-      const res = await axios.post('/api/users', userData, config);
+      const res = await axiosInstance.post('/api/users', userData, config);
       setUsers([...users, res.data.data]);
       return { success: true, data: res.data.data };
     } catch (err) {
@@ -54,7 +54,7 @@ export const UserProvider = ({ children }) => {
     };
 
     try {
-      const res = await axios.put(`/api/users/${id}`, userData, config);
+      const res = await axiosInstance.put(`/api/users/${id}`, userData, config);
       setUsers(users.map(user => user.id === id ? res.data.data : user));
       return { success: true, data: res.data.data };
     } catch (err) {
@@ -64,10 +64,28 @@ export const UserProvider = ({ children }) => {
     }
   };
 
+  // Reset user password
+  const resetPassword = async (id, newPassword) => {
+    const config = {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    };
+
+    try {
+      const res = await axiosInstance.put(`/api/users/${id}/reset-password`, { password: newPassword }, config);
+      return { success: true, data: res.data.data };
+    } catch (err) {
+      console.error('Error resetting password:', err);
+      setError(err.response?.data?.message || 'Error resetting password');
+      return { success: false, error: err.response?.data?.message || 'Error resetting password' };
+    }
+  };
+
   // Delete user
   const deleteUser = async (id) => {
     try {
-      await axios.delete(`/api/users/${id}`);
+      await axiosInstance.delete(`/api/users/${id}`);
       setUsers(users.filter(user => user.id !== id));
       return { success: true };
     } catch (err) {
@@ -83,7 +101,7 @@ export const UserProvider = ({ children }) => {
   // Set up token in headers when available
   useEffect(() => {
     if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     }
   }, [token]);
 
@@ -97,6 +115,7 @@ export const UserProvider = ({ children }) => {
         createUser,
         updateUser,
         deleteUser,
+        resetPassword,
         clearErrors
       }}
     >

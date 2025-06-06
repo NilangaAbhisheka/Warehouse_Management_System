@@ -7,6 +7,7 @@ const { exec } = require('child_process');
 const mongoose = require('mongoose');
 const os = require('os');
 const SystemMetric = require('../models/SystemMetric');
+const SystemConfig = require('../models/SystemConfig');
 
 // @route   GET /api/system/status
 // @desc    Get server health information (CPU, memory, uptime)
@@ -251,6 +252,139 @@ router.get('/backups/:fileName', protect, (req, res) => {
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server Error');
+  }
+});
+
+// @route   GET /api/system/config
+// @desc    Get system configuration
+// @access  Private (Admin only)
+router.get('/config', protect, async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ msg: 'Access denied. Admin only.' });
+    }
+
+    let config = await SystemConfig.findOne().populate('lastModifiedBy', 'name email');
+    
+    if (!config) {
+      // Create default config if none exists
+      config = new SystemConfig({
+        lastModifiedBy: req.user._id
+      });
+      await config.save();
+    }
+
+    res.json(config);
+  } catch (err) {
+    console.error('Error fetching system config:', err);
+    res.status(500).json({ msg: 'Server error' });
+  }
+});
+
+// @route   PUT /api/system/config/feature-flags
+// @desc    Update feature flags
+// @access  Private (Admin only)
+router.put('/config/feature-flags', protect, async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ msg: 'Access denied. Admin only.' });
+    }
+
+    const { featureFlags } = req.body;
+    
+    let config = await SystemConfig.findOne();
+    if (!config) {
+      config = new SystemConfig();
+    }
+
+    config.featureFlags = new Map(Object.entries(featureFlags));
+    config.lastModifiedBy = req.user._id;
+    await config.save();
+
+    res.json(config);
+  } catch (err) {
+    console.error('Error updating feature flags:', err);
+    res.status(500).json({ msg: 'Server error' });
+  }
+});
+
+// @route   PUT /api/system/config/notifications
+// @desc    Update notification preferences
+// @access  Private (Admin only)
+router.put('/config/notifications', protect, async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ msg: 'Access denied. Admin only.' });
+    }
+
+    const { notificationPreferences } = req.body;
+    
+    let config = await SystemConfig.findOne();
+    if (!config) {
+      config = new SystemConfig();
+    }
+
+    config.notificationPreferences = notificationPreferences;
+    config.lastModifiedBy = req.user._id;
+    await config.save();
+
+    res.json(config);
+  } catch (err) {
+    console.error('Error updating notification preferences:', err);
+    res.status(500).json({ msg: 'Server error' });
+  }
+});
+
+// @route   PUT /api/system/config/settings
+// @desc    Update system settings
+// @access  Private (Admin only)
+router.put('/config/settings', protect, async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ msg: 'Access denied. Admin only.' });
+    }
+
+    const { systemSettings } = req.body;
+    
+    let config = await SystemConfig.findOne();
+    if (!config) {
+      config = new SystemConfig();
+    }
+
+    config.systemSettings = systemSettings;
+    config.lastModifiedBy = req.user._id;
+    await config.save();
+
+    res.json(config);
+  } catch (err) {
+    console.error('Error updating system settings:', err);
+    res.status(500).json({ msg: 'Server error' });
+  }
+});
+
+// @route   GET /api/system/config/history
+// @desc    Get configuration change history
+// @access  Private (Admin only)
+router.get('/config/history', protect, async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ msg: 'Access denied. Admin only.' });
+    }
+
+    const config = await SystemConfig.findOne()
+      .populate({
+        path: 'configHistory.modifiedBy',
+        select: 'name email'
+      });
+
+    if (!config) {
+      return res.status(404).json({ msg: 'No configuration found' });
+    }
+
+    res.json(config.configHistory);
+  } catch (err) {
+    console.error('Error fetching config history:', err);
+    res.status(500).json({ msg: 'Server error' });
   }
 });
 
