@@ -79,7 +79,53 @@ router
       { name: 'registration', maxCount: 1 },
       { name: 'insurance', maxCount: 1 }
     ]),
-    uploadDocument
+    async (req, res) => {
+      try {
+        let truck = await Truck.findById(req.params.id);
+        if (!truck) {
+          return res.status(404).json({
+            success: false,
+            error: 'Truck not found'
+          });
+        }
+
+        // Initialize or maintain existing documents object
+        const documents = truck.documents || {};
+
+        // Update document paths if new files are uploaded
+        if (req.files) {
+          if (req.files.registration) {
+            documents.registration = {
+              path: req.files.registration[0].path,
+              uploadDate: Date.now()
+            };
+          }
+          if (req.files.insurance) {
+            documents.insurance = {
+              path: req.files.insurance[0].path,
+              uploadDate: Date.now()
+            };
+          }
+        }
+
+        // Update truck with new documents
+        truck = await Truck.findByIdAndUpdate(
+          req.params.id,
+          { documents },
+          { new: true, runValidators: true }
+        );
+
+        res.json({
+          success: true,
+          data: truck
+        });
+      } catch (error) {
+        res.status(500).json({
+          success: false,
+          error: 'Error uploading documents'
+        });
+      }
+    }
   );
 
 // Get all trucks
