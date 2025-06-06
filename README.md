@@ -1,109 +1,120 @@
-# Warehouse Management System
+# 📦 Warehouse Management System
 
-This is a full-stack web application designed to streamline warehouse operations for snack product management.
+A full-stack web application designed to streamline and optimize warehouse operations, specifically for snack product inventory, order processing, and analytics.
 
-## Technology Stack
+---
 
-- **Frontend**: 
-  - React 18 with Vite
-  - TypeScript
-  - TailwindCSS
-  - Tremor for UI components
-  - Chart.js for analytics
-  - React Router for navigation
-  - Axios for API calls
+## 🧰 Technology Stack
 
-- **Backend**: 
-  - Node.js with Express
-  - MongoDB
-  - Jest for testing
+### 🔹 Frontend
+- [React 18](https://reactjs.org/) with [Vite](https://vitejs.dev/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Tremor](https://www.tremor.so/) (UI components)
+- [Chart.js](https://www.chartjs.org/) (data visualization)
+- [React Router](https://reactrouter.com/) (client-side routing)
+- [Axios](https://axios-http.com/) (API communication)
 
-## Getting Started
+### 🔹 Backend
+- [Node.js](https://nodejs.org/) with [Express](https://expressjs.com/)
+- [MongoDB](https://www.mongodb.com/)
+- [Jest](https://jestjs.io/) (unit testing)
 
-### Prerequisites
+---
 
+## 🚀 Getting Started
+
+### ✅ Prerequisites
 - Node.js (v14+)
 - npm or yarn
-- MongoDB
+- MongoDB installed and running
 
-### Installation
+### 📦 Installation
 
-1. Clone the repository
-2. Install dependencies:
+1. **Clone the repository:**
    ```bash
-   # Install root dependencies
-   npm install
+   git clone https://github.com/your-username/warehouse-management.git
+   cd warehouse-management
+  
+2. **Install dependencies:**
+```
+  # Install root dependencies
+npm install
 
-   # Install client dependencies
-   cd client
-   npm install
+# Install client dependencies
+cd client
+npm install
 
-   # Install server dependencies
-   cd ../server
-   npm install
-   ```
+# Install server dependencies
+cd ../server
+npm install
 
-3. Set up environment variables:
-   - Create `.env` file in the server directory
-   - Configure MongoDB connection string and other required environment variables
+```
 
-4. Start the development servers:
-   ```bash
-   # Start client (from client directory)
-   npm run dev
+3. **Environment Setup:**
+- Create a .env file inside the server/ directory
+- Add the required variables:
+```
+MONGODB_URI=your_mongodb_connection_string
+PORT=5000
 
-   # Start server (from server directory)
-   npm run dev
-   ```
+```
 
-5. Open your browser and navigate to `http://localhost:5173` (Vite's default port)
+4. **Run the development servers:**
+```
+# From /client directory
+npm run dev
 
-## Project Structure
+# From /server directory
+npm run dev
 
+```
+5. **Open your browser and navigate to:**
+```
+#Frontend
+http://localhost:5173
+```
+
+## 📁 Project Structure
 ```
 warehouse-management/
-├── client/                 # Frontend React application
-│   ├── src/               # Source files
-│   ├── public/            # Static assets
-│   └── tests/             # Frontend tests
-├── server/                # Backend Express application
-│   ├── controllers/       # Route controllers
-│   ├── models/           # Database models
-│   ├── routes/           # API routes
-│   ├── middleware/       # Custom middleware
-│   ├── utils/            # Utility functions
-│   └── tests/            # Backend tests
-└── scripts/              # Utility scripts
+├── client/                 # React frontend
+│   ├── src/                # Frontend source code
+│   ├── public/             # Static assets
+│   └── tests/              # Frontend tests
+├── server/                 # Express backend
+│   ├── controllers/        # Route controllers
+│   ├── models/             # Mongoose models
+│   ├── routes/             # API endpoints
+│   ├── middleware/         # Custom middleware
+│   ├── utils/              # Utility functions
+│   └── tests/              # Backend tests
+└── scripts/                # Automation or seed scripts
 ```
 
-## Features
+## ✨ Features
 
-- Role-based authentication and authorization
-- Inventory management
-- Order processing
-- Analytics and reporting
-- Product verification system
-- Automated testing suite
+- 🔐 Role-based authentication and authorization  
+- 📦 Inventory tracking and management  
+- 🛒 Order creation and fulfillment  
+- 📊 Analytics dashboard with visual reports  
+- ✅ Product verification system  
+- 🧪 Automated testing for reliability  
 
-## Testing
+---
 
-The project includes comprehensive testing:
+## 🧪 Testing
 
-- Frontend tests using Vitest
-- Backend tests using Jest
-- Run all tests using:
-  ```bash
-  npm run test
-  ```
+This project includes automated tests for both frontend and backend:
 
-## Contributing
+- **Frontend:** Vitest  
+- **Backend:** Jest  
 
-1. Create a new branch for your feature
-2. Make your changes
-3. Run tests to ensure everything works
-4. Submit a pull request
+To run all tests:
 
-## License
+```bash
+npm run test
 
-This project is proprietary and confidential.
-
+```
+## 🔒 License
+- This project is proprietary and confidential. Unauthorized copying or distribution is prohibited.
