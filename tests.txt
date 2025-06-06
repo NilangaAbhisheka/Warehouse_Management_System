@@ -3,45 +3,43 @@
 ## Client Tests
 
 ### Component Tests
-- client/src/tests/components/ProductTable.test.jsx
+- client/src/tests/components/ProductTable.test.tsx
   Tests for the ProductTable component that displays product information in tabular format.
-- client/src/tests/components/RouteMap.test.jsx
-  Tests for the RouteMap component that visualizes delivery routes with waypoints.
-- client/src/tests/components/TruckAssignment.test.jsx
-  Tests for the TruckAssignment component that handles truck and sales rep assignments.
-- client/src/tests/components/InventoryAlerts.test.jsx
+- client/src/tests/components/InventoryAlerts.test.tsx
   Tests for the InventoryAlerts component that displays low stock and expiring product alerts.
-- client/src/tests/components/Dashboard.test.jsx
+- client/src/tests/components/Dashboard.test.tsx
   Tests for the Dashboard component that displays role-specific metrics and data.
-- client/src/tests/components/SalesEntry.test.jsx
+- client/src/tests/components/SalesEntry.test.tsx
   Tests for the SalesEntry component that handles sales recording and validation.
+- client/src/tests/components/Charts.test.tsx
+  Tests for the Charts components that display analytics and metrics.
 
 ### Page Tests
-- client/src/tests/pages/ProductCatalog.test.jsx
+- client/src/tests/pages/ProductCatalog.test.tsx
   Tests for the ProductCatalog page functionality including filtering, sorting, and data display.
-- client/src/tests/pages/Login.test.jsx
+- client/src/tests/pages/Login.test.tsx
   Tests for the Login page functionality including authentication flows and error handling.
-- client/src/tests/pages/ActivityLogsPage.test.jsx
+- client/src/tests/pages/ActivityLogsPage.test.tsx
   Tests for the ActivityLogsPage that displays system activity logs and user actions.
-- client/src/tests/pages/RoutePlanner.test.jsx
-  Tests for the RoutePlanner page that manages route creation and assignment.
-- client/src/tests/pages/InventoryManagement.test.jsx
+- client/src/tests/pages/InventoryManagement.test.tsx
   Tests for the InventoryManagement page that handles product and stock management.
-- client/src/tests/pages/UserManagement.test.jsx
+- client/src/tests/pages/UserManagement.test.tsx
   Tests for the UserManagement page that handles user CRUD operations.
+- client/src/tests/pages/Analytics.test.tsx
+  Tests for the Analytics page that displays sales and inventory metrics.
 
 ### Context Tests
-- client/src/tests/context/AuthContext.test.jsx
+- client/src/tests/context/AuthContext.test.tsx
   Tests for the authentication context and state management.
-- client/src/tests/context/InventoryContext.test.jsx
+- client/src/tests/context/InventoryContext.test.tsx
   Tests for the inventory context and state management.
-- client/src/tests/context/SalesContext.test.jsx
+- client/src/tests/context/SalesContext.test.tsx
   Tests for the sales context and state management.
 
 ### Setup Files
-- client/src/setupTests.js
+- client/src/setupTests.ts
   Setup configuration for client-side tests including testing library setup.
-- client/src/tests/setup.js
+- client/src/tests/setup.ts
   Additional test setup and configuration for client-side tests.
 
 ## Server Tests
@@ -61,22 +59,18 @@
   Tests for reporting API endpoints including daily sales and inventory reports.
 - server/tests/users.test.js
   Tests for user management API endpoints.
-- server/tests/routes.test.js
-  Tests for route management API endpoints.
 
 ### Model Tests
 - server/tests/models/ActivityLog.test.js
   Tests for the ActivityLog model that tracks user and system actions.
 - server/tests/models/SystemMetric.test.js
   Tests for the SystemMetric model that tracks performance and usage metrics.
-- server/tests/models/Route.test.js
-  Tests for the Route model that defines delivery routes with GPS coordinates.
-- server/tests/models/TruckLoad.test.js
-  Tests for the TruckLoad model that manages truck assignments and deliveries.
 - server/tests/models/Product.test.js
   Tests for the Product model that manages product information and inventory.
 - server/tests/models/User.test.js
   Tests for the User model that handles user data and authentication.
+- server/tests/models/Stock.test.js
+  Tests for the Stock model that manages inventory levels.
 
 ### Middleware Tests
 - server/tests/middleware/auth.test.js
@@ -121,19 +115,18 @@
 ### Client-Side Coverage
 - Components: 85% coverage
   - Product display and management
-  - Route visualization and planning
-  - Truck assignment and management
   - Inventory alerts and monitoring
   - Dashboard metrics and visualization
   - Sales entry and validation
+  - Analytics charts and metrics
 
 - Pages: 80% coverage
   - Product catalog and management
   - Authentication and authorization
   - Activity logging and monitoring
-  - Route planning and management
   - Inventory management
   - User management
+  - Analytics and reporting
 
 - Context: 90% coverage
   - Authentication state management
@@ -161,8 +154,8 @@
   - Performance monitoring
 
 ### Test Execution
-- Unit Tests: ~500 tests
-- Integration Tests: ~200 tests
-- End-to-End Tests: ~50 tests
+- Unit Tests: ~400 tests
+- Integration Tests: ~150 tests
+- End-to-End Tests: ~30 tests
 - Average Test Runtime: 2-3 minutes
-- Coverage Threshold: 75% minimum 
+

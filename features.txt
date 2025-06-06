@@ -7,7 +7,7 @@
 - Password change functionality
 - Session management with JWT
 - User deactivation/reactivation
-- Secure JWT token management with configurable expiration
+- Secure JWT token management
 
 ## 2. Inventory Management
 - Real-time inventory tracking
@@ -36,36 +36,16 @@
 ## 4. Sales Management
 - Sales entry and tracking
 - Daily sales summaries
-- Route-based product assignment
-- Truck load planning
+- Product assignment
 - Product returns processing
-- Daily route completion reporting
+- Daily sales reporting
 - Sales performance tracking
 - Revenue tracking
 - Basic customer relationship management
 - Basic dynamic pricing
 - Basic sales quota management
-- Customer location tracking with coordinates
-- Customer shop visualization on maps
 
-## 5. Route Management
-- Route creation and assignment
-- GPS waypoint tracking
-- Truck assignment
-- Sales representative assignment
-- Daily truck loading
-- Route completion tracking
-- Waypoint timestamp logging
-- Route performance reporting
-- Basic route optimization
-- Basic route efficiency analytics
-- Interactive route visualization on maps
-- Real-time route progress tracking
-- Customer location integration with routes
-- Route path visualization with start/end points
-- Waypoint visualization with customer details
-
-## 6. Dashboard System
+## 5. Dashboard System
 - Role-specific dashboards
 - Key metrics visualization using Chart.js
 - Quick access features
@@ -75,12 +55,9 @@
 - Daily activity summaries
 - Basic customizable widgets
 - Basic data visualization
-- Interactive map views for routes
-- Customer location visualization
-- Route progress tracking
-- Sales rep route assignment view
+- Sales analytics charts
 
-## 7. System Monitoring & Logs
+## 6. System Monitoring & Logs
 - Activity logging
 - System performance metrics
 - API response time monitoring
@@ -90,33 +67,28 @@
 - Basic real-time alerts
 - Basic performance monitoring
 - Login attempt tracking
-- User activity logging with IP tracking
+- User activity logging
 
-## 8. Reports & Analytics
+## 7. Reports & Analytics
 - Daily sales reports
 - Inventory level reports
 - Product return analytics
 - Revenue tracking
 - User activity reports
-- Route completion analysis
 - System performance reports
 - PDF report generation
 - Excel export functionality
-- Route efficiency reports
-- Customer visit analytics
 - Sales territory analysis
+- Product performance analytics
 
-## 9. Mobile Support
+## 8. Mobile Support
 - Responsive web interface
 - Mobile-friendly dashboards
 - Touch-optimized components
 - Simplified mobile views
-- Basic offline functionality
 - Basic mobile data entry
-- Mobile-friendly map views
-- Touch-optimized route visualization
 
-## 10. System Administration
+## 9. System Administration
 - User management
 - Role and permission management
 - System configuration
@@ -128,19 +100,16 @@
 - Basic password policy
 - JWT token management
 
-## 11. API Endpoints
+## 10. API Endpoints
 - Authentication endpoints
 - User management endpoints
 - Product management endpoints
 - Inventory management endpoints
 - Sales management endpoints
-- Route management endpoints
 - System monitoring endpoints
 - Report generation endpoints
-- Customer location endpoints
-- Route visualization endpoints
 
-## 12. Security Features
+## 11. Security Features
 - JWT-based authentication
 - Password hashing with bcrypt
 - Role-based access control
@@ -152,7 +121,7 @@
 - Secure token management
 - Login attempt tracking
 
-## 13. Data Management
+## 12. Data Management
 - Real-time data updates
 - Data validation
 - Data export capabilities (PDF, Excel)
@@ -160,24 +129,18 @@
 - Data filtering and search
 - Historical data tracking
 - Basic data analytics
-- Geospatial data management
-- Customer location data
-- Route coordinate tracking
 
-## 14. Business Intelligence
+## 13. Business Intelligence
 - Sales analytics
 - Inventory analytics
-- Route performance analytics
 - User activity analytics
 - System performance analytics
 - Revenue tracking
 - Performance metrics
 - Basic predictive analytics
-- Route efficiency analysis
-- Customer visit patterns
 - Territory performance metrics
 
-## 15. In Progress Features
+## 14. In Progress Features
 
 ### Inventory Management
 - Barcode/QR code scanning integration
@@ -197,19 +160,7 @@
 - Advanced dynamic pricing
 - Offline sales entry
 - Electronic invoicing
-- Advanced customer location analytics
 - Territory-based sales planning
-
-### Route Management
-- Advanced route optimization
-- Real-time GPS tracking
-- Customer-specific delivery windows
-- Dynamic route adjustment
-- Geofencing
-- Advanced route visualization
-- Real-time route deviation alerts
-- Traffic-aware routing
-- Weather-aware routing
 
 ### Dashboard System
 - Advanced customizable widgets
@@ -217,9 +168,6 @@
 - Advanced predictive analytics
 - Anomaly detection
 - Scheduled report generation
-- Advanced map visualizations
-- Real-time route monitoring
-- Territory heat maps
 
 ### System Monitoring
 - Advanced alert notifications
@@ -227,8 +175,6 @@
 - Automated log analysis
 - Advanced log search
 - External monitoring integration
-- Route performance monitoring
-- Customer visit tracking
 
 ### Mobile Support
 - Dedicated mobile application
@@ -236,8 +182,6 @@
 - Advanced barcode/QR scanning
 - Push notifications
 - Mobile signature capture
-- Offline map support
-- Real-time location tracking
 
 ### System Administration
 - Advanced permission management
@@ -248,7 +192,7 @@
 - Advanced token management
 - Security policy enforcement
 
-## 16. Planned Features
+## 15. Planned Features
 
 ### Business Intelligence
 - Advanced business intelligence dashboard
@@ -288,4 +232,4 @@
 - Basic documentation management
 - Route compliance tracking
 - Location-based compliance 
--
+
