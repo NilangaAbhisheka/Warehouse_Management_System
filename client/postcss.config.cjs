@@ -1,6 +1,6 @@
 module.exports = {
     plugins: {
-      'postcss-nesting': {},      // ✅ Use this instead of tailwindcss/nesting
+      'postcss-nesting': {},      
       tailwindcss: {},
       autoprefixer: {},
     },
