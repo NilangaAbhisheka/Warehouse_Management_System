@@ -4,8 +4,7 @@ const {
   getTruck,
   createTruck,
   updateTruck,
-  deleteTruck,
-  uploadDocument
+  deleteTruck
 } = require('../controllers/trucks');
 const multer = require('multer');
 const path = require('path');
@@ -122,7 +121,7 @@ router
       } catch (error) {
         res.status(500).json({
           success: false,
-          error: 'Error uploading documents'
+          error: error.message || 'Error uploading documents'
         });
       }
     }
@@ -192,7 +191,7 @@ router.post('/', upload.fields([
     }
     res.status(500).json({
       success: false,
-      error: 'Server Error'
+      error: error.message || 'Server Error'
     });
   }
 });
