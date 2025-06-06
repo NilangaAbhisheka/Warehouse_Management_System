@@ -7,17 +7,17 @@ The Warehouse Management System (WMS) is a full-stack web application built with
 - Frontend: React 18 with Vite as the build tool
 - Backend: Node.js with Express.js
 - Database: MongoDB with Mongoose ODM
-- Authentication: JWT-based with bcrypt password hashing and configurable token expiration
-- Styling: Material-UI (MUI) and Tailwind CSS
+- Authentication: JWT-based with bcrypt password hashing
+- Styling: TailwindCSS and Tremor components
 - Testing: Vitest (Frontend) and Jest (Backend)
-- Maps: Leaflet.js for interactive route and location visualization
+- Charts: Chart.js for analytics visualization
 
 ### Core Components
-- **Client**: React SPA with role-based routing and context-based state management
+- **Client**: React SPA with TypeScript, role-based routing and context-based state management
 - **Server**: RESTful API with middleware for authentication, validation, and error handling
-- **Database**: MongoDB collections for users, products, sales, inventory, system metrics, and geospatial data
+- **Database**: MongoDB collections for users, products, sales, inventory, and system metrics
 - **Testing**: Comprehensive test suite with Vitest and Jest
-- **Maps**: Interactive map components for route visualization and customer location tracking
+- **Analytics**: Interactive charts and dashboards using Chart.js
 
 ### Client-Server Interaction
 - RESTful API endpoints for all operations
@@ -54,7 +54,6 @@ The Warehouse Management System (WMS) is a full-stack web application built with
 
 ### Sales Representative Role
 - Sales entry and management
-- Route management
 - Customer management
 - Daily sales reporting
 - Product catalog access
@@ -79,84 +78,61 @@ The Warehouse Management System (WMS) is a full-stack web application built with
 **Frontend Components:**
 - components/users/: User management components
 - pages/auth/: Authentication pages
-- context/AuthContext.jsx: Authentication state management
+- context/AuthContext.tsx: Authentication state management
 
 ### Inventory Management
 **Models:**
 - Product.js: Product information and inventory
-- ProductAssignment.js: Product assignments to trucks
-- TruckLoad.js: Daily truck load management
+- ProductAssignment.js: Product assignments
+- Stock.js: Stock management
 
 **Controllers:**
 - products.js: Product CRUD operations
 - inventory.js: Inventory management
-- truckLoads.js: Truck load management
+- stock.js: Stock management
 
 **Routes:**
 - /api/products: Product management
-- /api/truckloads: Truck load management
 - /api/inventory: Inventory operations
+- /api/stock: Stock operations
 
 **Frontend Components:**
 - components/inventory/: Inventory management components
 - pages/inventory/: Inventory pages
-- context/InventoryContext.jsx: Inventory state management
+- context/InventoryContext.tsx: Inventory state management
 
 ### Sales Management
 **Models:**
 - SalesEntry.js: Individual sales records
 - InvoiceGroup.js: Invoice grouping
-- Customer.js: Customer information with geospatial data
+- Customer.js: Customer information
 - DailyReport.js: Daily sales reporting
 
 **Controllers:**
 - sales.js: Sales operations
 - returns.js: Product returns
 - reports.js: Sales reporting
-- customers.js: Customer management with location tracking
+- customers.js: Customer management
 
 **Routes:**
 - /api/sales: Sales operations
 - /api/returns: Returns management
 - /api/reports: Sales reporting
-- /api/customers: Customer management with location endpoints
+- /api/customers: Customer management
 
 **Frontend Components:**
 - components/sales/: Sales components
 - pages/sales/: Sales pages
-- context/SalesContext.jsx: Sales state management
-- components/maps/: Map visualization components
-
-### Route Management
-**Models:**
-- Route.js: Route definitions with geospatial data
-- Truck.js: Truck information
-- ProductAssignment.js: Product assignments
-- CustomerLocation.js: Customer location tracking
-
-**Controllers:**
-- routes.js: Route management with geospatial operations
-- trucks.js: Truck management
-- customers.js: Customer location management
-
-**Routes:**
-- /api/routes: Route operations with geospatial endpoints
-- /api/trucks: Truck management
-- /api/customers/locations: Customer location endpoints
-
-**Frontend Components:**
-- components/routing/: Route management components
-- pages/routes/: Route pages
-- context/RouteContext.jsx: Route state management
-- components/maps/: Interactive map components
+- context/SalesContext.tsx: Sales state management
+- components/charts/: Analytics visualization components
 
 ## 4. Operational Flow Descriptions
 
 ### Sales Representative Daily Workflow
 1. **Start Day**
    - Login to system
-   - View assigned route and truck
-   - Check product assignments
+   - View assigned products
+   - Check inventory levels
    - Start sales day operation
 
 2. **Sales Operations**
@@ -168,7 +144,7 @@ The Warehouse Management System (WMS) is a full-stack web application built with
    - Update inventory
 
 3. **End Day**
-   - Complete route
+   - Complete sales
    - Submit daily report
    - Process returns
    - End sales day
@@ -186,12 +162,6 @@ The Warehouse Management System (WMS) is a full-stack web application built with
    - Handle returns
    - Update inventory
 
-3. **Truck Loading**
-   - Assign products to trucks
-   - Track load status
-   - Monitor stock movement
-   - Update inventory
-
 ## 5. Data Flow Diagrams
 
 ### Sales Entry Flow
@@ -203,35 +173,27 @@ Sales Rep → Select Customer → Choose Products → Enter Quantities
 
 ### Inventory Update Flow
 ```
-Product Assignment → Truck Load → Sales Entry
+Product Assignment → Stock Update → Sales Entry
   → Inventory Check → Stock Update → Inventory History
-```
-
-### Route Management Flow
-```
-Route Creation → Truck Assignment → Product Assignment
-  → Sales Rep Assignment → Daily Loading → Route Completion
 ```
 
 ## 6. Authorization and Middleware Logic
 
 ### Authentication Flow
 1. User login with credentials
-2. Server validates and generates JWT with configurable expiration
+2. Server validates and generates JWT
 3. Token stored in client context with secure handling
 4. Token included in all API requests
 5. Server validates token and role for each request
-6. Automatic token refresh mechanism
-7. Secure token storage and management
+6. Secure token storage and management
 
 ### Middleware Stack
 1. CORS handling
-2. Request logging (morgan)
+2. Request logging
 3. Authentication check with JWT validation
 4. Role verification
 5. Request validation
 6. Error handling
-7. Geospatial data validation
 
 ## 7. Interconnected Systems
 
@@ -239,20 +201,14 @@ Route Creation → Truck Assignment → Product Assignment
 - User → SalesEntry: One-to-Many
 - Product → SalesEntry: One-to-Many
 - Customer → SalesEntry: One-to-Many
-- TruckLoad → SalesEntry: One-to-Many
-- Route → TruckLoad: One-to-Many
+- Product → Stock: One-to-Many
 - Product → ProductAssignment: One-to-Many
-- Customer → Location: One-to-One
-- Route → Customer: Many-to-Many
 
 ### Business Logic Integration
 - Sales affect inventory
 - Returns update stock
-- Routes determine truck loads
-- Customer history influences sales
-- Daily reports aggregate sales data
-- Customer locations influence route planning
-- Geospatial data enhances route visualization
+- Stock levels trigger reorders
+- Sales data feeds analytics
 
 ## 8. Development and Testing
 
@@ -330,3 +286,4 @@ Route Creation → Truck Assignment → Product Assignment
 - Maintain proper documentation
 - Write comprehensive tests
 - Follow TypeScript best practices 
+
