@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Card, Spinner, Badge, Modal, Alert } from 'react-bootstrap';
+import { Table, Button, Card, Spinner, Badge, Modal, Alert, Form } from 'react-bootstrap';
 import { useUser } from '../../context/user/UserContext';
 
 const UserList = ({ onEdit, onAdd }) => {
-  const { users, loading, getUsers, deleteUser } = useUser();
+  const { users, loading, getUsers, deleteUser, resetPassword } = useUser();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
+  const [userToResetPassword, setUserToResetPassword] = useState(null);
   const [alert, setAlert] = useState({ show: false, type: '', message: '' });
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   useEffect(() => {
     getUsers();
@@ -73,6 +77,59 @@ const UserList = ({ onEdit, onAdd }) => {
     }, 3000);
   };
 
+  // Handle reset password click
+  const handleResetPasswordClick = (user) => {
+    setUserToResetPassword(user);
+    setShowResetPasswordModal(true);
+    setNewPassword('');
+    setConfirmPassword('');
+  };
+
+  // Handle cancel reset password
+  const handleCancelResetPassword = () => {
+    setUserToResetPassword(null);
+    setShowResetPasswordModal(false);
+    setNewPassword('');
+    setConfirmPassword('');
+  };
+
+  // Handle confirm reset password
+  const handleConfirmResetPassword = async (e) => {
+    e.preventDefault();
+    if (!userToResetPassword) return;
+
+    if (newPassword !== confirmPassword) {
+      setAlert({
+        show: true,
+        type: 'danger',
+        message: 'Passwords do not match'
+      });
+      return;
+    }
+
+    const result = await resetPassword(userToResetPassword.id || userToResetPassword._id, newPassword);
+    
+    if (result.success) {
+      setAlert({
+        show: true,
+        type: 'success',
+        message: 'Password reset successfully'
+      });
+      handleCancelResetPassword();
+    } else {
+      setAlert({
+        show: true,
+        type: 'danger',
+        message: result.error || 'Failed to reset password'
+      });
+    }
+    
+    // Hide alert after 3 seconds
+    setTimeout(() => {
+      setAlert({ show: false, type: '', message: '' });
+    }, 3000);
+  };
+
   if (loading) {
     return (
       <div className="text-center mt-5">
@@ -130,6 +187,14 @@ const UserList = ({ onEdit, onAdd }) => {
                       >
                         <i className="fas fa-edit"></i>
                       </Button>
+                      <Button 
+                        variant="outline-warning" 
+                        size="sm" 
+                        className="me-2"
+                        onClick={() => handleResetPasswordClick(user)}
+                      >
+                        <i className="fas fa-key"></i>
+                      </Button>
                       {user.role !== 'admin' && user.role !== 'owner' && (
                         <Button 
                           variant="outline-danger" 
@@ -165,6 +230,48 @@ const UserList = ({ onEdit, onAdd }) => {
             Delete User
           </Button>
         </Modal.Footer>
+      </Modal>
+
+      {/* Reset Password Modal */}
+      <Modal show={showResetPasswordModal} onHide={handleCancelResetPassword}>
+        <Modal.Header closeButton>
+          <Modal.Title>Reset Password</Modal.Title>
+        </Modal.Header>
+        <Form onSubmit={handleConfirmResetPassword}>
+          <Modal.Body>
+            <p>Reset password for user: <strong>{userToResetPassword?.name}</strong></p>
+            <Form.Group className="mb-3">
+              <Form.Label>New Password</Form.Label>
+              <Form.Control
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Enter new password"
+                required
+                minLength={6}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Confirm Password</Form.Label>
+              <Form.Control
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Confirm new password"
+                required
+                minLength={6}
+              />
+            </Form.Group>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={handleCancelResetPassword}>
+              Cancel
+            </Button>
+            <Button variant="warning" type="submit">
+              Reset Password
+            </Button>
+          </Modal.Footer>
+        </Form>
       </Modal>
     </>
   );

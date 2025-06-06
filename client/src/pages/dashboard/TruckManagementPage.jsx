@@ -23,9 +23,14 @@ const TruckManagementPage = () => {
   const [currentTruck, setCurrentTruck] = useState(null);
   const [formData, setFormData] = useState({
     truckNumber: '',
+    licensePlate: '',
+    capacity: '',
+    type: 'box',
     routeId: '',
     salesRepId: '',
-    status: 'active'
+    status: 'active',
+    registration: null,
+    insurance: null
   });
 
   // Fetch data when component mounts
@@ -87,19 +92,38 @@ const TruckManagementPage = () => {
 
   // Handle form input changes
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    const { name, value, files } = e.target;
+    if (files) {
+      setFormData({
+        ...formData,
+        [name]: files[0]
+      });
+    } else {
+      setFormData({
+        ...formData,
+        [name]: value
+      });
+    }
   };
 
-  // Handle form submission for adding a truck
+  // Handle form submission for adding a new truck
   const handleAddSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     
     try {
-      await axios.post('/api/trucks', formData);
+      const form = new FormData();
+      Object.keys(formData).forEach(key => {
+        if (formData[key] !== null) {
+          form.append(key, formData[key]);
+        }
+      });
+
+      await axios.post('/api/trucks', form, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
       setShowAddModal(false);
       resetForm();
       fetchTrucks();
@@ -118,7 +142,18 @@ const TruckManagementPage = () => {
     setLoading(true);
     
     try {
-      await axios.put(`/api/trucks/${currentTruck._id}`, formData);
+      const form = new FormData();
+      Object.keys(formData).forEach(key => {
+        if (formData[key] !== null) {
+          form.append(key, formData[key]);
+        }
+      });
+
+      await axios.put(`/api/trucks/${currentTruck._id}`, form, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
       setShowEditModal(false);
       resetForm();
       fetchTrucks();
@@ -126,6 +161,33 @@ const TruckManagementPage = () => {
     } catch (err) {
       console.error('Error updating truck:', err);
       setError(err.response?.data?.error || 'Failed to update truck. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle document upload
+  const handleDocumentUpload = async (truckId, files) => {
+    setLoading(true);
+    try {
+      const form = new FormData();
+      if (files.registration) {
+        form.append('registration', files.registration);
+      }
+      if (files.insurance) {
+        form.append('insurance', files.insurance);
+      }
+
+      await axios.put(`/api/trucks/${truckId}/documents`, form, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      fetchTrucks();
+      setError(null);
+    } catch (err) {
+      console.error('Error uploading documents:', err);
+      setError(err.response?.data?.error || 'Failed to upload documents. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -152,9 +214,14 @@ const TruckManagementPage = () => {
   const resetForm = () => {
     setFormData({
       truckNumber: '',
+      licensePlate: '',
+      capacity: '',
+      type: 'box',
       routeId: '',
       salesRepId: '',
-      status: 'active'
+      status: 'active',
+      registration: null,
+      insurance: null
     });
     setCurrentTruck(null);
   };
@@ -164,9 +231,14 @@ const TruckManagementPage = () => {
     setCurrentTruck(truck);
     setFormData({
       truckNumber: truck.truckNumber,
+      licensePlate: truck.licensePlate,
+      capacity: truck.capacity,
+      type: truck.type,
       routeId: truck.routeId?._id || '',
       salesRepId: truck.salesRepId?._id || '',
-      status: truck.status
+      status: truck.status,
+      registration: null,
+      insurance: null
     });
     setShowEditModal(true);
   };
@@ -253,10 +325,13 @@ const TruckManagementPage = () => {
                   <thead>
                     <tr>
                       <th>Truck Number</th>
+                      <th>License Plate</th>
+                      <th>Capacity</th>
+                      <th>Type</th>
                       <th>Route</th>
                       <th>Sales Representative</th>
                       <th>Status</th>
-                      <th>Created At</th>
+                      <th>Documents</th>
                       <th>Actions</th>
                     </tr>
                   </thead>
@@ -264,10 +339,24 @@ const TruckManagementPage = () => {
                     {trucks.map(truck => (
                       <tr key={truck._id}>
                         <td>{truck.truckNumber}</td>
+                        <td>{truck.licensePlate}</td>
+                        <td>{truck.capacity}</td>
+                        <td>{truck.type}</td>
                         <td>{truck.routeId?.name || 'N/A'}</td>
                         <td>{truck.salesRepId?.name || 'N/A'}</td>
                         <td>{getStatusBadge(truck.status)}</td>
-                        <td>{new Date(truck.createdAt).toLocaleDateString()}</td>
+                        <td>
+                          {truck.documents?.registration && (
+                            <a href={truck.documents.registration.path} target="_blank" rel="noopener noreferrer" className="me-2">
+                              <i className="fas fa-file-alt"></i> Registration
+                            </a>
+                          )}
+                          {truck.documents?.insurance && (
+                            <a href={truck.documents.insurance.path} target="_blank" rel="noopener noreferrer">
+                              <i className="fas fa-file-alt"></i> Insurance
+                            </a>
+                          )}
+                        </td>
                         <td>
                           <Button 
                             variant="outline-primary" 
@@ -296,12 +385,12 @@ const TruckManagementPage = () => {
         </Card>
       )}
 
-      {/* Add Truck Modal */}
-      <Modal show={showAddModal} onHide={() => setShowAddModal(false)}>
+      {/* Add/Edit Truck Modal */}
+      <Modal show={showAddModal || showEditModal} onHide={() => showAddModal ? setShowAddModal(false) : setShowEditModal(false)}>
         <Modal.Header closeButton>
-          <Modal.Title>Add New Truck</Modal.Title>
+          <Modal.Title>{showAddModal ? 'Add New Truck' : 'Edit Truck'}</Modal.Title>
         </Modal.Header>
-        <Form onSubmit={handleAddSubmit}>
+        <Form onSubmit={showAddModal ? handleAddSubmit : handleEditSubmit}>
           <Modal.Body>
             <Form.Group className="mb-3">
               <Form.Label>Truck Number</Form.Label>
@@ -314,100 +403,47 @@ const TruckManagementPage = () => {
                 required
               />
             </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Route</Form.Label>
-              <Form.Select
-                name="routeId"
-                value={formData.routeId}
-                onChange={handleChange}
-                required
-              >
-                <option value="">Select a route</option>
-                {routes.map(route => (
-                  <option key={route._id} value={route._id}>{route.name}</option>
-                ))}
-              </Form.Select>
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Sales Representative</Form.Label>
-              {salesReps.length > 0 ? (
-                <Form.Select
-                  name="salesRepId"
-                  value={formData.salesRepId}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select a sales representative</option>
-                  {salesReps.map(rep => (
-                    <option key={rep._id} value={rep._id}>{rep.name}</option>
-                  ))}
-                </Form.Select>
-              ) : (
-                <>
-                  <Form.Control
-                    type="text"
-                    disabled
-                    value="Sales representatives not available"
-                    className="mb-2"
-                  />
-                  <small className="text-muted">
-                    You don't have permission to view sales representatives. 
-                    Please enter the ID manually or contact an administrator.
-                  </small>
-                  <Form.Control
-                    type="text"
-                    name="salesRepId"
-                    value={formData.salesRepId}
-                    onChange={handleChange}
-                    placeholder="Enter sales rep ID"
-                    className="mt-2"
-                    required
-                  />
-                </>
-              )}
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Status</Form.Label>
-              <Form.Select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-              >
-                <option value="active">Active</option>
-                <option value="maintenance">Maintenance</option>
-                <option value="inactive">Inactive</option>
-              </Form.Select>
-            </Form.Group>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowAddModal(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" type="submit" disabled={loading}>
-              {loading ? <Spinner animation="border" size="sm" /> : 'Add Truck'}
-            </Button>
-          </Modal.Footer>
-        </Form>
-      </Modal>
 
-      {/* Edit Truck Modal */}
-      <Modal show={showEditModal} onHide={() => setShowEditModal(false)}>
-        <Modal.Header closeButton>
-          <Modal.Title>Edit Truck</Modal.Title>
-        </Modal.Header>
-        <Form onSubmit={handleEditSubmit}>
-          <Modal.Body>
             <Form.Group className="mb-3">
-              <Form.Label>Truck Number</Form.Label>
+              <Form.Label>License Plate</Form.Label>
               <Form.Control
                 type="text"
-                name="truckNumber"
-                value={formData.truckNumber}
+                name="licensePlate"
+                value={formData.licensePlate}
                 onChange={handleChange}
-                placeholder="Enter truck number"
+                placeholder="Enter license plate"
                 required
               />
             </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label>Capacity</Form.Label>
+              <Form.Control
+                type="number"
+                name="capacity"
+                value={formData.capacity}
+                onChange={handleChange}
+                placeholder="Enter capacity"
+                required
+                min="0"
+              />
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label>Type</Form.Label>
+              <Form.Select
+                name="type"
+                value={formData.type}
+                onChange={handleChange}
+                required
+              >
+                <option value="box">Box</option>
+                <option value="refrigerated">Refrigerated</option>
+                <option value="flatbed">Flatbed</option>
+                <option value="other">Other</option>
+              </Form.Select>
+            </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Route</Form.Label>
               <Form.Select
@@ -422,44 +458,22 @@ const TruckManagementPage = () => {
                 ))}
               </Form.Select>
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Sales Representative</Form.Label>
-              {salesReps.length > 0 ? (
-                <Form.Select
-                  name="salesRepId"
-                  value={formData.salesRepId}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select a sales representative</option>
-                  {salesReps.map(rep => (
-                    <option key={rep._id} value={rep._id}>{rep.name}</option>
-                  ))}
-                </Form.Select>
-              ) : (
-                <>
-                  <Form.Control
-                    type="text"
-                    disabled
-                    value={currentTruck?.salesRepId?.name || "Sales representative info not available"}
-                    className="mb-2"
-                  />
-                  <small className="text-muted">
-                    You don't have permission to view sales representatives.
-                    Current value will be preserved unless changed below.
-                  </small>
-                  <Form.Control
-                    type="text"
-                    name="salesRepId"
-                    value={formData.salesRepId}
-                    onChange={handleChange}
-                    placeholder="Enter sales rep ID"
-                    className="mt-2"
-                    required
-                  />
-                </>
-              )}
+              <Form.Select
+                name="salesRepId"
+                value={formData.salesRepId}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select a sales representative</option>
+                {salesReps.map(rep => (
+                  <option key={rep._id} value={rep._id}>{rep.name}</option>
+                ))}
+              </Form.Select>
             </Form.Group>
+
             <Form.Group className="mb-3">
               <Form.Label>Status</Form.Label>
               <Form.Select
@@ -472,13 +486,33 @@ const TruckManagementPage = () => {
                 <option value="inactive">Inactive</option>
               </Form.Select>
             </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label>Registration Document</Form.Label>
+              <Form.Control
+                type="file"
+                name="registration"
+                onChange={handleChange}
+                accept=".pdf,image/*"
+              />
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label>Insurance Document</Form.Label>
+              <Form.Control
+                type="file"
+                name="insurance"
+                onChange={handleChange}
+                accept=".pdf,image/*"
+              />
+            </Form.Group>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowEditModal(false)}>
+            <Button variant="secondary" onClick={() => showAddModal ? setShowAddModal(false) : setShowEditModal(false)}>
               Cancel
             </Button>
             <Button variant="primary" type="submit" disabled={loading}>
-              {loading ? <Spinner animation="border" size="sm" /> : 'Update Truck'}
+              {loading ? <Spinner animation="border" size="sm" /> : (showAddModal ? 'Add Truck' : 'Update Truck')}
             </Button>
           </Modal.Footer>
         </Form>

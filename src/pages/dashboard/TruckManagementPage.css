@@ -1,0 +1,59 @@
+.truck-management-container {
+  padding: 20px;
+}
+
+.page-title {
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.page-title svg {
+  margin-right: 10px;
+  color: #3498db;
+}
+
+.table-responsive {
+  margin-bottom: 0;
+}
+
+td a {
+  text-decoration: none;
+  color: #3498db;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+td a:hover {
+  color: #2980b9;
+}
+
+.badge {
+  font-size: 0.9em;
+  padding: 0.5em 0.7em;
+}
+
+.action-btn {
+  margin-right: 5px;
+}
+
+.action-btn svg {
+  margin-right: 5px;
+}
+
+.modal-body {
+  max-height: calc(100vh - 210px);
+  overflow-y: auto;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+} 
