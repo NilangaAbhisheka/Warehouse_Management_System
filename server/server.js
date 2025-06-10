@@ -73,6 +73,7 @@ app.use('/api/warehouse', require('./routes/warehouse'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/business-metrics', require('./routes/businessMetrics'));
 app.use('/api/financial-report', require('./routes/financialReport'));
+app.use('/api/product-insights', require('./routes/productInsights'));
 
 // Serve static files from uploads directory
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

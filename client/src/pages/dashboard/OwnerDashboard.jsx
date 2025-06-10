@@ -43,6 +43,23 @@ const OwnerDashboard = () => {
         <Col md={4} className="mb-4">
           <Card className="dashboard-card">
             <Card.Body>
+              <Card.Title>Product Insights</Card.Title>
+              <div className="text-center dashboard-icon">
+                <i className="fas fa-boxes"></i>
+              </div>
+              <Card.Text>
+                Analyze product performance, sales trends, and inventory movement.
+              </Card.Text>
+              <Link to="/business/product-insights" className="btn btn-primary w-100">View Insights</Link>
+            </Card.Body>
+            <Card.Footer>
+              <small className="text-muted">Owner access</small>
+            </Card.Footer>
+          </Card>
+        </Col>
+        <Col md={4} className="mb-4">
+          <Card className="dashboard-card">
+            <Card.Body>
               <Card.Title>Financial Report</Card.Title>
               <div className="text-center dashboard-icon">
                 <i className="fas fa-file-invoice-dollar"></i>
@@ -57,6 +74,8 @@ const OwnerDashboard = () => {
             </Card.Footer>
           </Card>
         </Col>
+      </Row>
+      <Row>
         <Col md={4} className="mb-4">
           <Card className="dashboard-card">
             <Card.Body>
