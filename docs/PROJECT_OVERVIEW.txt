@@ -2,7 +2,7 @@
 
 ## Project Description
 
-The Warehouse Management System (WMS) is a full-stack web application designed to streamline warehouse operations for snack product management. It provides role-based access with different dashboards for Administrators, Owners, Warehouse Managers, and Sales Representatives. The system enables real-time inventory tracking, order processing, sales management, route visualization, and business intelligence analytics to optimize warehouse operations.
+The Warehouse Management System (WMS) is a full-stack web application designed to streamline warehouse operations for product management. It provides role-based access with different dashboards for Administrators, Owners, Warehouse Managers, and Sales Representatives. The system enables real-time inventory tracking, order processing, sales management, route visualization, and business intelligence analytics to optimize warehouse operations.
 
 ## File & Folder Structure
 
@@ -501,7 +501,7 @@ warehouse-management/
 
 ## Additional Notes
 
-- The system is designed for managing snack product inventory specifically but can be adapted for other product types
+- The system is designed for managing product inventory specifically but can be adapted for other product types
 - Role-based access control ensures appropriate access levels for different user types
 - The application uses React Context API for state management instead of Redux
 - Responsive design ensures usability across desktop and mobile devices

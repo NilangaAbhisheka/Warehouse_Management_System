@@ -1,6 +1,6 @@
 # 📦 Warehouse Management System
 
-A full-stack web application designed to streamline and optimize warehouse operations, specifically for snack product inventory, order processing, and analytics.
+A full-stack web application designed to streamline and optimize warehouse operations, specifically  inventory, order processing, and analytics.
 
 ---
 
