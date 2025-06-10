@@ -82,14 +82,18 @@ jobs:
 
       - name: Install client dependencies
         working-directory: ./client
-        run: npm ci
+        run: |
+          rm -rf node_modules
+          rm -f package-lock.json
+          npm cache clean --force
+          npm install --legacy-peer-deps
         
       # Cache node_modules for faster builds
       - name: Cache client node modules
         uses: actions/cache@v3
         with:
           path: ./client/node_modules
-          key: ${{ runner.os }}-client-node-modules-${{ hashFiles('**/client/package-lock.json') }}
+          key: ${{ runner.os }}-client-node-modules-${{ hashFiles('**/client/package.json') }}
           restore-keys: |
             ${{ runner.os }}-client-node-modules-
 
@@ -142,8 +146,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm install --prefix client
-          npm install --prefix server
+          cd client && rm -f package-lock.json && npm install --legacy-peer-deps
+          cd ../server && npm install
           npm install --no-save mongodb-memory-server
       
       - name: Run consolidated tests

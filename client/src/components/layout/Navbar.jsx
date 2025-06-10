@@ -56,6 +56,9 @@ const MainNavbar = () => {
           <Nav.Link as={Link} to="/admin/logs">Logs</Nav.Link>
         </>
       )}
+      {user?.role === 'owner' && (
+        <Nav.Link as={Link} to="/owner/users">Users</Nav.Link>
+      )}
       {['admin', 'owner', 'warehouse_manager'].includes(user?.role) && (
         <Nav.Link as={Link} to="/inventory">Inventory</Nav.Link>
       )}

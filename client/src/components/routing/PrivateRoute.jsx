@@ -25,13 +25,13 @@ const PrivateRoute = ({ children, allowedRoles = [] }) => {
       // Redirect to appropriate dashboard based on user role
       switch (user.role) {
         case 'admin':
-          return <Navigate to="/admin" />;
+          return <Navigate to="/admin/dashboard" />;
         case 'owner':
-          return <Navigate to="/owner" />;
+          return <Navigate to="/owner/dashboard" />;
         case 'warehouse_manager':
-          return <Navigate to="/manager" />;
+          return <Navigate to="/manager/dashboard" />;
         case 'sales_rep':
-          return <Navigate to="/sales" />;
+          return <Navigate to="/sales/dashboard" />;
         default:
           return <Navigate to="/dashboard" />;
       }
