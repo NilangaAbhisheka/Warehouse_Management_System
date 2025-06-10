@@ -1,11 +1,14 @@
 const jwt = require('jsonwebtoken');
 
 /**
- * Middleware to check if the authenticated user has the specified role
- * @param {string} role - The role required to access the route
+ * Middleware to check if the authenticated user has one of the specified roles
+ * @param {string|string[]} roles - The role(s) required to access the route
  * @returns {function} Express middleware function
  */
-module.exports = function(role) {
+module.exports = function(roles) {
+  // Convert single role to array for consistent handling
+  const allowedRoles = Array.isArray(roles) ? roles : [roles];
+
   return async function(req, res, next) {
     try {
       // Get token from header
@@ -28,9 +31,11 @@ module.exports = function(role) {
         role: decoded.role
       };
       
-      // Check user role
-      if (req.user.role !== role) {
-        return res.status(403).json({ msg: `Access denied: Role ${req.user.role} is not authorized to access this resource` });
+      // Check if user's role is in the allowed roles
+      if (!allowedRoles.includes(req.user.role)) {
+        return res.status(403).json({ 
+          msg: `Access denied: Role ${req.user.role} is not authorized to access this resource. Required roles: ${allowedRoles.join(', ')}` 
+        });
       }
       
       next();
