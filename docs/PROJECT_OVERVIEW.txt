@@ -15,14 +15,14 @@ warehouse-management/
 │   │   ├── pages/           # Page components and views
 │   │   ├── tests/           # Frontend test files
 │   │   ├── utils/           # Utility functions and helpers
-│   │   ├── App.jsx          # Main application component
-│   │   └── main.jsx         # Application entry point
+│   │   ├── App.tsx          # Main application component
+│   │   └── main.tsx         # Application entry point
 │   ├── public/              # Static assets
 │   ├── coverage/            # Test coverage reports
 │   ├── package.json         # Frontend dependencies
-│   ├── vite.config.js       # Vite configuration
+│   ├── vite.config.ts       # Vite configuration
 │   ├── tailwind.config.js   # Tailwind CSS configuration
-│   ├──     # PostCSS configuration
+│   ├── postcss.config.cjs   # PostCSS configuration
 │   └── vitest.config.js     # Vitest configuration
 ├── server/                  # Backend Express application
 │   ├── config/              # Configuration files (DB, env)
@@ -39,15 +39,15 @@ warehouse-management/
 │   ├── server.js            # Main server file
 │   ├── seedProducts.js      # Product seeding script
 │   └── verifyProducts.js    # Product verification script
+├── docs/                    # Project documentation
+│   ├── PROJECT_OVERVIEW.txt # Project overview and structure
+│   ├── features.txt         # Detailed feature list
+│   ├── technical_summary.md # Technical implementation details
+│   └── tests.txt           # Test documentation
 ├── .github/workflows/       # CI pipeline configuration
-├── .next/                   # Next.js build output
-├── .dist/                   # Distribution files
 ├── run-all-tests.js         # Consolidated test runner script
 ├── run-tests.bat            # Windows batch file for running tests
 ├── update-branches.bat      # Git branch update script
-├── vite.config.ts           # Root Vite configuration
-├── tsconfig.json            # TypeScript configuration
-├── package.json             # Root package.json
 └── README.md                # Project documentation
 ```
 

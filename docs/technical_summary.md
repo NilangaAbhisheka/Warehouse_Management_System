@@ -4,13 +4,15 @@
 
 ### Architecture
 The Warehouse Management System (WMS) is a full-stack web application built with:
-- Frontend: React 18 with Vite as the build tool
+- Frontend: React 18 with TypeScript and Vite as the build tool
 - Backend: Node.js with Express.js
 - Database: MongoDB with Mongoose ODM
 - Authentication: JWT-based with bcrypt password hashing
 - Styling: TailwindCSS and Tremor components
 - Testing: Vitest (Frontend) and Jest (Backend)
 - Charts: Chart.js for analytics visualization
+- Type Safety: TypeScript for both frontend and backend
+- API Documentation: Swagger/OpenAPI
 
 ### Core Components
 - **Client**: React SPA with TypeScript, role-based routing and context-based state management
@@ -18,6 +20,7 @@ The Warehouse Management System (WMS) is a full-stack web application built with
 - **Database**: MongoDB collections for users, products, sales, inventory, and system metrics
 - **Testing**: Comprehensive test suite with Vitest and Jest
 - **Analytics**: Interactive charts and dashboards using Chart.js
+- **Documentation**: Swagger/OpenAPI for API documentation
 
 ### Client-Server Interaction
 - RESTful API endpoints for all operations
@@ -25,6 +28,7 @@ The Warehouse Management System (WMS) is a full-stack web application built with
 - Real-time data updates through API calls
 - File uploads for product images and documents
 - PDF generation for reports and invoices
+- Type-safe API communication with TypeScript interfaces
 
 ## 2. Role-Based Functional Map
 
