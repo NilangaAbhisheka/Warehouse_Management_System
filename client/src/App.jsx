@@ -30,6 +30,8 @@ import NotFound from './pages/NotFound';
 import RouteMapPage from './pages/dashboard/RouteMapPage';
 import RouteManagementPage from './pages/dashboard/RouteManagementPage';
 import BusinessOverview from './components/BusinessOverview';
+import FinancialReport from './pages/dashboard/FinancialReport';
+import OwnerUserManagementPage from './pages/dashboard/OwnerUserManagementPage';
 import './App.css';
 
 // Create a theme instance
@@ -104,6 +106,14 @@ const App = () => {
                           } 
                         />
                         <Route 
+                          path="/owner/users" 
+                          element={
+                            <PrivateRoute allowedRoles={['owner']}>
+                              <OwnerUserManagementPage />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
                           path="/admin/system" 
                           element={
                             <PrivateRoute allowedRoles={['admin']}>
@@ -142,6 +152,14 @@ const App = () => {
                           element={
                             <PrivateRoute allowedRoles={['owner']}>
                               <BusinessOverview />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/business/financial-report" 
+                          element={
+                            <PrivateRoute allowedRoles={['owner']}>
+                              <FinancialReport />
                             </PrivateRoute>
                           } 
                         />

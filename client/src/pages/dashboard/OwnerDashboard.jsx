@@ -67,7 +67,7 @@ const OwnerDashboard = () => {
               <Card.Text>
                 Add, edit, and manage users and their roles.
               </Card.Text>
-              <Link to="/users/manage" className="btn btn-primary w-100">Manage Users</Link>
+              <Link to="/owner/users" className="btn btn-primary w-100">Manage Users</Link>
             </Card.Body>
             <Card.Footer>
               <small className="text-muted">Owner access</small>

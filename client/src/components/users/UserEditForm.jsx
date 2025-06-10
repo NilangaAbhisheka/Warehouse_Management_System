@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Form, Button, Card, Alert } from 'react-bootstrap';
 import { useUser } from '../../context/user/UserContext';
 
-const UserEditForm = ({ user, onClose }) => {
+const UserEditForm = ({ user, onClose, allowedRoles }) => {
   const { updateUser } = useUser();
   const [alert, setAlert] = useState({ show: false, type: '', message: '' });
   const [formData, setFormData] = useState({
@@ -17,10 +17,10 @@ const UserEditForm = ({ user, onClose }) => {
       setFormData({
         name: user.name || '',
         email: user.email || '',
-        role: user.role || 'sales_rep'
+        role: user.role || (allowedRoles ? allowedRoles[0] : 'sales_rep')
       });
     }
-  }, [user]);
+  }, [user, allowedRoles]);
 
   const { name, email, role } = formData;
 
@@ -42,13 +42,13 @@ const UserEditForm = ({ user, onClose }) => {
     }
 
     // Update user
-    const result = await updateUser(user.id || user._id, {
-      name,
-      email,
-      role
-    });
+    try {
+      await updateUser(user.id || user._id, {
+        name,
+        email,
+        role
+      });
 
-    if (result.success) {
       setAlert({
         show: true,
         type: 'success',
@@ -61,23 +61,32 @@ const UserEditForm = ({ user, onClose }) => {
           onClose();
         }, 2000);
       }
-    } else {
+    } catch (err) {
       setAlert({
         show: true,
         type: 'danger',
-        message: result.error || 'Failed to update user'
+        message: err.response?.data?.message || 'Error updating user'
       });
     }
   };
 
-  // Determine if role field should be disabled (admin/owner can't change other admin/owner roles)
-  const isRoleDisabled = (user?.role === 'admin' || user?.role === 'owner');
+  // Determine if role field should be disabled
+  const isRoleDisabled = (user?.role === 'admin' || user?.role === 'owner') || 
+    (allowedRoles && !allowedRoles.includes(user?.role));
 
   return (
     <Card className="mb-4">
       <Card.Body>
         <h2 className="text-center mb-4">Edit User</h2>
-        {alert.show && <Alert variant={alert.type}>{alert.message}</Alert>}
+        {alert.show && (
+          <Alert 
+            variant={alert.type} 
+            onClose={() => setAlert({ ...alert, show: false })} 
+            dismissible
+          >
+            {alert.message}
+          </Alert>
+        )}
         <Form onSubmit={onSubmit}>
           <Form.Group className="mb-3" controlId="name">
             <Form.Label>Name</Form.Label>
@@ -109,14 +118,28 @@ const UserEditForm = ({ user, onClose }) => {
               onChange={onChange}
               disabled={isRoleDisabled}
             >
-              <option value="admin">Admin</option>
-              <option value="owner">Owner</option>
-              <option value="warehouse_manager">Warehouse Manager</option>
-              <option value="sales_rep">Sales Representative</option>
+              {allowedRoles ? (
+                allowedRoles.map(role => (
+                  <option key={role} value={role}>
+                    {role === 'warehouse_manager' ? 'Warehouse Manager' : 
+                     role === 'sales_rep' ? 'Sales Representative' : 
+                     role.charAt(0).toUpperCase() + role.slice(1)}
+                  </option>
+                ))
+              ) : (
+                <>
+                  <option value="admin">Admin</option>
+                  <option value="owner">Owner</option>
+                  <option value="warehouse_manager">Warehouse Manager</option>
+                  <option value="sales_rep">Sales Representative</option>
+                </>
+              )}
             </Form.Select>
             {isRoleDisabled && (
               <Form.Text className="text-muted">
-                Admin and owner roles cannot be changed.
+                {user?.role === 'admin' || user?.role === 'owner' 
+                  ? 'Admin and owner roles cannot be changed.'
+                  : 'This user\'s role cannot be changed.'}
               </Form.Text>
             )}
           </Form.Group>

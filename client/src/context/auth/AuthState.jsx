@@ -1,5 +1,5 @@
 import React, { useReducer, useEffect } from 'react';
-import axios from 'axios';
+import axios from '../../utils/axios';
 import authReducer from './authReducer';
 import { AuthContext } from './AuthContext';
 
@@ -75,7 +75,7 @@ const AuthState = ({ children }) => {
       console.error('Login error:', err);
       dispatch({
         type: 'LOGIN_FAIL',
-        payload: err.response && err.response.data.errors ? err.response.data.errors[0].msg : 'Invalid credentials'
+        payload: err.response?.data?.message || 'Invalid credentials'
       });
     }
   };
