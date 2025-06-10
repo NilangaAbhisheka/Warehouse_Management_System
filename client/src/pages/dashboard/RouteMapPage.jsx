@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { Container, Row, Col, Card, Alert, Spinner, Form } from 'react-bootstrap';
 import { AuthContext } from '../../context/auth/AuthContext';
 import axios from 'axios';
+import MapView from '../../components/dashboard/MapView';
 import './RouteMapPage.css';
 
 const RouteMapPage = () => {
@@ -133,29 +134,27 @@ const RouteMapPage = () => {
               </Card.Body>
             </Card>
           </Col>
+          
           <Col md={9}>
             <Card className="map-card">
               <Card.Body>
-                <div className="map-container">
-                  <div className="map-placeholder">
-                    <div className="text-center">
-                      <i className="fas fa-map-marked-alt display-1 text-muted"></i>
-                      <p className="mt-3">
-                        Map integration requires Leaflet, Google Maps, or another mapping service.
-                      </p>
-                      <Alert variant="info">
-                        To implement this map, you would need to:
-                        <ul className="text-start mt-2">
-                          <li>Install a mapping library like Leaflet or use Google Maps API</li>
-                          <li>Initialize the map with proper API keys</li>
-                          <li>Plot the routes using the coordinates from your route data</li>
-                          <li>Add markers for start/end points and waypoints</li>
-                          <li>Implement route visualization with line drawing between points</li>
-                        </ul>
-                      </Alert>
-                    </div>
+                {selectedRoute === 'all' ? (
+                  <div className="map-container">
+                    <MapView 
+                      routeData={routes[0]} 
+                      customers={routes.map(route => ({
+                        coordinates: route.startLocation.coordinates,
+                        name: route.name
+                      }))}
+                    />
                   </div>
-                </div>
+                ) : (
+                  <div className="map-container">
+                    <MapView 
+                      routeData={routes.find(route => route._id === selectedRoute)}
+                    />
+                  </div>
+                )}
               </Card.Body>
             </Card>
           </Col>
