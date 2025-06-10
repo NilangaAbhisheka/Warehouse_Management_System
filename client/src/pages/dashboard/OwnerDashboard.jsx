@@ -141,7 +141,7 @@ const OwnerDashboard = () => {
                   <i className="fas fa-truck me-1"></i> Manage Trucks
                 </Link>
                 <Link to="/routes/manage" className="btn btn-primary flex-grow-1">
-                  <i className="fas fa-route me-1"></i> Manage Routes
+                  <i className="fas fa-route me-1"></i> Truck Distribution
                 </Link>
               </div>
             </Card.Body>
@@ -161,11 +161,11 @@ const OwnerDashboard = () => {
                 Truck-wise distribution breakdown and route analytics.
               </Card.Text>
               <div className="d-flex">
-                <Link to="/distribution/trucks" className="btn btn-primary me-2 flex-grow-1">
-                  <i className="fas fa-truck me-1"></i> Truck Distribution
-                </Link>
-                <Link to="/distribution/map" className="btn btn-primary flex-grow-1">
+                <Link to="/distribution/map" className="btn btn-primary me-2 flex-grow-1">
                   <i className="fas fa-map me-1"></i> Route Map
+                </Link>
+                <Link to="/routes/manage" className="btn btn-primary flex-grow-1">
+                  <i className="fas fa-route me-1"></i> Manage Routes
                 </Link>
               </div>
             </Card.Body>

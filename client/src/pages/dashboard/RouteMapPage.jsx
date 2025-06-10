@@ -11,6 +11,7 @@ const RouteMapPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedRoute, setSelectedRoute] = useState('all');
+  const [selectedRouteData, setSelectedRouteData] = useState(null);
 
   useEffect(() => {
     if (user && (user.role === 'owner' || user.role === 'warehouse_manager' || user.role === 'admin')) {
@@ -28,6 +29,21 @@ const RouteMapPage = () => {
       console.error('Error fetching routes:', err);
       setError('Failed to load routes. Please try again later.');
       setLoading(false);
+    }
+  };
+
+  const handleRouteSelect = async (routeId) => {
+    setSelectedRoute(routeId);
+    if (routeId === 'all') {
+      setSelectedRouteData(null);
+    } else {
+      try {
+        const res = await axios.get(`/api/routes/${routeId}`);
+        setSelectedRouteData(res.data.data);
+      } catch (err) {
+        console.error('Error fetching route details:', err);
+        setError('Failed to load route details. Please try again later.');
+      }
     }
   };
 
@@ -70,7 +86,7 @@ const RouteMapPage = () => {
                     <Form.Label>Select Route</Form.Label>
                     <Form.Select 
                       value={selectedRoute} 
-                      onChange={(e) => setSelectedRoute(e.target.value)}
+                      onChange={(e) => handleRouteSelect(e.target.value)}
                     >
                       <option value="all">All Routes</option>
                       {routes.map(route => (
@@ -106,29 +122,29 @@ const RouteMapPage = () => {
                   <Alert variant="info">Select a specific route to view details</Alert>
                 ) : (
                   <div className="route-details">
-                    {routes.filter(route => route._id === selectedRoute).map(route => (
-                      <div key={route._id}>
-                        <h6>{route.name}</h6>
+                    {selectedRouteData && (
+                      <div>
+                        <h6>{selectedRouteData.name}</h6>
                         <div className="detail-item">
                           <span className="detail-label">Start:</span>
-                          <span className="detail-value">{route.startLocation.address}</span>
+                          <span className="detail-value">{selectedRouteData.startLocation.address}</span>
                         </div>
                         <div className="detail-item">
                           <span className="detail-label">End:</span>
-                          <span className="detail-value">{route.endLocation.address}</span>
+                          <span className="detail-value">{selectedRouteData.endLocation.address}</span>
                         </div>
                         <div className="detail-item">
                           <span className="detail-label">Waypoints:</span>
-                          <span className="detail-value">{route.waypoints ? route.waypoints.length : 0}</span>
+                          <span className="detail-value">{selectedRouteData.waypoints ? selectedRouteData.waypoints.length : 0}</span>
                         </div>
-                        {route.description && (
+                        {selectedRouteData.description && (
                           <div className="detail-item">
                             <span className="detail-label">Description:</span>
-                            <span className="detail-value">{route.description}</span>
+                            <span className="detail-value">{selectedRouteData.description}</span>
                           </div>
                         )}
                       </div>
-                    ))}
+                    )}
                   </div>
                 )}
               </Card.Body>
@@ -138,23 +154,16 @@ const RouteMapPage = () => {
           <Col md={9}>
             <Card className="map-card">
               <Card.Body>
-                {selectedRoute === 'all' ? (
-                  <div className="map-container">
-                    <MapView 
-                      routeData={routes[0]} 
-                      customers={routes.map(route => ({
-                        coordinates: route.startLocation.coordinates,
-                        name: route.name
-                      }))}
-                    />
-                  </div>
-                ) : (
-                  <div className="map-container">
-                    <MapView 
-                      routeData={routes.find(route => route._id === selectedRoute)}
-                    />
-                  </div>
-                )}
+                <div className="map-container">
+                  {selectedRoute === 'all' ? (
+                    <div className="text-center py-5">
+                      <i className="fas fa-map-marked-alt display-1 text-muted"></i>
+                      <p className="mt-3">Please select a route to view on the map</p>
+                    </div>
+                  ) : (
+                    selectedRouteData && <MapView routeData={selectedRouteData} />
+                  )}
+                </div>
               </Card.Body>
             </Card>
           </Col>
