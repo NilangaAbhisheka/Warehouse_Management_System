@@ -1,36 +1,35 @@
 .map-view-container {
   position: relative;
+  height: 500px;
   width: 100%;
-  height: 100%;
-  min-height: 300px;
+  margin-bottom: 20px;
 }
 
 .route-map {
+  height: 100%;
   width: 100%;
-  height: 300px;
-  border-radius: 4px;
-  z-index: 1;
+  border-radius: 8px;
 }
 
 .map-legend {
   position: absolute;
-  bottom: 10px;
-  right: 10px;
-  background-color: rgba(255, 255, 255, 0.8);
+  bottom: 20px;
+  right: 20px;
+  background: white;
+  padding: 10px;
   border-radius: 4px;
-  padding: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   z-index: 1000;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.2);
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  margin-bottom: 5px;
+  margin: 5px 0;
 }
 
 .legend-marker {
-  width: 24px;
+  width: 20px;
   height: 4px;
   margin-right: 8px;
 }
@@ -41,5 +40,13 @@
 
 .legend-marker.completed {
   background-color: green;
-  border-top: 1px dashed white;
+  border-top: 2px dashed green;
+}
+
+.legend-marker.customer {
+  width: 12px;
+  height: 12px;
+  background-color: red;
+  border-radius: 50%;
+  margin-right: 8px;
 }

@@ -91,18 +91,30 @@ jest.mock('../models/Product', () => ({
   deleteOne: jest.fn().mockResolvedValue({ deletedCount: 1 })
 }));
 
-// Setup before all tests
+// Connect to the test database
 beforeAll(async () => {
-  // Nothing to do here with mocked connections
-});
-
-// Clean up after all tests
-afterAll(async () => {
-  // Nothing to do here with mocked connections
+  try {
+    await mongoose.connect(process.env.MONGO_URI, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+      serverSelectionTimeoutMS: 5000,
+      family: 4  // Force IPv4
+    });
+  } catch (err) {
+    console.error('Error connecting to test database:', err);
+    process.exit(1);
+  }
 });
 
 // Clean up database between tests
 afterEach(async () => {
-  // Reset all mocks
-  jest.clearAllMocks();
+  const collections = Object.values(mongoose.connection.collections);
+  for (const collection of collections) {
+    await collection.deleteMany({});
+  }
+});
+
+// Close database connection after all tests
+afterAll(async () => {
+  await mongoose.connection.close();
 }); 

@@ -101,4 +101,48 @@ vi.mock('react-leaflet', () => {
   return {
     ...actual
   };
-}); 
+});
+
+// Mock CSS modules
+vi.mock('*.css', () => {
+  return {
+    default: {}
+  };
+});
+
+// Mock CSS imports
+vi.mock('*.scss', () => {
+  return {
+    default: {}
+  };
+});
+
+// Mock Leaflet CSS
+vi.mock('leaflet/dist/leaflet.css', () => {
+  return {
+    default: {}
+  };
+});
+
+// Mock Leaflet images
+vi.mock('leaflet/dist/images/marker-icon.png', () => {
+  return {
+    default: 'marker-icon.png'
+  };
+});
+
+vi.mock('leaflet/dist/images/marker-shadow.png', () => {
+  return {
+    default: 'marker-shadow.png'
+  };
+});
+
+// Mock Tailwind CSS
+vi.mock('tailwindcss', () => ({}));
+
+// Configure testing environment
+window.ResizeObserver = vi.fn().mockImplementation(() => ({
+  observe: vi.fn(),
+  unobserve: vi.fn(),
+  disconnect: vi.fn(),
+})); 

@@ -1,6 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, createBrowserRouter, RouterProvider as ReactRouterProvider } from 'react-router-dom';
-import { router, RouterProvider as FutureProvider } from './router-future-flags';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AuthState from './context/auth/AuthState';
@@ -8,7 +7,7 @@ import { ProductProvider } from './context/product/ProductContext';
 import { UserProvider } from './context/user/UserContext';
 import { TruckLoadProvider } from './context/truckLoad/TruckLoadContext';
 import { CustomerProvider } from './context/CustomerContext';
-import PrivateRoute from './components/routing/PrivateRoute.jsx';
+import PrivateRoute from './components/routing/PrivateRoute';
 import Navbar from './components/layout/Navbar';
 import Home from './pages/Home';
 import Login from './pages/auth/Login';
@@ -25,7 +24,6 @@ import ActivityLogsPage from './pages/dashboard/ActivityLogsPage';
 import SystemManagementPage from './pages/dashboard/SystemManagementPage';
 import SystemConfigPage from './pages/dashboard/SystemConfigPage';
 import TruckManagementPage from './pages/dashboard/TruckManagementPage';
-import RouteMapPage from './pages/dashboard/RouteMapPage';
 import NotFound from './pages/NotFound';
 import './App.css';
 
@@ -147,16 +145,6 @@ const App = () => {
                         element={
                           <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
                             <TruckManagementPage />
-                          </PrivateRoute>
-                        } 
-                      />
-                      
-                      {/* Distribution Map Route */}
-                      <Route 
-                        path="/distribution/map" 
-                        element={
-                          <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
-                            <RouteMapPage />
                           </PrivateRoute>
                         } 
                       />

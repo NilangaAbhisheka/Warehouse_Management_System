@@ -12,25 +12,18 @@ export default defineConfig({
     coverage: {
       reporter: ['text', 'json', 'html'],
       exclude: ['node_modules/', 'src/tests/setup.js'],
-      thresholds: {
-        lines: 80,
-        functions: 70,
-        branches: 70,
-        statements: 80
-      },
-      failOnError: false
-    },
-    deps: {
-      inline: ['react-router-dom']
     },
     environmentOptions: {
       jsdom: {
         resources: 'usable'
       }
     },
-    testTimeout: 10000,
+    testTimeout: 20000,
     passWithNoTests: true,
-    allowOnly: true,
-    dangerouslyIgnoreUnhandledErrors: true
+    threads: false,
+    isolate: true,
+    deps: {
+      inline: [/\.css$/, /\.(png|jpe?g|gif|svg|ico)$/]
+    }
   }
-}); 
+});

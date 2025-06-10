@@ -1,11 +1,26 @@
 const mongoose = require('mongoose');
 
-const TruckSchema = new mongoose.Schema({
+const truckSchema = new mongoose.Schema({
   truckNumber: {
     type: String,
-    required: [true, 'Please add a truck number'],
+    required: [true, 'Truck number is required'],
     unique: true,
     trim: true
+  },
+  licensePlate: {
+    type: String,
+    required: [true, 'License plate is required'],
+    unique: true,
+    trim: true
+  },
+  capacity: {
+    type: Number,
+    required: [true, 'Capacity is required']
+  },
+  type: {
+    type: String,
+    enum: ['box', 'refrigerated', 'flatbed'],
+    default: 'box'
   },
   routeId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -22,10 +37,30 @@ const TruckSchema = new mongoose.Schema({
     enum: ['active', 'maintenance', 'inactive'],
     default: 'active'
   },
+  documents: {
+    registration: {
+      path: String,
+      uploadDate: Date
+    },
+    insurance: {
+      path: String,
+      uploadDate: Date
+    }
+  },
   createdAt: {
+    type: Date,
+    default: Date.now
+  },
+  updatedAt: {
     type: Date,
     default: Date.now
   }
 });
 
-module.exports = mongoose.model('Truck', TruckSchema); 
+// Update the updatedAt timestamp before saving
+truckSchema.pre('save', function(next) {
+  this.updatedAt = Date.now();
+  next();
+});
+
+module.exports = mongoose.model('Truck', truckSchema); 
