@@ -1,46 +1,472 @@
+/* Owner Dashboard - Professional Design */
+:root {
+  --primary-gradient: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+  --secondary-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  --success-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --warning-gradient: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+  --accent-gradient: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+  --light-bg: #f8fafc;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  --card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.15);
+  --text-primary: #2d3748;
+  --text-secondary: #718096;
+  --border-color: #e2e8f0;
+  --white: #ffffff;
+}
+
+/* Container styles */
+.owner-dashboard-container {
+  background: var(--light-bg);
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+/* Page title styling */
+.owner-dashboard-title {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 2.8rem;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.owner-dashboard-subtitle {
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  text-align: center;
+  margin-bottom: 3rem;
+  font-weight: 400;
+}
+
+/* Row alignment fix */
+.dashboard-row {
+  display: flex;
+  align-items: stretch;
+}
+
+/* Dashboard cards */
 .dashboard-card {
   height: 100%;
-  transition: transform 0.2s, box-shadow 0.2s;
   border: none;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--card-shadow);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--primary-gradient);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.dashboard-card:hover::before {
+  transform: scaleX(1);
 }
 
 .dashboard-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  transform: translateY(-8px);
+  box-shadow: var(--card-shadow-hover);
 }
 
+/* Card body */
+.dashboard-card .card-body {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: space-between;
+}
+
+/* Dashboard icons */
 .dashboard-icon {
-  font-size: 2.5rem;
-  margin: 1rem 0;
-  color: #007bff;
+  font-size: 3rem;
+  margin: 1.5rem 0;
+  text-align: center;
+  transition: all 0.3s ease;
 }
 
+/* Category-specific icon and button colors */
+/* Business Management Cards */
+.dashboard-card:nth-child(1) .dashboard-icon {
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dashboard-card:nth-child(2) .dashboard-icon {
+  background: var(--secondary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dashboard-card:nth-child(3) .dashboard-icon {
+  background: var(--success-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Productivity Tools Cards */
+.productivity-tools .dashboard-card:nth-child(1) .dashboard-icon {
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.productivity-tools .dashboard-card:nth-child(2) .dashboard-icon {
+  background: var(--warning-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Logistics Cards */
+.logistics-section .dashboard-card:nth-child(1) .dashboard-icon {
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.logistics-section .dashboard-card:nth-child(2) .dashboard-icon {
+  background: var(--secondary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Inventory Cards */
+.inventory-section .dashboard-card:nth-child(1) .dashboard-icon {
+  background: var(--success-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.inventory-section .dashboard-card:nth-child(2) .dashboard-icon {
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Section headings */
 .section-heading {
-  color: #495057;
-  font-weight: 600;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid #f0f0f0;
-  margin-bottom: 1.5rem;
-}
-
-.card-title {
-  font-weight: 600;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 1.8rem;
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+  position: relative;
   text-align: center;
 }
 
+.section-heading::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 3px;
+  background: var(--primary-gradient);
+  border-radius: 2px;
+}
+
+/* Card titles */
+.card-title {
+  font-weight: 700;
+  font-size: 1.3rem;
+  text-align: center;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+
+/* Card text */
 .card-text {
   text-align: center;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+  flex-grow: 1;
+}
+
+/* Buttons */
+.dashboard-card .btn {
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 12px 24px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  margin-top: auto;
+}
+
+.dashboard-card .btn-primary {
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+}
+
+.dashboard-card .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+  background: var(--primary-gradient);
+  border: none;
+}
+
+/* Button variations for different sections */
+.dashboard-card:nth-child(1) .btn-primary {
+  background: var(--primary-gradient);
+}
+
+.dashboard-card:nth-child(1) .btn-primary:hover {
+  box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+  background: var(--primary-gradient);
+}
+
+.dashboard-card:nth-child(2) .btn-primary {
+  background: var(--secondary-gradient);
+}
+
+.dashboard-card:nth-child(2) .btn-primary:hover {
+  box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
+  background: var(--secondary-gradient);
+}
+
+.dashboard-card:nth-child(3) .btn-primary {
+  background: var(--success-gradient);
+}
+
+.dashboard-card:nth-child(3) .btn-primary:hover {
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+  background: var(--success-gradient);
+}
+
+/* Productivity Tools Button Colors */
+.productivity-tools .dashboard-card:nth-child(1) .btn-primary {
+  background: var(--accent-gradient);
+}
+
+.productivity-tools .dashboard-card:nth-child(1) .btn-primary:hover {
+  box-shadow: 0 8px 25px rgba(33, 147, 176, 0.4);
+  background: var(--accent-gradient);
+}
+
+.productivity-tools .dashboard-card:nth-child(2) .btn-primary {
+  background: var(--warning-gradient);
+  color: var(--text-primary);
+}
+
+.productivity-tools .dashboard-card:nth-child(2) .btn-primary:hover {
+  box-shadow: 0 8px 25px rgba(255, 236, 210, 0.4);
+  background: var(--warning-gradient);
+  color: var(--text-primary);
+}
+
+/* Logistics Button Colors */
+.logistics-section .dashboard-card:nth-child(1) .btn-primary,
+.logistics-section .dashboard-card:nth-child(1) .d-flex .btn {
+  background: var(--primary-gradient);
+}
+
+.logistics-section .dashboard-card:nth-child(1) .btn-primary:hover,
+.logistics-section .dashboard-card:nth-child(1) .d-flex .btn:hover {
+  box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+  background: var(--primary-gradient);
+}
+
+.logistics-section .dashboard-card:nth-child(2) .btn-primary,
+.logistics-section .dashboard-card:nth-child(2) .d-flex .btn {
+  background: var(--secondary-gradient);
+}
+
+.logistics-section .dashboard-card:nth-child(2) .btn-primary:hover,
+.logistics-section .dashboard-card:nth-child(2) .d-flex .btn:hover {
+  box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
+  background: var(--secondary-gradient);
+}
+
+/* Inventory Button Colors */
+.inventory-section .dashboard-card:nth-child(1) .btn-primary {
+  background: var(--success-gradient);
+}
+
+.inventory-section .dashboard-card:nth-child(1) .btn-primary:hover {
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+  background: var(--success-gradient);
+}
+
+.inventory-section .dashboard-card:nth-child(2) .btn-primary {
+  background: var(--accent-gradient);
+}
+
+.inventory-section .dashboard-card:nth-child(2) .btn-primary:hover {
+  box-shadow: 0 8px 25px rgba(33, 147, 176, 0.4);
+  background: var(--accent-gradient);
+}
+
+/* Multiple buttons in same card */
+.dashboard-card .d-flex .btn {
+  font-size: 0.85rem;
+  padding: 10px 16px;
+}
+
+/* Card footer */
+.card-footer {
+  background: rgba(248, 250, 252, 0.8);
+  border-top: 1px solid var(--border-color);
+  padding: 1rem 2rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-top: auto;
+}
+
+/* Equal height columns */
+.equal-height-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.equal-height-col {
+  display: flex;
   margin-bottom: 1.5rem;
 }
 
-.card-footer {
-  background-color: rgba(0, 0, 0, 0.03);
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
+/* Responsive design */
+@media (max-width: 1199.98px) {
+  .dashboard-card .card-body {
+    padding: 1.5rem;
+  }
+  
+  .dashboard-icon {
+    font-size: 2.5rem;
+    margin: 1rem 0;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .owner-dashboard-title {
+    font-size: 2.4rem;
+  }
+  
+  .section-heading {
+    font-size: 1.6rem;
+  }
 }
 
 @media (max-width: 767.98px) {
-  .dashboard-card {
-    margin-bottom: 1rem;
+  .owner-dashboard-container {
+    padding: 1rem 0.5rem;
   }
-} 
+  
+  .owner-dashboard-title {
+    font-size: 2rem;
+  }
+  
+  .owner-dashboard-subtitle {
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+  }
+  
+  .dashboard-card {
+    margin-bottom: 1.5rem;
+  }
+  
+  .dashboard-card .card-body {
+    padding: 1.5rem;
+  }
+  
+  .section-heading {
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .dashboard-icon {
+    font-size: 2.2rem;
+  }
+  
+  .card-title {
+    font-size: 1.2rem;
+  }
+  
+  .dashboard-card .d-flex {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .dashboard-card .d-flex .btn {
+    margin: 0;
+  }
+
+  .equal-height-row {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .owner-dashboard-title {
+    font-size: 1.8rem;
+  }
+  
+  .dashboard-card .card-body {
+    padding: 1.2rem;
+  }
+  
+  .card-title {
+    font-size: 1.1rem;
+  }
+  
+  .card-text {
+    font-size: 0.95rem;
+  }
+}
+
+/* Loading and transition effects */
+.dashboard-card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Stagger animation for cards */
+.dashboard-card:nth-child(1) { animation-delay: 0.1s; }
+.dashboard-card:nth-child(2) { animation-delay: 0.2s; }
+.dashboard-card:nth-child(3) { animation-delay: 0.3s; }
+.dashboard-card:nth-child(4) { animation-delay: 0.4s; }
+.dashboard-card:nth-child(5) { animation-delay: 0.5s; }
+.dashboard-card:nth-child(6) { animation-delay: 0.6s; } 
