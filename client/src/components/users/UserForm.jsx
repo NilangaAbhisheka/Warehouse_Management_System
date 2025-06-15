@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Form, Button, Card, Alert } from 'react-bootstrap';
 import { useUser } from '../../context/user/UserContext';
 
-const UserForm = ({ onClose }) => {
+const UserForm = ({ onClose, allowedRoles }) => {
   const { createUser } = useUser();
   const [alert, setAlert] = useState({ show: false, type: '', message: '' });
   const [formData, setFormData] = useState({
@@ -10,7 +10,7 @@ const UserForm = ({ onClose }) => {
     email: '',
     password: '',
     password2: '',
-    role: 'sales_rep'
+    role: allowedRoles ? allowedRoles[0] : 'sales_rep'
   });
 
   const { name, email, password, password2, role } = formData;
@@ -42,14 +42,14 @@ const UserForm = ({ onClose }) => {
     }
 
     // Create user
-    const result = await createUser({
-      name,
-      email,
-      password,
-      role
-    });
+    try {
+      await createUser({
+        name,
+        email,
+        password,
+        role
+      });
 
-    if (result.success) {
       setAlert({
         show: true,
         type: 'success',
@@ -62,7 +62,7 @@ const UserForm = ({ onClose }) => {
         email: '',
         password: '',
         password2: '',
-        role: 'sales_rep'
+        role: allowedRoles ? allowedRoles[0] : 'sales_rep'
       });
       
       // Close form after a delay if onClose is provided
@@ -71,11 +71,11 @@ const UserForm = ({ onClose }) => {
           onClose();
         }, 2000);
       }
-    } else {
+    } catch (err) {
       setAlert({
         show: true,
         type: 'danger',
-        message: result.error
+        message: err.response?.data?.message || 'Error creating user'
       });
     }
   };
@@ -84,7 +84,15 @@ const UserForm = ({ onClose }) => {
     <Card className="mb-4">
       <Card.Body>
         <h2 className="text-center mb-4">Add New User</h2>
-        {alert.show && <Alert variant={alert.type}>{alert.message}</Alert>}
+        {alert.show && (
+          <Alert 
+            variant={alert.type} 
+            onClose={() => setAlert({ ...alert, show: false })} 
+            dismissible
+          >
+            {alert.message}
+          </Alert>
+        )}
         <Form onSubmit={onSubmit}>
           <Form.Group className="mb-3" controlId="name">
             <Form.Label>Name</Form.Label>
@@ -116,8 +124,8 @@ const UserForm = ({ onClose }) => {
               value={password}
               onChange={onChange}
               placeholder="Enter password"
-              minLength="6"
               required
+              minLength={6}
             />
           </Form.Group>
           <Form.Group className="mb-3" controlId="password2">
@@ -128,8 +136,8 @@ const UserForm = ({ onClose }) => {
               value={password2}
               onChange={onChange}
               placeholder="Confirm password"
-              minLength="6"
               required
+              minLength={6}
             />
           </Form.Group>
           <Form.Group className="mb-3" controlId="role">
@@ -139,10 +147,22 @@ const UserForm = ({ onClose }) => {
               value={role} 
               onChange={onChange}
             >
-              <option value="admin">Admin</option>
-              <option value="owner">Owner</option>
-              <option value="warehouse_manager">Warehouse Manager</option>
-              <option value="sales_rep">Sales Representative</option>
+              {allowedRoles ? (
+                allowedRoles.map(role => (
+                  <option key={role} value={role}>
+                    {role === 'warehouse_manager' ? 'Warehouse Manager' : 
+                     role === 'sales_rep' ? 'Sales Representative' : 
+                     role.charAt(0).toUpperCase() + role.slice(1)}
+                  </option>
+                ))
+              ) : (
+                <>
+                  <option value="admin">Admin</option>
+                  <option value="owner">Owner</option>
+                  <option value="warehouse_manager">Warehouse Manager</option>
+                  <option value="sales_rep">Sales Representative</option>
+                </>
+              )}
             </Form.Select>
           </Form.Group>
           <div className="d-grid gap-2 mt-4">

@@ -1,7 +1,7 @@
 # Warehouse Management System - Features & Functions
 
 ## 1. User Management & Authentication
-- User registration and login
+- User registration and login with JWT
 - Role-based access control (Admin, Owner, Warehouse Manager, Sales Representative)
 - User profile management
 - Password change functionality
@@ -10,47 +10,56 @@
 - Secure JWT token management
 - Type-safe authentication with TypeScript
 - API documentation with Swagger/OpenAPI
+- Login attempt tracking and logging
+- Activity logging for user actions
 
 ## 2. Inventory Management
-- Real-time inventory tracking
-- Product categorization
+- Real-time inventory tracking with quantity monitoring
+- Product categorization and organization
 - Batch tracking with expiration dates
-- Low stock alerts
-- Stock movement history
-- Inventory search and filtering
-- Product entry/modification/deletion
-- Stock level monitoring
+- Low stock alerts with reorder level monitoring
+- Stock movement history tracking
+- Inventory search and filtering capabilities
+- Product entry/modification/deletion with validation
+- Stock level monitoring with visual indicators
 - Basic inventory forecasting
 - Basic inventory aging reports
 - Type-safe inventory operations
+- Product location tracking (warehouse, section, shelf)
 
 ## 3. Product Management
-- Product catalog management
-- Product entry and modification
-- Pricing management
+- Product catalog management with detailed information
+- Product entry and modification with validation
+- Pricing management with historical tracking
 - Unit and quantity tracking
-- Product categorization
-- Batch/lot management
+- Product categorization and search
+- Batch/lot management with expiration dates
 - Product image handling
 - Product alerts and notifications
 - Basic product attributes
 - Basic product performance metrics
 - Type-safe product operations
+- SKU management
+- Supplier relationship tracking
 
 ## 4. Sales Management
-- Sales entry and tracking
-- Daily sales summaries
-- Product assignment
-- Product returns processing
-- Daily sales reporting
-- Sales performance tracking
-- Revenue tracking
-- Basic customer relationship management
-- Basic dynamic pricing
-- Basic sales quota management
+- Sales entry and tracking by sales representatives
+- Daily sales summaries and reporting
+- Route-based product assignment
+- Truck load planning and management
+- Product returns processing with reason tracking
+- Daily route completion reporting
+- Sales performance tracking by representative and product
+- Revenue tracking and summaries
+- Customer location tracking with coordinates
+- Interactive customer shop visualization on maps
+- Route-based sales territory management
+- Invoice generation and management
+- Bulk sales entry support
+- Sales history tracking and analytics
 
 ## 5. Dashboard System
-- Role-specific dashboards
+- Role-specific dashboards (Admin, Owner, Manager, Sales Rep)
 - Key metrics visualization using Chart.js
 - Quick access features
 - Real-time inventory status
@@ -60,9 +69,12 @@
 - Basic customizable widgets
 - Basic data visualization
 - Sales analytics charts
+- Warehouse overview statistics
+- Pending deliveries tracking
+- Transfer status monitoring
 
 ## 6. System Monitoring & Logs
-- Activity logging
+- Activity logging for all user actions
 - System performance metrics
 - API response time monitoring
 - System health monitoring
@@ -72,6 +84,7 @@
 - Basic performance monitoring
 - Login attempt tracking
 - User activity logging
+- Error tracking and reporting
 
 ## 7. Reports & Analytics
 - Daily sales reports
@@ -84,6 +97,8 @@
 - Excel export functionality
 - Sales territory analysis
 - Product performance analytics
+- Customer purchase history
+- Return reason analysis
 
 ## 8. Mobile Support
 - Responsive web interface
@@ -91,9 +106,12 @@
 - Touch-optimized components
 - Simplified mobile views
 - Basic mobile data entry
+- Mobile route visualization
+- Mobile sales entry
+- Mobile inventory checking
 
 ## 9. System Administration
-- User management
+- User management with role control
 - Role and permission management
 - System configuration
 - Database backup management
@@ -103,6 +121,7 @@
 - Basic permission management
 - Basic password policy
 - JWT token management
+- System audit tools
 
 ## 10. API Endpoints
 - Authentication endpoints
@@ -112,6 +131,9 @@
 - Sales management endpoints
 - System monitoring endpoints
 - Report generation endpoints
+- Truck load management endpoints
+- Route management endpoints
+- Customer management endpoints
 
 ## 11. Security Features
 - JWT-based authentication
@@ -124,6 +146,8 @@
 - Input validation
 - Secure token management
 - Login attempt tracking
+- Route protection
+- API endpoint authorization
 
 ## 12. Data Management
 - Real-time data updates
@@ -133,6 +157,8 @@
 - Data filtering and search
 - Historical data tracking
 - Basic data analytics
+- Data integrity checks
+- Data migration support
 
 ## 13. Business Intelligence
 - Sales analytics
@@ -143,6 +169,8 @@
 - Performance metrics
 - Basic predictive analytics
 - Territory performance metrics
+- Customer purchase patterns
+- Product performance trends
 
 ## 14. In Progress Features
 

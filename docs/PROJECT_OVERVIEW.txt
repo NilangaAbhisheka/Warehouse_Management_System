@@ -2,7 +2,7 @@
 
 ## Project Description
 
-The Warehouse Management System (WMS) is a full-stack web application designed to streamline warehouse operations for snack product management. It provides role-based access with different dashboards for Administrators, Owners, Warehouse Managers, and Sales Representatives. The system enables real-time inventory tracking, order processing, sales management, route visualization, and business intelligence analytics to optimize warehouse operations.
+The Warehouse Management System (WMS) is a full-stack web application designed to streamline warehouse operations for product management. It provides role-based access with different dashboards for Administrators, Owners, Warehouse Managers, and Sales Representatives. The system enables real-time inventory tracking, order processing, sales management, route visualization, and business intelligence analytics to optimize warehouse operations.
 
 ## File & Folder Structure
 
@@ -64,6 +64,8 @@ warehouse-management/
 - User session management with automatic token refresh
 - Role-specific redirects to appropriate dashboards upon login
 - User profile management with password change functionality
+- Login attempt tracking and activity logging
+- Secure route protection and API endpoint authorization
 
 ### Inventory Management
 #### Current Features
@@ -75,6 +77,10 @@ warehouse-management/
 - Stock movement history tracking
 - Inventory search and filtering capabilities
 - Product entry, modification, and removal with validation
+- Product location tracking (warehouse, section, shelf)
+- Visual indicators for stock levels
+- SKU management
+- Supplier relationship tracking
 
 #### Planned Features
 - Barcode/QR code scanning integration for faster inventory operations
@@ -93,6 +99,9 @@ warehouse-management/
 - Batch/lot management with expiration dates
 - Product image management
 - Product-specific alerts based on quantity thresholds
+- SKU management
+- Supplier relationship tracking
+- Product location tracking
 
 #### Planned Features
 - Advanced product attributes and customization
@@ -107,16 +116,19 @@ warehouse-management/
 - Daily sales summary and reporting
 - Route-based product assignment for sales representatives
 - Truck load planning and management
-- Product returns processing
+- Product returns processing with reason tracking
 - Daily route completion reporting
 - Sales performance tracking by representative and product
 - Revenue tracking and summaries
 - Customer location tracking with coordinates
 - Interactive customer shop visualization on maps
 - Route-based sales territory management
+- Invoice generation and management
+- Bulk sales entry support
+- Sales history tracking and analytics
 
 #### Planned Features
-- Customer relationship management
+- Advanced customer relationship management
 - Mobile app for field sales representatives
 - Dynamic pricing based on inventory levels and sales performance
 - Sales quota management and performance incentives
@@ -151,7 +163,7 @@ warehouse-management/
 
 ### Dashboard System
 #### Current Features
-- Role-specific dashboards with relevant information and controls
+- Role-specific dashboards (Admin, Owner, Manager, Sales Rep)
 - Visualization of key metrics and operational data
 - Quick access to frequently used features
 - Real-time inventory status display
@@ -162,6 +174,9 @@ warehouse-management/
 - Customer location visualization
 - Route progress tracking
 - Sales rep route assignment view
+- Warehouse overview statistics
+- Pending deliveries tracking
+- Transfer status monitoring
 
 #### Planned Features
 - Customizable dashboard widgets per user
@@ -174,7 +189,7 @@ warehouse-management/
 
 ### System Monitoring & Logs
 #### Current Features
-- Comprehensive activity logging for user actions
+- Comprehensive activity logging for all user actions
 - System performance metrics collection and analysis
 - API response time monitoring
 - System health monitoring with server statistics
@@ -182,6 +197,8 @@ warehouse-management/
 - Log filtering by date, action, and user
 - Log export functionality to CSV format
 - Database backup management and scheduling
+- Error tracking and reporting
+- Login attempt tracking
 
 #### Planned Features
 - Real-time alert notifications for system issues
@@ -202,6 +219,9 @@ warehouse-management/
 - User activity reports
 - Route completion analysis
 - System performance reports
+- Customer purchase history
+- Return reason analysis
+- Product performance trends
 
 #### Planned Features
 - Advanced business intelligence dashboards
@@ -219,6 +239,9 @@ warehouse-management/
 - Mobile-friendly dashboard layouts
 - Touch-optimized interface components
 - Simplified mobile views for critical functions
+- Mobile route visualization
+- Mobile sales entry
+- Mobile inventory checking
 
 #### Planned Features
 - Dedicated mobile application for sales representatives
@@ -231,13 +254,16 @@ warehouse-management/
 
 ### System Administration
 #### Current Features
-- User management (creation, editing, deactivation)
+- User management with role control
 - Role assignment and permission management
 - System configuration and settings
 - Database backup creation and management
 - System health monitoring and diagnostics
 - Activity log review and export
 - Performance metric tracking and analysis
+- System audit tools
+- Data integrity checks
+- Data migration support
 
 #### Planned Features
 - Advanced permission management with custom role creation
@@ -252,13 +278,15 @@ warehouse-management/
 
 ### Authentication
 - `POST /api/auth/login` - User login (email, password)
-- `GET /api/auth` - Get authenticated user data
+- `GET /api/auth/me` - Get authenticated user data
+- `POST /api/auth/logout` - User logout
 
 ### Users
 - `POST /api/users` - Register a new user
 - `GET /api/users` - Get all users (admin only)
 - `PUT /api/users/:id` - Update user
 - `DELETE /api/users/:id` - Delete user
+- `GET /api/users/roles` - Get available roles
 
 ### Products
 - `GET /api/products` - Get all products
@@ -266,10 +294,13 @@ warehouse-management/
 - `POST /api/products` - Create new product (admin, owner, warehouse_manager)
 - `PUT /api/products/:id` - Update product (admin, owner, warehouse_manager)
 - `DELETE /api/products/:id` - Delete product (admin, owner, warehouse_manager)
+- `GET /api/products/low-stock` - Get low stock products
+- `GET /api/products/expiring-soon` - Get products nearing expiration
 
 ### Profile
 - `GET /api/profile` - Get current user's profile
 - `PUT /api/profile` - Update user profile
+- `PUT /api/profile/password` - Change password
 
 ### System Metrics & Monitoring
 - `GET /api/system/metrics` - Get system performance metrics (admin only)
@@ -292,6 +323,8 @@ warehouse-management/
 - `POST /api/sales/return-products` - Record product returns
 - `POST /api/sales/end-day` - End sales day operations
 - `GET /api/sales/history` - Get sales history
+- `POST /api/sales/entries/bulk` - Bulk sales entry
+- `GET /api/sales/entries/today` - Get today's sales entries
 
 ### Trucks & Routes
 - `GET /api/trucks` - Get all trucks
@@ -300,6 +333,8 @@ warehouse-management/
 - `POST /api/routes` - Create new route
 - `POST /api/truck-loads` - Assign truck load for the day
 - `GET /api/truck-loads/daily` - Get daily truck load assignments
+- `GET /api/truck-loads/salesrep` - Get sales rep's truck loads
+- `PUT /api/truck-loads/:id/products` - Update product assignments
 
 ### Reports
 - `GET /api/reports/daily/:date` - Get daily sales report
@@ -501,7 +536,7 @@ warehouse-management/
 
 ## Additional Notes
 
-- The system is designed for managing snack product inventory specifically but can be adapted for other product types
+- The system is designed for managing product inventory specifically but can be adapted for other product types
 - Role-based access control ensures appropriate access levels for different user types
 - The application uses React Context API for state management instead of Redux
 - Responsive design ensures usability across desktop and mobile devices
@@ -512,5 +547,5 @@ warehouse-management/
 - Route management optimizes delivery efficiency and sales representative productivity
 - Automated alerts help prevent stockouts and manage inventory effectively
 - Interactive maps enhance route visualization and customer location tracking
-- Geospatial data management enables efficient route planning and territory management 
+- Geospatial data management enables efficient route planning and territory management
 

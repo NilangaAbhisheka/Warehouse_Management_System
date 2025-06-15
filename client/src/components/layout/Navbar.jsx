@@ -260,7 +260,7 @@ const MainNavbar = () => {
           </Nav.Link>
         </>
       )}
-      
+
       {['admin', 'owner', 'warehouse_manager'].includes(user?.role) && (
         <Nav.Link 
           as={Link} 

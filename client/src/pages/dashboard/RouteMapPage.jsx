@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { Container, Row, Col, Card, Alert, Spinner, Form } from 'react-bootstrap';
 import { AuthContext } from '../../context/auth/AuthContext';
 import axios from 'axios';
+import MapView from '../../components/dashboard/MapView';
 import './RouteMapPage.css';
 
 const RouteMapPage = () => {
@@ -10,6 +11,7 @@ const RouteMapPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedRoute, setSelectedRoute] = useState('all');
+  const [selectedRouteData, setSelectedRouteData] = useState(null);
 
   useEffect(() => {
     if (user && (user.role === 'owner' || user.role === 'warehouse_manager' || user.role === 'admin')) {
@@ -27,6 +29,21 @@ const RouteMapPage = () => {
       console.error('Error fetching routes:', err);
       setError('Failed to load routes. Please try again later.');
       setLoading(false);
+    }
+  };
+
+  const handleRouteSelect = async (routeId) => {
+    setSelectedRoute(routeId);
+    if (routeId === 'all') {
+      setSelectedRouteData(null);
+    } else {
+      try {
+        const res = await axios.get(`/api/routes/${routeId}`);
+        setSelectedRouteData(res.data.data);
+      } catch (err) {
+        console.error('Error fetching route details:', err);
+        setError('Failed to load route details. Please try again later.');
+      }
     }
   };
 
@@ -69,7 +86,7 @@ const RouteMapPage = () => {
                     <Form.Label>Select Route</Form.Label>
                     <Form.Select 
                       value={selectedRoute} 
-                      onChange={(e) => setSelectedRoute(e.target.value)}
+                      onChange={(e) => handleRouteSelect(e.target.value)}
                     >
                       <option value="all">All Routes</option>
                       {routes.map(route => (
@@ -105,56 +122,47 @@ const RouteMapPage = () => {
                   <Alert variant="info">Select a specific route to view details</Alert>
                 ) : (
                   <div className="route-details">
-                    {routes.filter(route => route._id === selectedRoute).map(route => (
-                      <div key={route._id}>
-                        <h6>{route.name}</h6>
+                    {selectedRouteData && (
+                      <div>
+                        <h6>{selectedRouteData.name}</h6>
                         <div className="detail-item">
                           <span className="detail-label">Start:</span>
-                          <span className="detail-value">{route.startLocation.address}</span>
+                          <span className="detail-value">{selectedRouteData.startLocation.address}</span>
                         </div>
                         <div className="detail-item">
                           <span className="detail-label">End:</span>
-                          <span className="detail-value">{route.endLocation.address}</span>
+                          <span className="detail-value">{selectedRouteData.endLocation.address}</span>
                         </div>
                         <div className="detail-item">
                           <span className="detail-label">Waypoints:</span>
-                          <span className="detail-value">{route.waypoints ? route.waypoints.length : 0}</span>
+                          <span className="detail-value">{selectedRouteData.waypoints ? selectedRouteData.waypoints.length : 0}</span>
                         </div>
-                        {route.description && (
+                        {selectedRouteData.description && (
                           <div className="detail-item">
                             <span className="detail-label">Description:</span>
-                            <span className="detail-value">{route.description}</span>
+                            <span className="detail-value">{selectedRouteData.description}</span>
                           </div>
                         )}
                       </div>
-                    ))}
+                    )}
                   </div>
                 )}
               </Card.Body>
             </Card>
           </Col>
+          
           <Col md={9}>
             <Card className="map-card">
               <Card.Body>
                 <div className="map-container">
-                  <div className="map-placeholder">
-                    <div className="text-center">
+                  {selectedRoute === 'all' ? (
+                    <div className="text-center py-5">
                       <i className="fas fa-map-marked-alt display-1 text-muted"></i>
-                      <p className="mt-3">
-                        Map integration requires Leaflet, Google Maps, or another mapping service.
-                      </p>
-                      <Alert variant="info">
-                        To implement this map, you would need to:
-                        <ul className="text-start mt-2">
-                          <li>Install a mapping library like Leaflet or use Google Maps API</li>
-                          <li>Initialize the map with proper API keys</li>
-                          <li>Plot the routes using the coordinates from your route data</li>
-                          <li>Add markers for start/end points and waypoints</li>
-                          <li>Implement route visualization with line drawing between points</li>
-                        </ul>
-                      </Alert>
+                      <p className="mt-3">Please select a route to view on the map</p>
                     </div>
-                  </div>
+                  ) : (
+                    selectedRouteData && <MapView routeData={selectedRouteData} />
+                  )}
                 </div>
               </Card.Body>
             </Card>

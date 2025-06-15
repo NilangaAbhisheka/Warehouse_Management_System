@@ -1,38 +1,32 @@
 import axios from 'axios';
 
-// Create axios instance with default config
-const instance = axios.create({
-  baseURL: '',  // Remove the /api prefix since it's already in the request URLs
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  withCredentials: true
-});
+// Set base URL for all axios requests
+axios.defaults.baseURL = 'http://localhost:5000';
 
-// Add request interceptor to add auth token
-instance.interceptors.request.use(
+// Add a request interceptor
+axios.interceptors.request.use(
   (config) => {
+    // Get token from localStorage
     const token = localStorage.getItem('token');
+    
+    // If token exists, add it to headers
     if (token) {
-      // Set both Authorization and x-auth-token headers
-      config.headers['Authorization'] = `Bearer ${token}`;
-      config.headers['x-auth-token'] = token;
+      config.headers.Authorization = `Bearer ${token}`;
     }
+    
     return config;
   },
   (error) => {
-    console.error('Request interceptor error:', error);
     return Promise.reject(error);
   }
 );
 
-// Add response interceptor to handle errors
-instance.interceptors.response.use(
+// Add a response interceptor
+axios.interceptors.response.use(
   (response) => response,
   (error) => {
-    console.error('Response error:', error.response?.data || error.message);
-    if (error.response?.status === 401) {
-      // Handle unauthorized access
+    // If error is 401 (Unauthorized), clear token and redirect to login
+    if (error.response && error.response.status === 401) {
       localStorage.removeItem('token');
       window.location.href = '/login';
     }
@@ -40,4 +34,4 @@ instance.interceptors.response.use(
   }
 );
 
-export default instance; 
+export default axios; 

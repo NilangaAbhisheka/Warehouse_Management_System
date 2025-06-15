@@ -41,6 +41,25 @@ const OwnerDashboard = () => {
               </Card.Footer>
             </Card>
           </Col>
+
+          <Col md={4} className="equal-height-col">
+            <Card className="dashboard-card">
+              <Card.Body>
+                <Card.Title>Product Insights</Card.Title>
+                <div className="dashboard-icon">
+                  <i className="fas fa-boxes"></i>
+                </div>
+                <Card.Text>
+                  Analyze product performance, sales trends, and inventory movement.
+                </Card.Text>
+                <Link to="/business/product-insights" className="btn btn-primary w-100">View Insights</Link>
+              </Card.Body>
+              <Card.Footer>
+                <small className="text-muted">Owner access</small>
+              </Card.Footer>
+            </Card>
+          </Col>
+
           <Col md={4} className="equal-height-col">
             <Card className="dashboard-card">
               <Card.Body>
@@ -52,23 +71,6 @@ const OwnerDashboard = () => {
                   Comprehensive financial analysis, revenue tracking, and detailed reporting insights.
                 </Card.Text>
                 <Link to="/business/financial-report" className="btn btn-primary w-100">View Report</Link>
-              </Card.Body>
-              <Card.Footer>
-                <small className="text-muted">Owner access</small>
-              </Card.Footer>
-            </Card>
-          </Col>
-          <Col md={4} className="equal-height-col">
-            <Card className="dashboard-card">
-              <Card.Body>
-                <Card.Title>User Management</Card.Title>
-                <div className="dashboard-icon">
-                  <i className="fas fa-users"></i>
-                </div>
-                <Card.Text>
-                  Add, edit, and manage users across all departments with role-based access control.
-                </Card.Text>
-                <Link to="/users/manage" className="btn btn-primary w-100">Manage Users</Link>
               </Card.Body>
               <Card.Footer>
                 <small className="text-muted">Owner access</small>
@@ -224,4 +226,4 @@ const OwnerDashboard = () => {
   );
 };
 
-export default OwnerDashboard; 
+export default OwnerDashboard;
