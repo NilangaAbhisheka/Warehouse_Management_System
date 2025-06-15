@@ -1,10 +1,8 @@
 /* Owner Dashboard - Professional Design */
 :root {
   --primary-gradient: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
-  --secondary-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-  --success-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --warning-gradient: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-  --accent-gradient: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+  --primary-gradient-light: linear-gradient(135deg, #ff8c5a 0%, #ffad42 100%);
+  --primary-gradient-dark: linear-gradient(135deg, #e55a2b 0%, #d4820a 100%);
   --light-bg: #f8fafc;
   --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   --card-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.15);
@@ -12,6 +10,7 @@
   --text-secondary: #718096;
   --border-color: #e2e8f0;
   --white: #ffffff;
+  --orange-shadow: rgba(255, 107, 53, 0.4);
 }
 
 /* Container styles */
@@ -110,14 +109,14 @@
 }
 
 .dashboard-card:nth-child(2) .dashboard-icon {
-  background: var(--secondary-gradient);
+  background: var(--primary-gradient-light);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .dashboard-card:nth-child(3) .dashboard-icon {
-  background: var(--success-gradient);
+  background: var(--primary-gradient-dark);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -125,14 +124,14 @@
 
 /* Productivity Tools Cards */
 .productivity-tools .dashboard-card:nth-child(1) .dashboard-icon {
-  background: var(--accent-gradient);
+  background: var(--primary-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .productivity-tools .dashboard-card:nth-child(2) .dashboard-icon {
-  background: var(--warning-gradient);
+  background: var(--primary-gradient-light);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -147,7 +146,7 @@
 }
 
 .logistics-section .dashboard-card:nth-child(2) .dashboard-icon {
-  background: var(--secondary-gradient);
+  background: var(--primary-gradient-light);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -155,14 +154,14 @@
 
 /* Inventory Cards */
 .inventory-section .dashboard-card:nth-child(1) .dashboard-icon {
-  background: var(--success-gradient);
+  background: var(--primary-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .inventory-section .dashboard-card:nth-child(2) .dashboard-icon {
-  background: var(--accent-gradient);
+  background: var(--primary-gradient-light);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -234,7 +233,7 @@
 
 .dashboard-card .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+  box-shadow: 0 8px 25px var(--orange-shadow);
   background: var(--primary-gradient);
   border: none;
 }
@@ -245,47 +244,47 @@
 }
 
 .dashboard-card:nth-child(1) .btn-primary:hover {
-  box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+  box-shadow: 0 8px 25px var(--orange-shadow);
   background: var(--primary-gradient);
 }
 
 .dashboard-card:nth-child(2) .btn-primary {
-  background: var(--secondary-gradient);
+  background: var(--primary-gradient);
 }
 
 .dashboard-card:nth-child(2) .btn-primary:hover {
-  box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
-  background: var(--secondary-gradient);
+  box-shadow: 0 8px 25px var(--orange-shadow);
+  background: var(--primary-gradient);
 }
 
 .dashboard-card:nth-child(3) .btn-primary {
-  background: var(--success-gradient);
+  background: var(--primary-gradient);
 }
 
 .dashboard-card:nth-child(3) .btn-primary:hover {
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-  background: var(--success-gradient);
+  box-shadow: 0 8px 25px var(--orange-shadow);
+  background: var(--primary-gradient);
 }
 
 /* Productivity Tools Button Colors */
 .productivity-tools .dashboard-card:nth-child(1) .btn-primary {
-  background: var(--accent-gradient);
+  background: var(--primary-gradient);
 }
 
 .productivity-tools .dashboard-card:nth-child(1) .btn-primary:hover {
-  box-shadow: 0 8px 25px rgba(33, 147, 176, 0.4);
-  background: var(--accent-gradient);
+  box-shadow: 0 8px 25px var(--orange-shadow);
+  background: var(--primary-gradient);
 }
 
 .productivity-tools .dashboard-card:nth-child(2) .btn-primary {
-  background: var(--warning-gradient);
-  color: var(--text-primary);
+  background: var(--primary-gradient);
+  color: white;
 }
 
 .productivity-tools .dashboard-card:nth-child(2) .btn-primary:hover {
-  box-shadow: 0 8px 25px rgba(255, 236, 210, 0.4);
-  background: var(--warning-gradient);
-  color: var(--text-primary);
+  box-shadow: 0 8px 25px var(--orange-shadow);
+  background: var(--primary-gradient);
+  color: white;
 }
 
 /* Logistics Button Colors */
@@ -296,38 +295,38 @@
 
 .logistics-section .dashboard-card:nth-child(1) .btn-primary:hover,
 .logistics-section .dashboard-card:nth-child(1) .d-flex .btn:hover {
-  box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+  box-shadow: 0 8px 25px var(--orange-shadow);
   background: var(--primary-gradient);
 }
 
 .logistics-section .dashboard-card:nth-child(2) .btn-primary,
 .logistics-section .dashboard-card:nth-child(2) .d-flex .btn {
-  background: var(--secondary-gradient);
+  background: var(--primary-gradient);
 }
 
 .logistics-section .dashboard-card:nth-child(2) .btn-primary:hover,
 .logistics-section .dashboard-card:nth-child(2) .d-flex .btn:hover {
-  box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
-  background: var(--secondary-gradient);
+  box-shadow: 0 8px 25px var(--orange-shadow);
+  background: var(--primary-gradient);
 }
 
 /* Inventory Button Colors */
 .inventory-section .dashboard-card:nth-child(1) .btn-primary {
-  background: var(--success-gradient);
+  background: var(--primary-gradient);
 }
 
 .inventory-section .dashboard-card:nth-child(1) .btn-primary:hover {
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-  background: var(--success-gradient);
+  box-shadow: 0 8px 25px var(--orange-shadow);
+  background: var(--primary-gradient);
 }
 
 .inventory-section .dashboard-card:nth-child(2) .btn-primary {
-  background: var(--accent-gradient);
+  background: var(--primary-gradient);
 }
 
 .inventory-section .dashboard-card:nth-child(2) .btn-primary:hover {
-  box-shadow: 0 8px 25px rgba(33, 147, 176, 0.4);
-  background: var(--accent-gradient);
+  box-shadow: 0 8px 25px var(--orange-shadow);
+  background: var(--primary-gradient);
 }
 
 /* Multiple buttons in same card */
