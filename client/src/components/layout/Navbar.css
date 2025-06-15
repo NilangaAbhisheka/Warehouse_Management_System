@@ -19,9 +19,11 @@
   border: none !important;
   padding: 1rem 0;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-  z-index: 1030;
+  position: fixed;
+  overflow: visible;
+  z-index: 9999 !important;
+  width: 100%;
+  top: 0;
 }
 
 .modern-navbar::before {
@@ -187,23 +189,31 @@
   animation: dropdownFadeIn 0.3s ease;
   min-width: 280px;
   padding: 0.5rem;
-  z-index: 1050 !important;
-  position: relative;
+  z-index: 10000 !important;
+  position: absolute !important;
 }
 
 /* Bootstrap Dropdown Override */
 .dropdown-menu {
-  z-index: 1050 !important;
+  z-index: 10000 !important;
+  position: absolute !important;
 }
 
 /* Navbar Dropdown Container */
 .navbar .dropdown {
-  z-index: 1040;
-  position: relative;
+  z-index: 9999 !important;
+  position: relative !important;
 }
 
 .navbar .dropdown-toggle {
-  z-index: 1040;
+  z-index: 9999 !important;
+}
+
+/* Ensure dropdown shows above everything */
+.dropdown.show .dropdown-menu {
+  z-index: 10001 !important;
+  position: absolute !important;
+  display: block !important;
 }
 
 .dropdown-header-modern {
@@ -370,4 +380,37 @@
   90% {
     transform: translate3d(0,-1px,0);
   }
+}
+
+/* Additional Z-Index Override for Maximum Priority */
+.navbar-nav .dropdown-menu,
+.navbar .dropdown-menu,
+.dropdown-menu.show {
+  z-index: 99999 !important;
+  position: absolute !important;
+  transform: none !important;
+}
+
+/* Force Bootstrap dropdown visibility */
+.dropdown-menu.dropdown-menu-modern.show {
+  z-index: 99999 !important;
+  position: absolute !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Navbar container positioning fix */
+.navbar-expand-lg .navbar-nav {
+  position: static !important;
+}
+
+.navbar .container {
+  position: relative !important;
+  z-index: 9999 !important;
+}
+
+/* Global dropdown z-index override */
+body .dropdown-menu {
+  z-index: 99999 !important;
 } 
