@@ -21,6 +21,7 @@
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
+  z-index: 1030;
 }
 
 .modern-navbar::before {
@@ -186,6 +187,23 @@
   animation: dropdownFadeIn 0.3s ease;
   min-width: 280px;
   padding: 0.5rem;
+  z-index: 1050 !important;
+  position: relative;
+}
+
+/* Bootstrap Dropdown Override */
+.dropdown-menu {
+  z-index: 1050 !important;
+}
+
+/* Navbar Dropdown Container */
+.navbar .dropdown {
+  z-index: 1040;
+  position: relative;
+}
+
+.navbar .dropdown-toggle {
+  z-index: 1040;
 }
 
 .dropdown-header-modern {
