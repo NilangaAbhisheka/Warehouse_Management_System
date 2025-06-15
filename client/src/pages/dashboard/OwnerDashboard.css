@@ -17,7 +17,7 @@
 .owner-dashboard-container {
   background: var(--light-bg);
   min-height: 100vh;
-  padding: 2rem 1rem;
+  padding: 6rem 1rem 2rem;
 }
 
 /* Page title styling */

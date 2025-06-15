@@ -1,0 +1,320 @@
+/* Modern Navbar Design - Orange Theme */
+:root {
+  --navbar-primary: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+  --navbar-primary-light: linear-gradient(135deg, #ff8c5a 0%, #ffad42 100%);
+  --navbar-primary-dark: linear-gradient(135deg, #e55a2b 0%, #d4820a 100%);
+  --navbar-white: #ffffff;
+  --navbar-shadow: 0 4px 20px rgba(255, 107, 53, 0.15);
+  --navbar-shadow-hover: 0 8px 30px rgba(255, 107, 53, 0.25);
+  --navbar-text: #2d3748;
+  --navbar-text-light: #ffffff;
+  --navbar-bg-glass: rgba(255, 255, 255, 0.95);
+}
+
+/* Main Navbar Container */
+.modern-navbar {
+  background: var(--navbar-primary) !important;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--navbar-shadow);
+  border: none !important;
+  padding: 1rem 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.modern-navbar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transition: left 0.5s;
+}
+
+.modern-navbar:hover::before {
+  left: 100%;
+}
+
+/* Scrolled state */
+.modern-navbar.scrolled {
+  padding: 0.5rem 0;
+  box-shadow: var(--navbar-shadow-hover);
+}
+
+/* Brand Styling */
+.navbar-brand-modern {
+  font-weight: 800 !important;
+  font-size: 1.8rem !important;
+  color: var(--navbar-text-light) !important;
+  text-decoration: none !important;
+  position: relative;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navbar-brand-modern::before {
+  content: '🏢';
+  font-size: 2rem;
+  animation: pulse 2s infinite;
+}
+
+.navbar-brand-modern:hover {
+  color: var(--navbar-text-light) !important;
+  transform: scale(1.05);
+  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* Navigation Links */
+.navbar-nav-modern {
+  gap: 0.5rem;
+}
+
+.nav-link-modern {
+  color: var(--navbar-text-light) !important;
+  font-weight: 600 !important;
+  padding: 0.75rem 1.25rem !important;
+  border-radius: 25px !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  position: relative;
+  overflow: hidden;
+  text-decoration: none !important;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0.25rem;
+}
+
+.nav-link-modern::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: left 0.3s ease;
+  z-index: 0;
+}
+
+.nav-link-modern:hover::before {
+  left: 0;
+}
+
+.nav-link-modern:hover {
+  color: var(--navbar-text-light) !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+}
+
+.nav-link-modern:active {
+  transform: translateY(0);
+}
+
+/* Active link styling */
+.nav-link-modern.active {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: var(--navbar-text-light) !important;
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.2);
+}
+
+/* User Profile Link */
+.nav-link-user {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: var(--navbar-text-light) !important;
+  cursor: default !important;
+}
+
+.nav-link-user:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  transform: none !important;
+}
+
+/* Logout Button Special Styling */
+.nav-link-logout {
+  background: rgba(220, 53, 69, 0.2) !important;
+  border: 1px solid rgba(220, 53, 69, 0.3) !important;
+  color: var(--navbar-text-light) !important;
+}
+
+.nav-link-logout:hover {
+  background: rgba(220, 53, 69, 0.3) !important;
+  color: var(--navbar-text-light) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3) !important;
+}
+
+/* Toggle Button Styling */
+.navbar-toggler-modern {
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 8px !important;
+  padding: 0.5rem !important;
+  transition: all 0.3s ease !important;
+}
+
+.navbar-toggler-modern:hover {
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.navbar-toggler-modern:focus {
+  box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25) !important;
+}
+
+.navbar-toggler-icon-modern {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='m4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+}
+
+/* Dropdown Menu Styling */
+.dropdown-menu-modern {
+  background: var(--navbar-bg-glass) !important;
+  backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(255, 107, 53, 0.2) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--navbar-shadow) !important;
+  animation: dropdownFadeIn 0.3s ease;
+}
+
+.dropdown-item-modern {
+  color: var(--navbar-text) !important;
+  font-weight: 500 !important;
+  padding: 0.75rem 1.25rem !important;
+  transition: all 0.3s ease !important;
+  border-radius: 8px !important;
+  margin: 0.25rem !important;
+}
+
+.dropdown-item-modern:hover {
+  background: var(--navbar-primary-light) !important;
+  color: var(--navbar-text-light) !important;
+  transform: translateX(5px);
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 991.98px) {
+  .modern-navbar {
+    padding: 0.75rem 0;
+  }
+
+  .navbar-brand-modern {
+    font-size: 1.5rem !important;
+  }
+
+  .nav-link-modern {
+    margin: 0.25rem 0;
+    text-align: center;
+  }
+
+  .navbar-collapse {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-top: 1rem;
+    backdrop-filter: blur(10px);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .navbar-brand-modern {
+    font-size: 1.3rem !important;
+  }
+
+  .navbar-brand-modern::before {
+    font-size: 1.5rem;
+  }
+}
+
+/* Loading Animation */
+.nav-link-loading {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-link-loading::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -100%;
+  width: 100%;
+  height: 2px;
+  background: var(--navbar-text-light);
+  animation: loadingSlide 1.5s infinite;
+}
+
+@keyframes loadingSlide {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* Glassmorphism Effect */
+.navbar-glass {
+  background: rgba(255, 107, 53, 0.9) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+
+/* Icon Animations */
+.nav-icon {
+  transition: all 0.3s ease;
+}
+
+.nav-link-modern:hover .nav-icon {
+  transform: rotate(360deg) scale(1.2);
+}
+
+/* Notification Badge */
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #dc3545;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 53%, 80%, 100% {
+    animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+    transform: translate3d(0,0,0);
+  }
+  40%, 43% {
+    animation-timing-function: cubic-bezier(0.755, 0.050, 0.855, 0.060);
+    transform: translate3d(0, -8px, 0);
+  }
+  70% {
+    animation-timing-function: cubic-bezier(0.755, 0.050, 0.855, 0.060);
+    transform: translate3d(0, -4px, 0);
+  }
+  90% {
+    transform: translate3d(0,-1px,0);
+  }
+} 
