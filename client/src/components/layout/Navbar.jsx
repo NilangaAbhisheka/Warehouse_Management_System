@@ -65,6 +65,162 @@ const MainNavbar = () => {
     return location.pathname === path;
   };
 
+  // Role-specific dropdown content
+  const getRoleSpecificDropdown = () => {
+    switch (user?.role) {
+      case 'owner':
+        return (
+          <>
+            <Dropdown.Header className="dropdown-header-modern">
+              <i className="fas fa-crown me-2"></i>
+              Owner Functions
+            </Dropdown.Header>
+            <Dropdown.Item 
+              as={Link} 
+              to="/business/overview" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-chart-line me-2"></i>
+              Business Overview
+            </Dropdown.Item>
+            <Dropdown.Item 
+              as={Link} 
+              to="/business/financial-report" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-file-invoice-dollar me-2"></i>
+              Financial Reports
+            </Dropdown.Item>
+            <Dropdown.Item 
+              as={Link} 
+              to="/users/manage" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-users-cog me-2"></i>
+              User Management
+            </Dropdown.Item>
+            <Dropdown.Item 
+              as={Link} 
+              to="/trucks/manage" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-truck me-2"></i>
+              Fleet Management
+            </Dropdown.Item>
+            <Dropdown.Divider />
+          </>
+        );
+      
+      case 'admin':
+        return (
+          <>
+            <Dropdown.Header className="dropdown-header-modern">
+              <i className="fas fa-cog me-2"></i>
+              Admin Functions
+            </Dropdown.Header>
+            <Dropdown.Item 
+              as={Link} 
+              to="/admin/system/config" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-server me-2"></i>
+              System Config
+            </Dropdown.Item>
+            <Dropdown.Item 
+              as={Link} 
+              to="/admin/users" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-users me-2"></i>
+              Manage Users
+            </Dropdown.Item>
+            <Dropdown.Item 
+              as={Link} 
+              to="/admin/logs" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-clipboard-list me-2"></i>
+              System Logs
+            </Dropdown.Item>
+            <Dropdown.Divider />
+          </>
+        );
+      
+      case 'warehouse_manager':
+        return (
+          <>
+            <Dropdown.Header className="dropdown-header-modern">
+              <i className="fas fa-warehouse me-2"></i>
+              Manager Functions
+            </Dropdown.Header>
+            <Dropdown.Item 
+              as={Link} 
+              to="/trucks/load" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-truck-loading me-2"></i>
+              Load Trucks
+            </Dropdown.Item>
+            <Dropdown.Item 
+              as={Link} 
+              to="/inventory" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-boxes me-2"></i>
+              Inventory Overview
+            </Dropdown.Item>
+            <Dropdown.Item 
+              as={Link} 
+              to="/trucks/loads" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-list me-2"></i>
+              Track Loads
+            </Dropdown.Item>
+            <Dropdown.Divider />
+          </>
+        );
+      
+      case 'sales_rep':
+        return (
+          <>
+            <Dropdown.Header className="dropdown-header-modern">
+              <i className="fas fa-handshake me-2"></i>
+              Sales Functions
+            </Dropdown.Header>
+            <Dropdown.Item 
+              as={Link} 
+              to="/sales/orders" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-shopping-cart me-2"></i>
+              My Orders
+            </Dropdown.Item>
+            <Dropdown.Item 
+              as={Link} 
+              to="/sales/customers" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-users me-2"></i>
+              Customers
+            </Dropdown.Item>
+            <Dropdown.Item 
+              as={Link} 
+              to="/sales/reports" 
+              className="dropdown-item-modern"
+            >
+              <i className="fas fa-chart-bar me-2"></i>
+              Sales Reports
+            </Dropdown.Item>
+            <Dropdown.Divider />
+          </>
+        );
+      
+      default:
+        return null;
+    }
+  };
+
   const authLinks = (
     <>
       <Nav.Link 
@@ -125,7 +281,7 @@ const MainNavbar = () => {
         <span>Products</span>
       </Nav.Link>
 
-      {/* User Profile Dropdown */}
+      {/* User Profile & Role Functions Dropdown */}
       <Dropdown align="end">
         <Dropdown.Toggle 
           as={Nav.Link} 
@@ -137,24 +293,43 @@ const MainNavbar = () => {
           <span className="badge bg-light text-dark ms-2">
             {formatRole(user?.role)}
           </span>
+          <i className="fas fa-chevron-down ms-2"></i>
         </Dropdown.Toggle>
 
         <Dropdown.Menu className="dropdown-menu-modern">
+          {/* Role-specific functions */}
+          {getRoleSpecificDropdown()}
+          
+          {/* Common user functions */}
+          <Dropdown.Header className="dropdown-header-modern">
+            <i className="fas fa-user me-2"></i>
+            Account Settings
+          </Dropdown.Header>
           <Dropdown.Item 
             as={Link} 
             to="/profile" 
             className="dropdown-item-modern"
           >
-            <i className="fas fa-user me-2"></i>
-            Profile Settings
+            <i className="fas fa-user-edit me-2"></i>
+            Edit Profile
+          </Dropdown.Item>
+          <Dropdown.Item 
+            as={Link} 
+            to="/settings" 
+            className="dropdown-item-modern"
+          >
+            <i className="fas fa-cog me-2"></i>
+            Preferences
           </Dropdown.Item>
           <Dropdown.Item 
             as={Link} 
             to="/notifications" 
             className="dropdown-item-modern"
           >
-            <i className="fas fa-bell me-2"></i>
-            Notifications
+            <div className="d-flex align-items-center">
+              <i className="fas fa-bell me-2"></i>
+              <span>Notifications</span>
+            </div>
             <span className="notification-badge">3</span>
           </Dropdown.Item>
           <Dropdown.Divider />
