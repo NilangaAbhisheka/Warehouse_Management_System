@@ -1,0 +1,111 @@
+/* Authentication pages styling */
+
+.auth-form {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+/* Orange button styling to match dashboard theme */
+.auth-form .btn-primary {
+  background-color: #ff9900;
+  border-color: #ff9900;
+  color: white;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.auth-form .btn-primary:hover {
+  background-color: #e68900;
+  border-color: #e68900;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 153, 0, 0.3);
+}
+
+.auth-form .btn-primary:focus {
+  background-color: #e68900;
+  border-color: #e68900;
+  box-shadow: 0 0 0 0.2rem rgba(255, 153, 0, 0.25);
+}
+
+.auth-form .btn-primary:active {
+  background-color: #cc7a00;
+  border-color: #cc7a00;
+}
+
+/* Card styling */
+.auth-form .card {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background: white;
+}
+
+.auth-form .card-body {
+  padding: 2rem;
+}
+
+/* Form styling */
+.auth-form h2 {
+  color: #2c3e50;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.auth-form .form-control {
+  border-radius: 8px;
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  font-size: 16px;
+  transition: border-color 0.3s ease;
+}
+
+.auth-form .form-control:focus {
+  border-color: #ff9900;
+  box-shadow: 0 0 0 0.2rem rgba(255, 153, 0, 0.15);
+}
+
+.auth-form .form-label {
+  color: #2c3e50;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+/* Links styling */
+.auth-form .text-center a {
+  color: #ff9900;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.auth-form .text-center a:hover {
+  color: #e68900;
+  text-decoration: underline;
+}
+
+/* Alert styling */
+.auth-form .alert-danger {
+  background-color: #f8d7da;
+  border-color: #f5c6cb;
+  color: #721c24;
+  border-radius: 8px;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .auth-form {
+    max-width: 90%;
+    padding: 1rem;
+  }
+  
+  .auth-form .card-body {
+    padding: 1.5rem;
+  }
+  
+  .auth-form h2 {
+    font-size: 1.5rem;
+  }
+} 

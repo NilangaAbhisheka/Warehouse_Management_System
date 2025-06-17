@@ -17,7 +17,7 @@
 .owner-dashboard-container {
   background: var(--light-bg);
   min-height: 100vh;
-  padding: 6rem 1rem 2rem;
+  padding: 2rem 1rem 2rem; /* Reduced top padding since body now has padding-top */
   position: relative;
   z-index: 1;
   overflow-x: hidden;

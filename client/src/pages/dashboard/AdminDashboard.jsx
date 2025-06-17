@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { FaCogs, FaHistory, FaServer, FaUsers, FaBoxes, FaChartLine, FaTags, FaTruck, FaRoute, FaWarehouse, FaEdit, FaTrash, FaFileUpload } from 'react-icons/fa';
 import AnalyticsDashboard from '../../components/AnalyticsDashboard';
 import axios from 'axios';
+import './AdminDashboard.css';
 
 const AdminDashboard = () => {
   const { user } = useContext(AuthContext);
@@ -13,6 +14,7 @@ const AdminDashboard = () => {
   const [trucks, setTrucks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [showTruckModal, setShowTruckModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -80,6 +82,7 @@ const AdminDashboard = () => {
       });
       
       setShowAddModal(false);
+      setShowTruckModal(true);
       resetForm();
       fetchTrucks();
       setError(null);
@@ -110,6 +113,7 @@ const AdminDashboard = () => {
       });
       
       setShowEditModal(false);
+      setShowTruckModal(true);
       resetForm();
       fetchTrucks();
       setError(null);
@@ -129,6 +133,7 @@ const AdminDashboard = () => {
       setLoading(true);
       await axios.delete(`/api/trucks/${selectedTruck._id}`);
       setShowDeleteModal(false);
+      setShowTruckModal(true);
       fetchTrucks();
       setError(null);
     } catch (err) {
@@ -165,11 +170,12 @@ const AdminDashboard = () => {
       registration: null,
       insurance: null
     });
+    setShowTruckModal(false);
     setShowEditModal(true);
   };
 
   return (
-    <Container fluid>
+    <Container fluid className="admin-dashboard">
       <h1 className="mb-4">Admin Dashboard</h1>
 
       {/* Analytics Dashboard */}
@@ -227,7 +233,7 @@ const AdminDashboard = () => {
               <Card.Text>
                 Manage trucks and their assignments.
               </Card.Text>
-              <Button variant="primary" className="w-100" onClick={() => setShowAddModal(true)}>
+              <Button variant="primary" className="w-100" onClick={() => setShowTruckModal(true)}>
                 Manage Trucks
               </Button>
             </Card.Body>
@@ -275,7 +281,7 @@ const AdminDashboard = () => {
       </Row>
 
       {/* Truck Management Modal */}
-      <Modal size="lg" show={showAddModal} onHide={() => setShowAddModal(false)}>
+      <Modal size="lg" show={showTruckModal} onHide={() => setShowTruckModal(false)}>
         <Modal.Header closeButton>
           <Modal.Title>Truck Management</Modal.Title>
         </Modal.Header>
@@ -283,7 +289,11 @@ const AdminDashboard = () => {
           {error && <Alert variant="danger">{error}</Alert>}
           
           <div className="d-flex justify-content-end mb-3">
-            <Button variant="primary" onClick={() => setShowAddModal(true)}>
+            <Button variant="primary" onClick={() => {
+              setShowTruckModal(false);
+              setShowAddModal(true);
+              resetForm();
+            }}>
               <FaTruck className="me-2" />
               Add New Truck
             </Button>
@@ -367,7 +377,13 @@ const AdminDashboard = () => {
 
       {/* Add/Edit Truck Modal */}
       <Modal show={showAddModal || showEditModal} onHide={() => {
-        showAddModal ? setShowAddModal(false) : setShowEditModal(false);
+        if (showAddModal) {
+          setShowAddModal(false);
+          setShowTruckModal(true);
+        } else {
+          setShowEditModal(false);
+          setShowTruckModal(true);
+        }
         resetForm();
       }}>
         <Modal.Header closeButton>
@@ -458,7 +474,13 @@ const AdminDashboard = () => {
           </Modal.Body>
           <Modal.Footer>
             <Button variant="secondary" onClick={() => {
-              showAddModal ? setShowAddModal(false) : setShowEditModal(false);
+              if (showAddModal) {
+                setShowAddModal(false);
+                setShowTruckModal(true);
+              } else {
+                setShowEditModal(false);
+                setShowTruckModal(true);
+              }
               resetForm();
             }}>
               Cancel

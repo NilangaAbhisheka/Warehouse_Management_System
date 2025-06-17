@@ -61,7 +61,7 @@
 }
 
 .navbar-brand-modern::before {
-  content: '🏢';
+  
   font-size: 2rem;
   animation: pulse 2s infinite;
 }

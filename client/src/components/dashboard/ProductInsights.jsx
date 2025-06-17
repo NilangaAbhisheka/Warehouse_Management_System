@@ -21,8 +21,8 @@ import {
   InputLabel,
   TextField
 } from '@mui/material';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers';
+import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import axios from '../../utils/axios';
 
@@ -113,7 +113,9 @@ const ProductInsights = () => {
               label="Start Date"
               value={dateRange.startDate}
               onChange={handleDateChange('startDate')}
-              renderInput={(params) => <TextField {...params} fullWidth />}
+              slotProps={{
+                textField: { fullWidth: true }
+              }}
             />
           </Grid>
           <Grid item xs={12} md={4}>
@@ -121,7 +123,9 @@ const ProductInsights = () => {
               label="End Date"
               value={dateRange.endDate}
               onChange={handleDateChange('endDate')}
-              renderInput={(params) => <TextField {...params} fullWidth />}
+              slotProps={{
+                textField: { fullWidth: true }
+              }}
             />
           </Grid>
           <Grid item xs={12} md={4}>
