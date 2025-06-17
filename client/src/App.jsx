@@ -73,7 +73,7 @@ const App = () => {
                 <Router>
                   <div className="App">
                     <Navbar />
-                    <div className="container py-4">
+                    <div className="container main-content py-4">
                       <Routes>
                         <Route path="/" element={<Home />} />
                         <Route path="/login" element={<Login />} />
