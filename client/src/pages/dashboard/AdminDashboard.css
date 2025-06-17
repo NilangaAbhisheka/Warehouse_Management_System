@@ -41,8 +41,40 @@
   overflow-y: auto;
 }
 
-/* Button styling */
+/* Button styling with orange theme */
+.btn-primary,
+.admin-dashboard .btn-primary {
+  background-color: #ff9900;
+  border-color: #ff9900;
+  color: white;
+}
+
+.btn-primary:hover,
+.admin-dashboard .btn-primary:hover {
+  background-color: #e68900;
+  border-color: #e68900;
+}
+
+.btn-primary:focus,
+.admin-dashboard .btn-primary:focus {
+  background-color: #e68900;
+  border-color: #e68900;
+  box-shadow: 0 0 0 0.2rem rgba(255, 153, 0, 0.25);
+}
+
 .btn-outline-primary,
+.admin-dashboard .btn-outline-primary {
+  color: #ff9900;
+  border-color: #ff9900;
+}
+
+.btn-outline-primary:hover,
+.admin-dashboard .btn-outline-primary:hover {
+  background-color: #ff9900;
+  border-color: #ff9900;
+  color: white;
+}
+
 .btn-outline-danger {
   margin-right: 0.5rem;
 }
@@ -73,5 +105,10 @@
     width: 100%;
     margin-bottom: 0.5rem;
     margin-right: 0;
+  }
+  
+  .btn-primary {
+    width: 100%;
+    margin-bottom: 0.5rem;
   }
 } 
