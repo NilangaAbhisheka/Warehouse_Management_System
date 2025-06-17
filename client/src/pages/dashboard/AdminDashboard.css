@@ -1,0 +1,77 @@
+/* AdminDashboard specific styles */
+
+.admin-dashboard {
+  padding: 20px;
+}
+
+.dashboard-card {
+  transition: all 0.3s ease;
+  border: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.dashboard-icon {
+  margin: 20px 0;
+  color: #007bff;
+}
+
+/* Modal specific styles to prevent overlay issues */
+.modal {
+  z-index: 1050 !important;
+}
+
+.modal-backdrop {
+  z-index: 1040 !important;
+}
+
+/* Ensure forms have proper spacing */
+.modal-body .form-group,
+.modal-body .mb-3 {
+  margin-bottom: 1rem;
+}
+
+/* Table responsive styling */
+.table-responsive {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+/* Button styling */
+.btn-outline-primary,
+.btn-outline-danger {
+  margin-right: 0.5rem;
+}
+
+/* Alert styling */
+.alert {
+  margin-bottom: 1rem;
+}
+
+/* Loading spinner centering */
+.text-center.my-5 {
+  padding: 2rem 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .admin-dashboard {
+    padding: 15px;
+  }
+  
+  .dashboard-card {
+    margin-bottom: 20px;
+  }
+  
+  .btn-outline-primary,
+  .btn-outline-danger {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.5rem;
+    margin-right: 0;
+  }
+} 
