@@ -44,7 +44,11 @@ const SalesRepDashboard = () => {
         setLoading(false);
       } catch (err) {
         console.error('Error fetching today\'s assignment:', err);
-        setError('Error fetching today\'s assignment');
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          setError('You need to be logged in as a sales representative to access this page');
+        } else {
+          setError('Error fetching today\'s assignment');
+        }
         setLoading(false);
       }
     };
@@ -56,6 +60,9 @@ const SalesRepDashboard = () => {
         setSalesSummary(res.data);
       } catch (err) {
         console.error('Error fetching sales summary:', err);
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          console.log('Authentication required for sales summary');
+        }
       }
     };
 
