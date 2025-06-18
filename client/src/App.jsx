@@ -19,6 +19,12 @@ import AdminDashboard from './pages/dashboard/AdminDashboard';
 import OwnerDashboard from './pages/dashboard/OwnerDashboard';
 import ManagerDashboard from './pages/dashboard/ManagerDashboard';
 import SalesRepDashboard from './pages/dashboard/SalesRepDashboard';
+import LiveSalesEntryPage from './pages/dashboard/LiveSalesEntryPage';
+import SalesHistoryPage from './pages/dashboard/SalesHistoryPage';
+import SalesRepTruckLoadsPage from './pages/dashboard/SalesRepTruckLoadsPage';
+import ProductReturnsPage from './pages/dashboard/ProductReturnsPage';
+import ProductsOutPage from './pages/dashboard/ProductsOutPage';
+import CustomerManagement from './pages/CustomerManagement';
 import UserManagementPage from './pages/dashboard/UserManagementPage';
 import InventoryPage from './pages/dashboard/InventoryPage';
 import ProductCatalogPage from './pages/dashboard/ProductCatalogPage';
@@ -235,6 +241,56 @@ const App = () => {
                           element={
                             <PrivateRoute allowedRoles={['admin', 'owner', 'warehouse_manager']}>
                               <RouteManagementPage />
+                            </PrivateRoute>
+                          } 
+                        />
+                        
+                        {/* Sales Routes */}
+                        <Route 
+                          path="/sales/live" 
+                          element={
+                            <PrivateRoute allowedRoles={['sales_rep']}>
+                              <LiveSalesEntryPage />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/sales/history" 
+                          element={
+                            <PrivateRoute allowedRoles={['sales_rep']}>
+                              <SalesHistoryPage />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/sales/truckloads" 
+                          element={
+                            <PrivateRoute allowedRoles={['sales_rep']}>
+                              <SalesRepTruckLoadsPage />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/sales/returns" 
+                          element={
+                            <PrivateRoute allowedRoles={['sales_rep']}>
+                              <ProductReturnsPage />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/products/out" 
+                          element={
+                            <PrivateRoute allowedRoles={['sales_rep']}>
+                              <ProductsOutPage />
+                            </PrivateRoute>
+                          } 
+                        />
+                        <Route 
+                          path="/customers/manage" 
+                          element={
+                            <PrivateRoute allowedRoles={['sales_rep', 'warehouse_manager', 'owner']}>
+                              <CustomerManagement />
                             </PrivateRoute>
                           } 
                         />
