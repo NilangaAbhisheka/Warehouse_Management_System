@@ -4,7 +4,7 @@ import { Container, Row, Col, Card, Button, Alert, Badge, Spinner, Modal, Table 
 import { Link } from 'react-router-dom';
 import SalesRepSidebar from '../../components/layout/SalesRepSidebar';
 import MapView from '../../components/dashboard/MapView';
-import axios from 'axios';
+import axios from '../../utils/axios';
 import './ManagerDashboard.css';
 
 const SalesRepDashboard = () => {
@@ -23,20 +23,12 @@ const SalesRepDashboard = () => {
   const [showSummaryModal, setShowSummaryModal] = useState(false);
   const [endDaySummary, setEndDaySummary] = useState(null);
 
-  // Set auth token for axios requests
-  const setAuthToken = () => {
-    if (token) {
-      axios.defaults.headers.common['x-auth-token'] = token;
-    } else {
-      delete axios.defaults.headers.common['x-auth-token'];
-    }
-  };
+  // No need to manually set auth token - axios interceptor handles it
 
   useEffect(() => {
     const fetchTodayAssignment = async () => {
       try {
         setLoading(true);
-        setAuthToken();
         const res = await axios.get('/api/sales/today-assignment');
         setTodayAssignment(res.data);
         setSalesDayStarted(res.data.truckLoad?.status === 'in-progress');
@@ -51,7 +43,6 @@ const SalesRepDashboard = () => {
 
     const fetchSalesSummary = async () => {
       try {
-        setAuthToken();
         const res = await axios.get('/api/sales/summary');
         setSalesSummary(res.data);
       } catch (err) {
@@ -65,7 +56,6 @@ const SalesRepDashboard = () => {
 
   const handleStartDay = async () => {
     try {
-      setAuthToken();
       const res = await axios.post('/api/sales/start-day');
       setTodayAssignment(prev => ({
         ...prev,
@@ -80,7 +70,6 @@ const SalesRepDashboard = () => {
 
   const handleEndDay = async () => {
     try {
-      setAuthToken();
       const res = await axios.post('/api/sales/end-day');
       setTodayAssignment(prev => ({
         ...prev,
@@ -142,8 +131,8 @@ const SalesRepDashboard = () => {
                 <Card.Body>
                   <div className="d-flex justify-content-between align-items-center">
                     <div>
-                      <h6><strong>Truck:</strong> {todayAssignment.truck?.truckNumber || 'Not Assigned'}</h6>
-                      <h6><strong>Route:</strong> {todayAssignment.route?.name || 'Not Assigned'}</h6>
+                      <h6><strong>Truck:</strong> {todayAssignment?.truck?.truckNumber || 'Not Assigned'}</h6>
+                      <h6><strong>Route:</strong> {todayAssignment?.route?.name || 'Not Assigned'}</h6>
                       <Link to="/products/out" className="btn btn-sm btn-outline-primary mt-2">
                         View Products Out <Badge bg="secondary">{salesSummary.productsOut} items</Badge>
                       </Link>
@@ -154,7 +143,7 @@ const SalesRepDashboard = () => {
                           variant="success" 
                           size="lg"
                           onClick={handleStartDay}
-                          disabled={!todayAssignment.truck || !todayAssignment.route}
+                          disabled={!todayAssignment?.truck || !todayAssignment?.route}
                         >
                           <i className="fas fa-play me-2"></i> Start Sales Day
                         </Button>
