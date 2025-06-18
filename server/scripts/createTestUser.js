@@ -4,7 +4,7 @@ require('dotenv').config();
 
 const createTestUser = async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/warehouse_management');
+    await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/warehouse_management');
     
     // Check if test user already exists
     const existingUser = await User.findOne({ email: 'test@example.com' });
