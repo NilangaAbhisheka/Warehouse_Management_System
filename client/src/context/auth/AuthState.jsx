@@ -1,16 +1,9 @@
 import React, { useReducer, useEffect } from 'react';
-import axios from 'axios';
+import axios from '../../utils/axios';
 import authReducer from './authReducer';
 import { AuthContext } from './AuthContext';
 
-// Function to set the token in headers
-const setAuthToken = token => {
-  if (token) {
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-  } else {
-    delete axios.defaults.headers.common['Authorization'];
-  }
-};
+// Token is handled by axios interceptor, but we keep this for localStorage management
 
 const AuthState = ({ children }) => {
   const initialState = {
@@ -25,10 +18,8 @@ const AuthState = ({ children }) => {
 
   // Load User
   const loadUser = async () => {
-    // Set token in headers for every request if it exists
-    if (localStorage.token) {
-      setAuthToken(localStorage.token);
-    } else {
+    // Check if token exists
+    if (!localStorage.token) {
       // If no token is found, we can't load user
       dispatch({ type: 'AUTH_ERROR' });
       return;
@@ -43,6 +34,8 @@ const AuthState = ({ children }) => {
       });
     } catch (err) {
       console.error('Error loading user:', err);
+      // Remove invalid token
+      localStorage.removeItem('token');
       dispatch({ type: 'AUTH_ERROR' });
     }
   };
@@ -60,9 +53,6 @@ const AuthState = ({ children }) => {
 
       // Set token in localStorage immediately
       localStorage.setItem('token', res.data.token);
-      
-      // Set token in axios headers
-      setAuthToken(res.data.token);
 
       dispatch({
         type: 'LOGIN_SUCCESS',
@@ -85,9 +75,6 @@ const AuthState = ({ children }) => {
     // Remove token from localStorage
     localStorage.removeItem('token');
     
-    // Remove token from axios headers
-    setAuthToken(null);
-    
     dispatch({ type: 'LOGOUT' });
   };
 
@@ -96,7 +83,13 @@ const AuthState = ({ children }) => {
 
   // Load user on initial render if token exists
   useEffect(() => {
-    loadUser();
+    // Only try to load user if we have a token
+    if (localStorage.getItem('token')) {
+      loadUser();
+    } else {
+      // No token, set loading to false and isAuthenticated to false
+      dispatch({ type: 'AUTH_ERROR' });
+    }
     // eslint-disable-next-line
   }, []);
 
