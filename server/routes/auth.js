@@ -17,17 +17,4 @@ router.post(
 // Get current logged in user
 router.get('/me', protect, getMe);
 
-// Temporary auth route for development
-router.get('/me', (req, res) => {
-  res.json({
-    success: true,
-    data: {
-      _id: '123',
-      name: 'Admin User',
-      email: 'admin@example.com',
-      role: 'admin'
-    }
-  });
-});
-
 module.exports = router; 

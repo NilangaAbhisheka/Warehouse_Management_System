@@ -73,9 +73,15 @@ const AuthState = ({ children }) => {
       await loadUser();
     } catch (err) {
       console.error('Login error:', err);
+      let errorMsg = 'Invalid credentials';
+      if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {
+        errorMsg = err.response.data.errors[0].msg;
+      } else if (err.response?.data?.message) {
+        errorMsg = err.response.data.message;
+      }
       dispatch({
         type: 'LOGIN_FAIL',
-        payload: err.response?.data?.message || 'Invalid credentials'
+        payload: errorMsg
       });
     }
   };
