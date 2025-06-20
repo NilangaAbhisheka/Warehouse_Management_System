@@ -100,6 +100,45 @@ const AuthState = ({ children }) => {
   // Clear Errors
   const clearErrors = () => dispatch({ type: 'CLEAR_ERRORS' });
 
+  // Register User
+  const register = async (formData) => {
+    const config = {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    };
+
+    try {
+      const res = await axios.post('/api/auth/register', formData, config);
+
+      // Set token in localStorage immediately
+      localStorage.setItem('token', res.data.token);
+      
+      // Set token in axios headers
+      setAuthToken(res.data.token);
+
+      dispatch({
+        type: 'LOGIN_SUCCESS',
+        payload: res.data
+      });
+
+      // Load user after successful registration
+      await loadUser();
+    } catch (err) {
+      console.error('Register error:', err);
+      let errorMsg = 'Registration failed';
+      if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {
+        errorMsg = err.response.data.errors[0].msg;
+      } else if (err.response?.data?.message) {
+        errorMsg = err.response.data.message;
+      }
+      dispatch({
+        type: 'LOGIN_FAIL',
+        payload: errorMsg
+      });
+    }
+  };
+
   // Load user on initial render if token exists
   useEffect(() => {
     loadUser();
@@ -117,7 +156,8 @@ const AuthState = ({ children }) => {
         loadUser,
         login,
         logout,
-        clearErrors
+        clearErrors,
+        register
       }}
     >
       {children}
