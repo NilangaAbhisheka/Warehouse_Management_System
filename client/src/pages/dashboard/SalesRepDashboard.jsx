@@ -46,6 +46,9 @@ const SalesRepDashboard = () => {
         console.error('Error fetching today\'s assignment:', err);
         if (err.response?.status === 401 || err.response?.status === 403) {
           setError('You need to be logged in as a sales representative to access this page');
+        } else if (err.response?.status === 404) {
+          setError('No truck or route assignment found for today.');
+          setTodayAssignment({});
         } else {
           setError('Error fetching today\'s assignment');
         }
@@ -62,6 +65,8 @@ const SalesRepDashboard = () => {
         console.error('Error fetching sales summary:', err);
         if (err.response?.status === 401 || err.response?.status === 403) {
           console.log('Authentication required for sales summary');
+        } else if (err.response?.status === 404) {
+          setSalesSummary({ productsOut: 0, productsSold: 0, productsReturned: 0, returnPercentage: 0 });
         }
       }
     };
@@ -149,8 +154,8 @@ const SalesRepDashboard = () => {
                 <Card.Body>
                   <div className="d-flex justify-content-between align-items-center">
                     <div>
-                      <h6><strong>Truck:</strong> {todayAssignment.truck?.truckNumber || 'Not Assigned'}</h6>
-                      <h6><strong>Route:</strong> {todayAssignment.route?.name || 'Not Assigned'}</h6>
+                      <h6><strong>Truck:</strong> {todayAssignment?.truck?.truckNumber || 'Not Assigned'}</h6>
+                      <h6><strong>Route:</strong> {todayAssignment?.route?.name || 'Not Assigned'}</h6>
                       <Link to="/products/out" className="btn btn-sm btn-outline-primary mt-2">
                         View Products Out <Badge bg="secondary">{salesSummary.productsOut} items</Badge>
                       </Link>
@@ -161,7 +166,7 @@ const SalesRepDashboard = () => {
                           variant="success" 
                           size="lg"
                           onClick={handleStartDay}
-                          disabled={!todayAssignment.truck || !todayAssignment.route}
+                          disabled={!todayAssignment?.truck || !todayAssignment?.route}
                         >
                           <i className="fas fa-play me-2"></i> Start Sales Day
                         </Button>
