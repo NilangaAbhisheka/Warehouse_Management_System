@@ -104,4 +104,58 @@ exports.getMe = async (req, res) => {
     console.error(err.message);
     res.status(500).json({ message: 'Server Error' });
   }
+};
+
+// @desc    Register user
+// @route   POST /api/auth/register
+// @access  Public
+exports.register = async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  const { name, email, password, role } = req.body;
+
+  try {
+    // Check if user already exists
+    let user = await User.findOne({ email });
+    if (user) {
+      return res.status(400).json({ errors: [{ msg: 'User already exists' }] });
+    }
+
+    // Create new user
+    user = await User.create({ name, email, password, role });
+
+    // Generate JWT
+    const token = user.getSignedJwtToken();
+
+    // Log registration
+    try {
+      const logEntry = new ActivityLog({
+        userId: user._id,
+        username: user.name,
+        action: 'user_create',
+        details: 'User registered',
+        ip: req.ip
+      });
+      await logEntry.save();
+    } catch (logErr) {
+      console.error('Error logging registration:', logErr);
+    }
+
+    res.status(201).json({
+      success: true,
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
+    });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ message: 'Server Error' });
+  }
 }; 
