@@ -33,4 +33,29 @@ const createOwnerUser = async () => {
   }
 };
 
-createOwnerUser(); 
+const createAdminUser = async () => {
+  try {
+    const existingAdmin = await User.findOne({ email: 'admin2@warehouse.com' });
+    if (existingAdmin) {
+      console.log('Admin user already exists');
+      return;
+    }
+    const admin = await User.create({
+      name: 'Admin User 2',
+      email: 'admin2@warehouse.com',
+      password: 'admin123456',
+      role: 'admin'
+    });
+    console.log('Admin user created:', admin.name);
+  } catch (err) {
+    console.error('Error creating admin user:', err.message);
+  }
+};
+
+const runSeed = async () => {
+  await createOwnerUser();
+  await createAdminUser();
+  mongoose.connection.close();
+};
+
+runSeed(); 
