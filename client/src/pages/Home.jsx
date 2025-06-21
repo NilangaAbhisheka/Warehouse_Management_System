@@ -82,7 +82,7 @@ const Home = () => {
             <div>
               
               <Link to="/login">
-                <Button style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }} size="lg">
+                <Button className="orange-outline-btn" style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)', backgroundColor: '#fff' }} size="lg">
                   Login
                 </Button>
               </Link>
