@@ -44,7 +44,7 @@ const Home = () => {
         <Col md={4} className="mb-4">
           <Card className="h-100 shadow-sm">
             <Card.Body className="text-center">
-              <i className="fas fa-boxes mb-3" style={{ fontSize: '3rem', color: '#0275d8' }}></i>
+              <i className="fas fa-boxes mb-3" style={{ fontSize: '3rem', color: 'var(--primary-color)' }}></i>
               <Card.Title>Inventory Management</Card.Title>
               <Card.Text>
                 Track stock levels, manage products, and handle replenishment automatically.
@@ -55,7 +55,7 @@ const Home = () => {
         <Col md={4} className="mb-4">
           <Card className="h-100 shadow-sm">
             <Card.Body className="text-center">
-              <i className="fas fa-shopping-cart mb-3" style={{ fontSize: '3rem', color: '#0275d8' }}></i>
+              <i className="fas fa-shopping-cart mb-3" style={{ fontSize: '3rem', color: 'var(--primary-color)' }}></i>
               <Card.Title>Order Processing</Card.Title>
               <Card.Text>
                 Streamline your order fulfillment process from creation to delivery.
@@ -66,7 +66,7 @@ const Home = () => {
         <Col md={4} className="mb-4">
           <Card className="h-100 shadow-sm">
             <Card.Body className="text-center">
-              <i className="fas fa-chart-line mb-3" style={{ fontSize: '3rem', color: '#0275d8' }}></i>
+              <i className="fas fa-chart-line mb-3" style={{ fontSize: '3rem', color: 'var(--primary-color)' }}></i>
               <Card.Title>Analytics & Reporting</Card.Title>
               <Card.Text>
                 Gain insights with comprehensive reports and sales analytics.
@@ -82,14 +82,14 @@ const Home = () => {
             <div>
               
               <Link to="/login">
-                <Button variant="outline-primary" size="lg">
+                <Button style={{ borderColor: 'var(--primary-color)', color: 'var(--primary-color)' }} size="lg">
                   Login
                 </Button>
               </Link>
             </div>
           ) : (
             <Link to="/dashboard">
-              <Button variant="primary" size="lg">
+              <Button style={{ backgroundColor: 'var(--primary-color)', borderColor: 'var(--primary-color)' }} size="lg">
                 Go to Dashboard
               </Button>
             </Link>
