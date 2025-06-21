@@ -6,7 +6,8 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGO_URI);
+const defaultUri = 'mongodb://localhost:27017/warehouse-management';
+mongoose.connect(process.env.MONGO_URI || defaultUri);
 
 const createOwnerUser = async () => {
   try {
